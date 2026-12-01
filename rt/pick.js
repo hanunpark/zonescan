@@ -1,6 +1,6 @@
-/* 피킹 지시서 v65 · 2026-12-01 — 루티 관리자 화면에서 북마크로 불러 씀 */
+/* 피킹 지시서 v66 · 2026-12-01 — 루티 관리자 화면에서 북마크로 불러 씀 */
 (function(){function pick(){
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v65 · 2026-12-01',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v66 · 2026-12-01',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('tcpk_'+k)||'null');if(v===null)localStorage.removeItem('tcpk_'+k);else localStorage.setItem('tcpk_'+k,JSON.stringify(v))}catch(e){return null}};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -186,7 +186,7 @@ table.rt .vh{font-weight:700;white-space:nowrap}table.rt .sbt{font-size:11.5px;c
 .dnb{display:flex;flex-direction:column;gap:8px}.dnc>p{font-size:12.5px;color:var(--ink2);margin:0;line-height:1.55}
 </style>`);
 document.title='피킹 지시서';
-document.body.innerHTML=`<div class="bar noprint"><div class="ttl"><b>피킹 지시서</b><span class="ver">${VER}</span></div><div class="tabs"><button data-t="make">지시 등록</button><button data-t="list">지시서 목록 <span id="lc"></span></button><button data-t="trk">출고 관리</button><button data-t="ib">입고예정 <span id="wkc"></span></button></div><div class="tabs tabr"><button data-t="ntc">공지 <span id="nc"></span></button></div><button id="wkn" hidden title="현장 입고가 등록되면 이 PC 화면 오른쪽 아래에 알림을 띄웁니다" style="height:30px;font-size:12.5px;margin-right:6px">🔔 입고 알림 켜기</button><button id="gs" style="height:30px;font-size:12.5px"></button></div>
+document.body.innerHTML=`<div class="bar noprint"><div class="ttl"><b>피킹 지시서</b><span class="ver">${VER}</span></div><div class="tabs"><button data-t="make">지시 등록</button><button data-t="list">지시서 목록 <span id="lc"></span></button><button data-t="trk">출고 관리</button><button data-t="ib">입고예정 <span id="wkc"></span></button><button data-t="tr">이송요청</button></div><div class="tabs tabr"><button data-t="ntc">공지 <span id="nc"></span></button></div><button id="wkn" hidden title="현장 입고가 등록되면 이 PC 화면 오른쪽 아래에 알림을 띄웁니다" style="height:30px;font-size:12.5px;margin-right:6px">🔔 입고 알림 켜기</button><button id="gs" style="height:30px;font-size:12.5px"></button></div>
 <div class="bar2 noprint rctx" id="ctx"><div class="sg" role="tablist" aria-label="불러올 주문"><button data-src="date">약속일 · 거점으로 조회</button><button data-src="rooty">루티에서 체크한 주문</button></div><span class="vr"></span>
 <span id="mk" style="display:contents"><span class="lb">약속일</span><button class="ib" data-dd="-1" title="전날">‹</button><input type="date" id="dt"><button class="ib" data-dd="1" title="다음날">›</button><button class="qd" data-dq="0">오늘</button><button class="qd" data-dq="1">내일</button><span class="lb">거점</span><select id="cen"></select><button id="go" class="pri">조회</button></span>
 <span id="mkr" style="display:none"><button id="rgo" class="pri">체크한 주문 읽기</button><span class="mu" style="font-size:12.5px">루티 [주문 조회 및 관리]에서 체크한 건을 그대로 읽습니다</span></span>
@@ -775,12 +775,31 @@ async function loadRooty(){const W=window.opener,m=t=>{$('#flow').hidden=true;$(
 /* [지시서 목록]·[출고 관리]는 관리 페이지(wh.html)를 그대로 띄운다 — 폰·PC가 같은 화면. 이 창이 루티 연결(운송장 출력) 통로가 된다 */
 let MG=null;
 function mgPost(m){try{if(MG&&MG.contentWindow)MG.contentWindow.postMessage(m,'*')}catch(e){}}
-function mgShow(t){let box=$('#mgw');if(!box){box=document.createElement('div');box.id='mgw';box.innerHTML='<iframe id="mgf" title="관리 페이지" allow="clipboard-write" src="'+WH+'?tab='+(t==='trk'?'out':t==='ntc'||t==='ib'?t:'list')+'&_='+Date.now()+'"></iframe>';document.body.appendChild(box);MG=box.querySelector('iframe');
+function mgShow(t){let box=$('#mgw');if(!box){box=document.createElement('div');box.id='mgw';box.innerHTML='<iframe id="mgf" title="관리 페이지" allow="clipboard-write" src="'+WH+'?tab='+(t==='trk'?'out':t==='ntc'||t==='ib'||t==='tr'?t:'list')+'&_='+Date.now()+'"></iframe>';document.body.appendChild(box);MG=box.querySelector('iframe');
   MG.onload=()=>{mgPost({t:'tc-hello',key:S.gk,who:S.who,cens:S.rcens||[]});mgPost({t:'tc-vis',on:box.hidden?0:1})}}
- else mgPost({t:'tc-tab',tab:t==='trk'?'out':t==='ntc'||t==='ib'?t:'list'});box.hidden=false;const bar=$('.bar');if(bar)box.style.top=bar.getBoundingClientRect().bottom+'px';$('#main').hidden=true;$('#opt').hidden=true;$('#sum').innerHTML='';$('#dup').hidden=true}
+ else mgPost({t:'tc-tab',tab:t==='trk'?'out':t==='ntc'||t==='ib'||t==='tr'?t:'list'});box.hidden=false;const bar=$('.bar');if(bar)box.style.top=bar.getBoundingClientRect().bottom+'px';$('#main').hidden=true;$('#opt').hidden=true;$('#sum').innerHTML='';$('#dup').hidden=true}
 function mgHide(){const b=$('#mgw');if(b){b.hidden=true;mgPost({t:'tc-vis',on:0})}$('#main').hidden=false}
 window.addEventListener('message',async e=>{if(!MG||e.source!==MG.contentWindow)return;const d=e.data||{};
- if(d.t==='tc-wb'){let r;try{r=await rootyWaybills(d)}catch(x){r={ok:false,err:x.message}}mgPost({t:'tc-wb-done',id:d.id,ok:!!r.ok,err:r.err||''})}});
+ if(d.t==='tc-wb'){let r;try{r=await rootyWaybills(d)}catch(x){r={ok:false,err:x.message}}mgPost({t:'tc-wb-done',id:d.id,ok:!!r.ok,err:r.err||''})}
+ if(d.t==='tc-tr'){let r;try{r=d.mode==='sel'?await trSel():await trFind(d)}catch(x){r={ok:false,err:x.message==='LOGIN'?'루티 로그인이 만료되었습니다':x.message}}mgPost(Object.assign({t:'tc-tr-done',id:d.id},r))}});
+/* v66 이송요청: 관리 페이지(이송요청 탭)가 루티 주문을 피킹 줄로 담을 때 이 창이 루티에서 읽어 준다. 작업유형은 거르지 않음(이송은 교체출고가 아니어도 됨) */
+function trRow(x){const y=slim(x);return{w:y.wb,on:y.on,veh:y.veh,pn:y.pn,sku:y.sku,zone:y.zone,sup:y.sup,kp:y.kp,xw:y.xw,cen:y.cen,ws:WS[x.waybillStatus]||x.waybillStatus||'',inv:String(x.inventoryLocation||'')}}
+async function trSel(){const W=window.opener;let ok=false;try{ok=!!(W&&!W.closed&&W.location.host===location.host&&/\/order/.test(W.location.pathname))}catch(e){}
+ if(!ok)throw new Error('루티 [주문 조회 및 관리] 화면에서 북마크로 연 창에서만 읽을 수 있습니다');
+ let R=null;try{R=readSelState(W)}catch(e){R=null}if(!R)R=await readSel(W);
+ if(R.badge<0)throw new Error('루티 화면의 "선택 : N" 표시를 찾지 못했습니다');if(!R.sel.size)throw new Error('루티 화면에서 체크된 운송장이 없습니다');
+ if(R.how!=='state'&&R.rowsRead!==R.total)throw new Error('루티 목록을 다 읽지 못했습니다 (읽은 행 '+R.rowsRead+' / 전체 '+R.total+')');
+ let it=[];const need=['waybillStatus','zoneCode','productName'];
+ if(R.items&&R.items.length===R.sel.size&&need.every(k=>k in R.items[0]))it=R.items;
+ else{const p=new URLSearchParams(R.search);p.delete('page');p.set('size','1000');let pg=1,tp=1;do{if(pg>1)await new Promise(z=>setTimeout(z,300));p.set('page',pg);const d=await api('','?'+p.toString());tp=Math.min(d.totalPages||1,40);(d.items||[]).forEach(x=>{if(R.sel.has(String(x.waybillNumber||'')))it.push(x)});pg++}while(pg<=tp&&it.length<R.sel.size)}
+ const rows=it.map(trRow),cx=rows.filter(r=>r.ws==='취소').length;return{ok:true,rows,note:(R.noWb?'운송장 없는 '+R.noWb+'건 제외':'')+(cx?(R.noWb?' · ':'')+'취소 '+cx+'건 포함 — 확인하세요':'')}}
+const TRF={};async function trFind(d){const day=d.date||ymd(new Date()),c=d.center||'',ck=day+'|'+c;let L=TRF[ck]&&Date.now()-TRF[ck].t<120000?TRF[ck].L:null;
+ if(!L){L=[];let pg=1,tp=1;const q='?driverUnassignedOnly=false&from='+addD(day,-30)+'&to='+addD(day,30)+'&dateType=orderAppointedDate'+(c?'&centerNames='+encodeURIComponent(c):'')+'&size=1000';
+  do{if(pg>1)await new Promise(z=>setTimeout(z,300));const r=await api('',q+'&page='+pg);tp=Math.min(r.totalPages||1,20);(r.items||[]).forEach(x=>L.push(x));pg++}while(pg<=tp);TRF[ck]={t:Date.now(),L}}
+ const nv=v=>String(v||'').replace(/\s/g,''),rows=[],miss=[],seen={};
+ (d.toks||[]).forEach(t=>{const m=L.filter(x=>t.k==='wb'?(x.waybillNumber===t.v||x.externalWaybillNumber===t.v):t.k==='on'?x.orderNumber===t.v&&x.serviceMethod!=='교체회수':nv((x.orderSpecificationMetadata||{}).vehicleNumber)===t.v&&cls(x)==='ok'&&x.serviceMethod!=='교체회수');
+  if(!m.length){miss.push(t);return}m.forEach(x=>{if(seen[x.waybillNumber])return;seen[x.waybillNumber]=1;rows.push(trRow(x))})});
+ return{ok:true,rows,miss,note:'루티 약속일 '+addD(day,-30).slice(5)+'~'+addD(day,30).slice(5)+(c?' · '+c:' · 전체 거점')+'에서 찾음'+(miss.length?' · 못 찾음 '+miss.length:'')}}
 /* 루티 운송장 출력 — 루티 [운송장 출력]과 같은 150×96mm 라벨을 이 PC에서 루티 자료로 직접 그려 인쇄한다.
    바코드: Code128(운송장번호 그대로, 하이픈 포함 — 루티 라벨에서 확인). 고객정보는 이 창에서만 쓰고 공유 저장소에 저장하지 않는다. */
 const SIDO={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','광주광역시':'광주','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원도':'강원','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남','전라북도':'전북','전북특별자치도':'전북','전라남도':'전남','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'};
@@ -821,8 +840,8 @@ async function rootyLabels(d,kind,w){await loadJB();const all=await rootyFetch(d
  w.document.open();w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>'+kind+' 운송장 '+L.length+'장 · '+esc(d.no)+'</title><style>'+LBCSS+'</style></head><body>'+body+'<script>setTimeout(function(){print()},400)<\/script></body></html>');w.document.close();
  return{ok:true,n:L.length}}
 function tab(t){if(t==='tmp'){t='make';if(S.src!=='rooty')setTimeout(()=>setSrc('rooty'),0)}S.tab=t;document.querySelectorAll('.bar .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#ctx').hidden=t!=='make';$('#flow').hidden=true;
- if((t==='list'||t==='trk'||t==='ntc'||t==='ib')&&S.gas&&S.gk){mgShow(t);return}
- if(t==='ntc'||t==='ib'){mgHide();$('#main').innerHTML='<div id="msg">'+(t==='ib'?'입고예정은':'공지는')+' 공유 저장소 연결이 필요합니다. 상단 [공유 설정]을 먼저 해 주세요.</div>';return}
+ if((t==='list'||t==='trk'||t==='ntc'||t==='ib'||t==='tr')&&S.gas&&S.gk){mgShow(t);return}
+ if(t==='ntc'||t==='ib'||t==='tr'){mgHide();$('#main').innerHTML='<div id="msg">'+(t==='ib'?'입고예정은':t==='tr'?'이송요청은':'공지는')+' 공유 저장소 연결이 필요합니다. 상단 [공유 설정]을 먼저 해 주세요.</div>';return}
  mgHide();$('#sum').innerHTML='';$('#dup').hidden=true;
  if(t==='trk'){renderTrk();return}
  if(t==='list'){S.cur=null;renderList();return}
