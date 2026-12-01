@@ -238,7 +238,7 @@ table.gt .n{text-align:right;white-space:nowrap}table.gt .nm{font-weight:600}tab
 </style>
 </head>
 <body>
-<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.31 · 2026-12-02</small></div><button id="ctr" title="거점 바꾸기"></button><button id="whoB"></button></div>
+<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.32 · 2026-12-02</small></div><button id="ctr" title="거점 바꾸기"></button><button id="whoB"></button></div>
 <div class="tabs"><button data-tab="list">지시서 목록</button><button data-tab="out">출고 관리</button><button data-tab="ib">입고예정</button><button data-tab="tr">이송요청</button><button data-tab="ntc" class="tr">공지</button></div></header>
 <div id="flt" hidden><div class="f1"><label>거점</label><select id="fc"></select></div><div class="fb"><label>기준</label><div class="seg"><button data-by="iss">등록일</button><button data-by="due">약속일</button></div></div><div class="f2"><label>날짜</label><button class="b nv" data-dd="-1" title="하루 앞">‹</button><input type="date" id="ff"><span id="fsep">~</span><input type="date" id="ft"><button class="b nv" data-dd="1" title="하루 뒤">›</button><button class="b rg" id="frg" title="여러 날을 한꺼번에 보기">기간</button></div><div class="f3"><button class="b p" id="fg">조회</button><button class="b" data-q="0">오늘</button><button class="b" data-q="1">내일</button><button class="b" id="f7">최근 7일</button><button class="b" id="fr">새로고침</button></div><div id="fst"></div></div>
 <main id="m"><div class="msg">여는 중…</div></main><div id="busy" hidden>최신 내용 확인 중…</div>
@@ -262,7 +262,7 @@ const T0=ymd(new Date()),F={from:T0,to:T0,center:ls('center')||'',by:ls('by')||'
 /* 고른 기간은 같은 날 같은 탭 안에서만 유지 (지시서를 열었다 돌아와도 그대로) */
 try{const r=JSON.parse(sessionStorage.getItem('wh_range')||'null');if(r&&r.day===T0){F.from=r.from;F.to=r.to;F.rng=r.from!==r.to}}catch(e){}
 function keepRange(){try{sessionStorage.setItem('wh_range',JSON.stringify({day:T0,from:F.from,to:F.to}))}catch(e){}}
-const PV='v2.31';
+const PV='v2.32';
 /* 새 판이 올라왔는데 브라우저가 예전 판을 보여 주면 자동으로 새로 읽는다 (GitHub Pages 캐시 대비) */
 let VC=0;function verCheck(){if(Date.now()-VC<600000)return;VC=Date.now();fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const PV='([^']+)'/);if(m&&m[1]!==PV&&!sessionStorage.getItem('wh_upd_'+m[1])){sessionStorage.setItem('wh_upd_'+m[1],'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})}
 let FADJ=false,ST='',SHOWCX=false,SHOWCXS=false,D={srv:[],trk:[],ntc:[],role:'',ib:[],tr:[]},LOADED=false,PEND=0,SEQ=0,FOCUS='',WIDE=false;
@@ -527,22 +527,29 @@ function ibView(){if(D.ibUnsup)return '<div class="msg">입고예정은 공유 �
  if(WD())return h+wideIb(L);
  let pd='';const gl=IBBY==='iss'?'등록일':'입고예정일';L.forEach(x=>{const d=ibD(x);if(d!==pd){h+=`<div class="dh">${gl} ${d} (${dow(d)}) <small>${L.filter(y=>ibD(y)===d).length}건</small></div>`;pd=d}h+=ibCard(x)});return h}
 /* v2.29 현장 입고: 예고 없이 들어온 물건을 창고가 내역·수량·사진으로 올리고 지시자가 확인 (서버 v2.14 — 입고 기록 log.walk·ack·rep·ph) */
-let SHOWWK=false;const PHC={};
+let SHOWWK=false;const PHC={},PUP={};
 function wkCard(x){const L=x.log||{},ak=L.ack,rn=r=>r==='pc'?'지시자':'창고';
  return `<div class="c ibc wk${x.st==='cancel'?' cx':''}" data-ib="${esc(x.id)}" data-f="${esc(x.id)}"><div class="wkt${ak?' ak':''}">📦 현장 입고 — 예고 없음<span>${ak?'✓ 지시자 확인 '+esc(String(ak.at).slice(5,16))+' '+esc(ak.by||''):x.st==='cancel'?'등록 취소됨':'확인 필요'}</span></div>
  <div class="ibm"><div><div class="ibn">${esc(x.center)} · ${esc(x.client||'거래처 미상')}</div><div class="ibl">${esc(x.date.slice(5).replace('-','/'))} (${dow(x.date)}) <b>${esc(x.time)}</b> 입고</div></div><div class="ibq"><b>${x.qty}</b>본</div></div>
  ${(x.specs||[]).length?`<div class="ibs">${ibSpecs(x)}</div>`:''}
  <div class="ibmm">${esc(x.memo||'')}</div>
  ${(L.ph||[]).length?`<div class="ibph">${L.ph.map((f,j)=>`<button type="button" data-a="wkph" data-ph="${esc(f)}" aria-label="사진 ${j+1} 크게 보기">사진 ${j+1}</button>`).join('')}</div>`:''}
+ ${PUP[x.id]?`<div class="wkup mu">${esc(pupTxt(x.id))}</div>`:''}
  ${(L.rep||[]).length?`<div class="reps">${L.rep.map(r=>`<div class="${r.r==='pc'?'pc':''}"><small>${esc(r.by||'')} (${rn(r.r)}) ${esc(String(r.at).slice(5,16))}</small><br>${esc(r.text)}</div>`).join('')}</div>`:''}
  <div class="ibst">등록 ${esc(String(x.at).slice(5,16))} · ${esc(x.by||'')} (${rn(L.r)})${(L.ph||[]).length?' · 사진 '+L.ph.length+'장':''}</div>
  <div class="act">${x.st==='cancel'?'<button class="b" data-a="ibrs">등록 취소 되돌리기</button>':`${myR()==='pc'?(ak?'<button class="b" data-a="wkunak">확인 취소</button>':'<button class="b wkb" data-a="wkak">확인함</button>'):''}<button class="b" data-a="wkrep">답글</button><button class="b" data-a="ibedit">수정</button>${(L.ph||[]).length<5?'<button class="b" data-a="wkadd">사진 추가</button>':''}<button class="lk" data-a="ibcx">등록 취소</button>`}</div></div>`}
 /* 사진: 폰에서 고르면 긴 변 1600px JPEG로 줄여(약 0.2~0.5MB) 올림. 보기는 서버(ib_ph)에서 받아 이 화면에만 보관 */
-function shrink(file,M,q){M=M||1600;q=q||.72;const draw=(src,w,h)=>{const k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(!/^data:image\/jpeg/.test(d)||d.length<300)throw new Error('사진 변환 실패');return d};
+function shrink(file,M,q){M=M||1280;q=q||.7;const draw=(src,w,h)=>{const k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(!/^data:image\/jpeg/.test(d)||d.length<300)throw new Error('사진 변환 실패');return d};
  const viaImg=()=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();let done=false;const tm=setTimeout(()=>{if(!done){done=true;URL.revokeObjectURL(u);no(new Error('사진 읽기 시간 초과'))}},20000);im.onload=()=>{if(done)return;done=true;clearTimeout(tm);try{ok(draw(im,im.naturalWidth,im.naturalHeight))}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{if(done)return;done=true;clearTimeout(tm);URL.revokeObjectURL(u);no(new Error('사진을 읽지 못했습니다'+(file.type?' ('+file.type+')':'')))};im.src=u});
  const viaBmp=async()=>{if(!window.createImageBitmap)throw new Error('사진을 읽지 못했습니다');const b=await createImageBitmap(file,{resizeWidth:M,resizeQuality:'medium'});try{return draw(b,b.width,b.height)}finally{if(b.close)b.close()}};
- return viaImg().catch(e1=>viaBmp().catch(()=>{throw e1}))}
-let UPWHY='';async function upPhotos(id,files,st){let n=0,bad=0;UPWHY='';for(const f of files){n++;if(st)st('사진 올리는 중 '+n+' / '+files.length+'…');try{let d=await shrink(f);try{await post({a:'ib_photo',id,data:d,by:WHO})}catch(e){if(/v2\.14|unknown|잘못된|비밀번호|잠겼|장까지/.test(e.message))throw e;if(st)st('사진 '+n+' 다시 올리는 중(작게)…');d=await shrink(f,1200,.6);await post({a:'ib_photo',id,data:d,by:WHO})}}catch(e){bad++;UPWHY=(e&&e.message)||String(e);try{console.warn('ib_photo',UPWHY)}catch(x){}if(/v2\.14|unknown|잘못된/.test(UPWHY))throw e}}return bad}
+ return viaBmp().catch(()=>viaImg())}
+let UPWHY='';function pupTxt(id){const u=PUP[id];return u?'사진 올리는 중 '+u.done+' / '+u.n+'… (다른 작업을 해도 됩니다)':''}
+function pupShow(id){const c=document.querySelector('[data-ib="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]');if(!c)return;let e=c.querySelector('.wkup');if(!PUP[id]){if(e)e.remove();return}if(!e){e=document.createElement('div');e.className='wkup mu';const a=c.querySelector('.ibmm');if(a)a.after(e);else c.appendChild(e)}e.textContent=pupTxt(id)}
+async function upPhotos(id,files,st){let bad=0,done=0,stop=null;UPWHY='';PUP[id]={n:files.length,done:0};pupShow(id);const q=files.slice();
+ const one=async f=>{try{let d=await shrink(f),j;try{j=await post({a:'ib_photo',id,data:d,by:WHO})}catch(e){if(/v2\.14|unknown|잘못된|비밀번호|잠겼|장까지/.test(e.message))throw e;if(st)st('사진 다시 올리는 중(작게)…');d=await shrink(f,960,.6);j=await post({a:'ib_photo',id,data:d,by:WHO})}if(j&&j.fid)PHC[j.fid]=d.replace(/^data:image\/jpeg;base64,/,'')}catch(e){bad++;UPWHY=(e&&e.message)||String(e);try{console.warn('ib_photo',UPWHY)}catch(x){}if(/v2\.14|unknown|잘못된/.test(UPWHY))stop=e}
+  done++;if(PUP[id])PUP[id].done=done;pupShow(id);if(st)st('사진 올리는 중 '+done+' / '+files.length+'…')};
+ const worker=async()=>{while(q.length&&!stop)await one(q.shift())};
+ try{await Promise.all([worker(),worker()])}finally{delete PUP[id];pupShow(id)}if(stop)throw stop;return bad}
 function phLoad(){document.querySelectorAll('.ibph [data-ph]:not(.ld)').forEach(b=>{b.classList.add('ld');const f=b.dataset.ph,set=d=>{b.style.backgroundImage='url(data:image/jpeg;base64,'+d+')';b.textContent=''};if(PHC[f]){set(PHC[f]);return}get('a=ib_ph&f='+encodeURIComponent(f)).then(j=>{PHC[f]=j.d;set(j.d)}).catch(()=>{b.textContent='불러오기 실패'})})}
 function wkForm(x){if(!needWho(()=>wkForm(x)))return;x=x||{};const ed=!!x.id,v=k=>esc(x[k]==null?'':x[k]),d=new Date(),hm=pad(d.getHours())+':'+pad(d.getMinutes());
  const cs=[...new Set((ls('centers')||[]).concat(F.center?[F.center]:[]))].sort(kc),cl=[...new Set((D.ib||[]).map(y=>y.client).concat(ls('ibcl')||[]).filter(Boolean))].sort(kc);
@@ -558,11 +565,12 @@ function wkForm(x){if(!needWho(()=>wkForm(x)))return;x=x||{};const ed=!!x.id,v=k
   const miss=[!I.center&&'입고 거점',!(I.qty>0)&&'수량',!I.time&&'들어온 시각',!I.memo&&'내역'].filter(Boolean);if(miss.length){er.textContent=miss.join(' · ')+'을(를) 넣어 주세요.';return}
   const b=$('#wk_ok');b.disabled=true;b.textContent='저장 중…';er.textContent='';
   try{const j=await post({a:'ib_save',I,by:WHO});if(I.client){const L=ls('ibcl')||[];if(L.indexOf(I.client)<0){L.unshift(I.client);ls('ibcl',L.slice(0,30))}}
-   let bad=0;if(F5.length)bad=await upPhotos(j.id,F5,t=>{b.textContent=t});close();SEL.ib=j.id;toast(ed?'수정했습니다':'현장 입고를 올렸습니다'+(bad?' · 사진 '+bad+'장 실패':''));if(bad)alert('현장 입고는 등록했지만 사진 '+bad+'장을 올리지 못했습니다.\n원인: '+UPWHY+'\n\n카드의 [사진 추가]로 다시 올려 주세요.');
+   close();SEL.ib=j.id;toast(ed?'수정했습니다':'현장 입고를 올렸습니다'+(F5.length?' · 사진은 뒤에서 올리는 중':''));
+   if(F5.length){PUP[j.id]={n:F5.length,done:0};upPhotos(j.id,F5).then(bad=>{if(bad)alert('현장 입고는 등록했지만 사진 '+bad+'장을 올리지 못했습니다.\n원인: '+UPWHY+'\n\n카드의 [사진 추가]로 다시 올려 주세요.');else toast('사진 '+F5.length+'장을 올렸습니다');LOADED=true;load()}).catch(e=>alert('사진을 올리지 못했습니다 — '+e.message))}
    if(!inC(I.center)){F.center='';ls('center','')}if(!inR(I.date)){setDay(I.date,I.date);return}LOADED=true;load()}
   catch(e){b.disabled=false;b.textContent=ed?'수정 저장':'등록하고 지시자에게 알리기';er.textContent='저장하지 못했습니다 — '+e.message+(/거래처|unknown|잘못된/.test(e.message)?' (Apps Script를 v2.14로 갱신해야 합니다)':'')}};
  $('#wk_qty').focus()}
-function wkAddPh(x){if(!needWho(()=>wkAddPh(x)))return;const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.onchange=async()=>{const L=[...fi.files].slice(0,5-((x.log||{}).ph||[]).length);if(!L.length)return;toast('사진 올리는 중…');try{const bad=await upPhotos(x.id,L,t=>toast(t));if(bad)alert('사진 '+bad+'장을 올리지 못했습니다.\n원인: '+UPWHY+'\n\n이 화면을 캡처해 보내 주시면 바로 확인하겠습니다.');else toast('사진을 올렸습니다');LOADED=true;load()}catch(e){alert('사진을 올리지 못했습니다 — '+e.message)}};fi.click()}
+function wkAddPh(x){if(!needWho(()=>wkAddPh(x)))return;const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.onchange=async()=>{const L=[...fi.files].slice(0,5-((x.log||{}).ph||[]).length);if(!L.length)return;toast('사진 올리는 중… 다른 작업을 해도 됩니다');try{const bad=await upPhotos(x.id,L);if(bad)alert('사진 '+bad+'장을 올리지 못했습니다.\n원인: '+UPWHY+'\n\n이 화면을 캡처해 보내 주시면 바로 확인하겠습니다.');else toast('사진을 올렸습니다');LOADED=true;load()}catch(e){alert('사진을 올리지 못했습니다 — '+e.message)}};fi.click()}
 function wkAct(a,x,t){if(!needWho(()=>wkAct(a,x,t)))return;
  if(a==='wkak'){save(()=>{x.log=Object.assign({},x.log,{ack:{at:nowS(),by:WHO}})},{a:'ib_set',id:x.id,op:'ack',by:WHO},true,()=>toast('확인했습니다'));return}
  if(a==='wkunak'){save(()=>{const l=Object.assign({},x.log);delete l.ack;x.log=l},{a:'ib_set',id:x.id,op:'unack',by:WHO},true);return}
