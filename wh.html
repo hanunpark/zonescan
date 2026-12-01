@@ -6,6 +6,14 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <title>타이어케어 출고 관리</title>
+<link rel="manifest" href="wh.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="출고 관리">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="wh-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="wh-icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--cb:#3273f6;--bg:#fff;--sub:#f2f4f6;--ink:#191f28;--ink2:#4e5968;--mute:#8b95a1;--line:#eceef1;--line2:#d1d6db;--acc:#4b5fe0;--acch:#3f51c9;--soft:#eef0ff;--good:#0a7d3c;--goodbg:#e6f6ec;--warn:#8a5a00;--warnbg:#fff4d6;--crit:#c0302f;--critbg:#fdeaea;--hd:#1b1d33;--hdink:#f3f4fb;--hdmu:#aab0cf;--onacc:#fff;--card:#fff}
@@ -183,7 +191,10 @@ table.gt .n{text-align:right;white-space:nowrap}table.gt .nm{font-weight:600}tab
 .ibc .ibmm{margin-top:12px;background:var(--fill);border-radius:12px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap}
 .ibc .ibst{margin-top:10px;font-size:12.5px;color:var(--mute)}
 .ibc.dn .ibn{color:var(--ink2)}
-.chips .ibnew{margin-left:auto}
+.ibact{display:flex;gap:8px;justify-content:flex-end;margin:-4px 0 14px}.ibact .b{margin:0;height:40px;padding:0 16px}
+@media(max-width:640px){.ibact .b{flex:1 1 0;min-width:0;height:44px;font-size:14.5px}}
+#a2hs{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px 14px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5}
+#a2hs b{font-size:15.5px}#a2hs .st{color:var(--ink2);font-size:13.5px;white-space:pre-line}#a2hs .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}#a2hs .bt .b{margin:0;height:40px}
 .ibg{display:inline-block;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:var(--fill);color:var(--ink2);font-size:10.5px;font-style:normal;margin-left:4px;padding:0 5px;vertical-align:1px}
 .on .ibg{background:var(--acc);color:var(--onacc)}
 #dlg .ibf input,#dlg .ibf textarea{width:100%;height:48px;border:0;background:var(--fill);border-radius:12px;padding:0 12px;font-size:15.5px;color:var(--ink);font-family:inherit;box-sizing:border-box}
@@ -227,12 +238,13 @@ table.gt .n{text-align:right;white-space:nowrap}table.gt .nm{font-weight:600}tab
 </style>
 </head>
 <body>
-<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.30 · 2026-12-01</small></div><button id="ctr" title="거점 바꾸기"></button><button id="whoB"></button></div>
+<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.31 · 2026-12-02</small></div><button id="ctr" title="거점 바꾸기"></button><button id="whoB"></button></div>
 <div class="tabs"><button data-tab="list">지시서 목록</button><button data-tab="out">출고 관리</button><button data-tab="ib">입고예정</button><button data-tab="tr">이송요청</button><button data-tab="ntc" class="tr">공지</button></div></header>
 <div id="flt" hidden><div class="f1"><label>거점</label><select id="fc"></select></div><div class="fb"><label>기준</label><div class="seg"><button data-by="iss">등록일</button><button data-by="due">약속일</button></div></div><div class="f2"><label>날짜</label><button class="b nv" data-dd="-1" title="하루 앞">‹</button><input type="date" id="ff"><span id="fsep">~</span><input type="date" id="ft"><button class="b nv" data-dd="1" title="하루 뒤">›</button><button class="b rg" id="frg" title="여러 날을 한꺼번에 보기">기간</button></div><div class="f3"><button class="b p" id="fg">조회</button><button class="b" data-q="0">오늘</button><button class="b" data-q="1">내일</button><button class="b" id="f7">최근 7일</button><button class="b" id="fr">새로고침</button></div><div id="fst"></div></div>
 <main id="m"><div class="msg">여는 중…</div></main><div id="busy" hidden>최신 내용 확인 중…</div>
 <script>
 {
+const A2Q=(()=>{try{return new URLSearchParams(location.search).has('a2hs')}catch(e){return false}})();/* v2.31 홈 화면 안내 다시 보기(주소 정리 전에 읽음) */
 const GAS='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec',PICK='pick.html',TRUCK='truck.html';
 const TST=[['arrive','용차 도착'],['depart','출고 처리']];
 const FL=[['print','지시서'],['wo','출고 운송장'],['wr','회수 운송장']];
@@ -250,7 +262,7 @@ const T0=ymd(new Date()),F={from:T0,to:T0,center:ls('center')||'',by:ls('by')||'
 /* 고른 기간은 같은 날 같은 탭 안에서만 유지 (지시서를 열었다 돌아와도 그대로) */
 try{const r=JSON.parse(sessionStorage.getItem('wh_range')||'null');if(r&&r.day===T0){F.from=r.from;F.to=r.to;F.rng=r.from!==r.to}}catch(e){}
 function keepRange(){try{sessionStorage.setItem('wh_range',JSON.stringify({day:T0,from:F.from,to:F.to}))}catch(e){}}
-const PV='v2.30';
+const PV='v2.31';
 /* 새 판이 올라왔는데 브라우저가 예전 판을 보여 주면 자동으로 새로 읽는다 (GitHub Pages 캐시 대비) */
 let VC=0;function verCheck(){if(Date.now()-VC<600000)return;VC=Date.now();fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const PV='([^']+)'/);if(m&&m[1]!==PV&&!sessionStorage.getItem('wh_upd_'+m[1])){sessionStorage.setItem('wh_upd_'+m[1],'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})}
 let FADJ=false,ST='',SHOWCX=false,SHOWCXS=false,D={srv:[],trk:[],ntc:[],role:'',ib:[],tr:[]},LOADED=false,PEND=0,SEQ=0,FOCUS='',WIDE=false;
@@ -510,7 +522,7 @@ function wideIb(L){const keys=L.map(x=>x.id),sel=pickSel('ib',keys),all=!F.cente
  return split(h+'</tbody>',pane)}
 function ibView(){if(D.ibUnsup)return '<div class="msg">입고예정은 공유 저장소(Apps Script)를 v2.11로 업데이트한 뒤 사용할 수 있습니다.</div>';
  const A=ibOf(),ncx=A.filter(x=>x.st==='cancel').length,L=(SHOWIBX?A:A.filter(x=>x.st!=='cancel')).filter(x=>!SHOWWK||((x.log||{}).walk&&!x.log.ack)).slice().sort((a,b)=>IBBY==='iss'?kc(String(b.at),String(a.at)):kc(a.date+a.time,b.date+b.time));
- let h=`<div class="chips"><span>예정 <b>${A.filter(x=>x.st==='plan').length}</b></span><span>입고 완료 <b>${A.filter(x=>x.st==='done').length}</b></span><span class="mu">수량 합계 ${A.filter(x=>x.st!=='cancel').reduce((n,x)=>n+(x.qty||0),0)}</span>${ncx?`<button data-a="ibxs" class="${SHOWIBX?'on':''}">${SHOWIBX?'취소 '+ncx+'건 숨기기':'취소 '+ncx+'건 보기'}</button>`:''}${(()=>{const n=A.filter(x=>(x.log||{}).walk&&!x.log.ack&&x.st!=='cancel').length;return n||SHOWWK?`<button data-a="wkf" class="wkc${SHOWWK?' on':''}">현장 입고 · 확인 필요 <b>${n}</b></button>`:''})()}<button class="b wkb ibnew" data-a="wknew">+ 현장 입고 등록</button><button class="b p ibnew" data-a="ibnew" style="margin-left:6px">+ 입고예정 등록</button></div>`;
+ let h=`<div class="chips"><span>예정 <b>${A.filter(x=>x.st==='plan').length}</b></span><span>입고 완료 <b>${A.filter(x=>x.st==='done').length}</b></span><span class="mu">수량 합계 ${A.filter(x=>x.st!=='cancel').reduce((n,x)=>n+(x.qty||0),0)}</span>${ncx?`<button data-a="ibxs" class="${SHOWIBX?'on':''}">${SHOWIBX?'취소 '+ncx+'건 숨기기':'취소 '+ncx+'건 보기'}</button>`:''}${(()=>{const n=A.filter(x=>(x.log||{}).walk&&!x.log.ack&&x.st!=='cancel').length;return n||SHOWWK?`<button data-a="wkf" class="wkc${SHOWWK?' on':''}">현장 입고 · 확인 필요 <b>${n}</b></button>`:''})()}</div><div class="ibact"><button class="b wkb" data-a="wknew">+ 현장 입고 등록</button><button class="b p" data-a="ibnew">+ 입고예정 등록</button></div>`;
  if(!L.length)return h+`<div class="msg">이 조건에 입고예정이 없습니다.<br><small>[+ 입고예정 등록]으로 올리세요.</small></div>`;
  if(WD())return h+wideIb(L);
  let pd='';const gl=IBBY==='iss'?'등록일':'입고예정일';L.forEach(x=>{const d=ibD(x);if(d!==pd){h+=`<div class="dh">${gl} ${d} (${dow(d)}) <small>${L.filter(y=>ibD(y)===d).length}건</small></div>`;pd=d}h+=ibCard(x)});return h}
@@ -526,8 +538,11 @@ function wkCard(x){const L=x.log||{},ak=L.ack,rn=r=>r==='pc'?'지시자':'창고
  <div class="ibst">등록 ${esc(String(x.at).slice(5,16))} · ${esc(x.by||'')} (${rn(L.r)})${(L.ph||[]).length?' · 사진 '+L.ph.length+'장':''}</div>
  <div class="act">${x.st==='cancel'?'<button class="b" data-a="ibrs">등록 취소 되돌리기</button>':`${myR()==='pc'?(ak?'<button class="b" data-a="wkunak">확인 취소</button>':'<button class="b wkb" data-a="wkak">확인함</button>'):''}<button class="b" data-a="wkrep">답글</button><button class="b" data-a="ibedit">수정</button>${(L.ph||[]).length<5?'<button class="b" data-a="wkadd">사진 추가</button>':''}<button class="lk" data-a="ibcx">등록 취소</button>`}</div></div>`}
 /* 사진: 폰에서 고르면 긴 변 1600px JPEG로 줄여(약 0.2~0.5MB) 올림. 보기는 서버(ib_ph)에서 받아 이 화면에만 보관 */
-function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('사진을 읽지 못했습니다'))};im.src=u})}
-async function upPhotos(id,files,st){let n=0,bad=0;for(const f of files){n++;if(st)st('사진 올리는 중 '+n+' / '+files.length+'…');try{const d=await shrink(f);await post({a:'ib_photo',id,data:d,by:WHO})}catch(e){bad++;if(/v2\.14|unknown|잘못된/.test(e.message))throw e}}return bad}
+function shrink(file,M,q){M=M||1600;q=q||.72;const draw=(src,w,h)=>{const k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(!/^data:image\/jpeg/.test(d)||d.length<300)throw new Error('사진 변환 실패');return d};
+ const viaImg=()=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();let done=false;const tm=setTimeout(()=>{if(!done){done=true;URL.revokeObjectURL(u);no(new Error('사진 읽기 시간 초과'))}},20000);im.onload=()=>{if(done)return;done=true;clearTimeout(tm);try{ok(draw(im,im.naturalWidth,im.naturalHeight))}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{if(done)return;done=true;clearTimeout(tm);URL.revokeObjectURL(u);no(new Error('사진을 읽지 못했습니다'+(file.type?' ('+file.type+')':'')))};im.src=u});
+ const viaBmp=async()=>{if(!window.createImageBitmap)throw new Error('사진을 읽지 못했습니다');const b=await createImageBitmap(file,{resizeWidth:M,resizeQuality:'medium'});try{return draw(b,b.width,b.height)}finally{if(b.close)b.close()}};
+ return viaImg().catch(e1=>viaBmp().catch(()=>{throw e1}))}
+let UPWHY='';async function upPhotos(id,files,st){let n=0,bad=0;UPWHY='';for(const f of files){n++;if(st)st('사진 올리는 중 '+n+' / '+files.length+'…');try{let d=await shrink(f);try{await post({a:'ib_photo',id,data:d,by:WHO})}catch(e){if(/v2\.14|unknown|잘못된|비밀번호|잠겼|장까지/.test(e.message))throw e;if(st)st('사진 '+n+' 다시 올리는 중(작게)…');d=await shrink(f,1200,.6);await post({a:'ib_photo',id,data:d,by:WHO})}}catch(e){bad++;UPWHY=(e&&e.message)||String(e);try{console.warn('ib_photo',UPWHY)}catch(x){}if(/v2\.14|unknown|잘못된/.test(UPWHY))throw e}}return bad}
 function phLoad(){document.querySelectorAll('.ibph [data-ph]:not(.ld)').forEach(b=>{b.classList.add('ld');const f=b.dataset.ph,set=d=>{b.style.backgroundImage='url(data:image/jpeg;base64,'+d+')';b.textContent=''};if(PHC[f]){set(PHC[f]);return}get('a=ib_ph&f='+encodeURIComponent(f)).then(j=>{PHC[f]=j.d;set(j.d)}).catch(()=>{b.textContent='불러오기 실패'})})}
 function wkForm(x){if(!needWho(()=>wkForm(x)))return;x=x||{};const ed=!!x.id,v=k=>esc(x[k]==null?'':x[k]),d=new Date(),hm=pad(d.getHours())+':'+pad(d.getMinutes());
  const cs=[...new Set((ls('centers')||[]).concat(F.center?[F.center]:[]))].sort(kc),cl=[...new Set((D.ib||[]).map(y=>y.client).concat(ls('ibcl')||[]).filter(Boolean))].sort(kc);
@@ -543,11 +558,11 @@ function wkForm(x){if(!needWho(()=>wkForm(x)))return;x=x||{};const ed=!!x.id,v=k
   const miss=[!I.center&&'입고 거점',!(I.qty>0)&&'수량',!I.time&&'들어온 시각',!I.memo&&'내역'].filter(Boolean);if(miss.length){er.textContent=miss.join(' · ')+'을(를) 넣어 주세요.';return}
   const b=$('#wk_ok');b.disabled=true;b.textContent='저장 중…';er.textContent='';
   try{const j=await post({a:'ib_save',I,by:WHO});if(I.client){const L=ls('ibcl')||[];if(L.indexOf(I.client)<0){L.unshift(I.client);ls('ibcl',L.slice(0,30))}}
-   let bad=0;if(F5.length)bad=await upPhotos(j.id,F5,t=>{b.textContent=t});close();SEL.ib=j.id;toast(ed?'수정했습니다':'현장 입고를 올렸습니다'+(bad?' · 사진 '+bad+'장 실패 — [사진 추가]로 다시 올려 주세요':''));
+   let bad=0;if(F5.length)bad=await upPhotos(j.id,F5,t=>{b.textContent=t});close();SEL.ib=j.id;toast(ed?'수정했습니다':'현장 입고를 올렸습니다'+(bad?' · 사진 '+bad+'장 실패':''));if(bad)alert('현장 입고는 등록했지만 사진 '+bad+'장을 올리지 못했습니다.\n원인: '+UPWHY+'\n\n카드의 [사진 추가]로 다시 올려 주세요.');
    if(!inC(I.center)){F.center='';ls('center','')}if(!inR(I.date)){setDay(I.date,I.date);return}LOADED=true;load()}
   catch(e){b.disabled=false;b.textContent=ed?'수정 저장':'등록하고 지시자에게 알리기';er.textContent='저장하지 못했습니다 — '+e.message+(/거래처|unknown|잘못된/.test(e.message)?' (Apps Script를 v2.14로 갱신해야 합니다)':'')}};
  $('#wk_qty').focus()}
-function wkAddPh(x){if(!needWho(()=>wkAddPh(x)))return;const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.onchange=async()=>{const L=[...fi.files].slice(0,5-((x.log||{}).ph||[]).length);if(!L.length)return;toast('사진 올리는 중…');try{const bad=await upPhotos(x.id,L,t=>toast(t));toast(bad?'사진 '+bad+'장을 올리지 못했습니다':'사진을 올렸습니다');LOADED=true;load()}catch(e){alert('사진을 올리지 못했습니다 — '+e.message)}};fi.click()}
+function wkAddPh(x){if(!needWho(()=>wkAddPh(x)))return;const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.onchange=async()=>{const L=[...fi.files].slice(0,5-((x.log||{}).ph||[]).length);if(!L.length)return;toast('사진 올리는 중…');try{const bad=await upPhotos(x.id,L,t=>toast(t));if(bad)alert('사진 '+bad+'장을 올리지 못했습니다.\n원인: '+UPWHY+'\n\n이 화면을 캡처해 보내 주시면 바로 확인하겠습니다.');else toast('사진을 올렸습니다');LOADED=true;load()}catch(e){alert('사진을 올리지 못했습니다 — '+e.message)}};fi.click()}
 function wkAct(a,x,t){if(!needWho(()=>wkAct(a,x,t)))return;
  if(a==='wkak'){save(()=>{x.log=Object.assign({},x.log,{ack:{at:nowS(),by:WHO}})},{a:'ib_set',id:x.id,op:'ack',by:WHO},true,()=>toast('확인했습니다'));return}
  if(a==='wkunak'){save(()=>{const l=Object.assign({},x.log);delete l.ack;x.log=l},{a:'ib_set',id:x.id,op:'unack',by:WHO},true);return}
@@ -968,6 +983,21 @@ else if(!KEY&&window.parent!==window){$('#m').innerHTML='<div class="msg">피킹
 else if(!KEY)pinPad('');
 else{load();/* 거점 목록은 오늘 자료가 없어도 고를 수 있게 하루 한 번 넓은 기간에서 받아 둔다 */
  if(ls('centersDay')!==T0)setTimeout(()=>{Promise.all([get('a=list&from='+addD(T0,-14)+'&to='+addD(T0,14)).then(r=>r.items.map(x=>x.center)),get('a=trk_list&from='+addD(T0,-14)+'&to='+addD(T0,14)).then(r=>r.items.map(x=>x.center))]).then(a=>{ls('centers',[...new Set((ls('centers')||[]).concat(a[0],a[1]).filter(Boolean))]);ls('centersDay',T0);if(LOADED&&!$('#dlg')&&!PEND)draw()}).catch(()=>{})},1500)}
+/* v2.31 홈 화면 앱(바로가기) — 폰에서 브라우저로 열었을 때 한 번 안내. PC 도구 안(iframe)·이미 앱으로 연 경우·닫은 뒤에는 안 보임(주소 뒤 ?a2hs=1 이면 다시) */
+let BIP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e});window.addEventListener('appinstalled',()=>{ls('a2hs_off',1);const e=$('#a2hs');if(e)e.remove()});
+function a2hs(force){let ua='';try{ua=navigator.userAgent||'';if(window.top!==window)return;if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;if(!/Android|iPhone|iPad|iPod/i.test(ua))return;if(A2Q)ls('a2hs_off',0);if(!force&&ls('a2hs_off'))return}catch(e){return}
+ if($('#a2hs'))return;const ios=/iPhone|iPad|iPod/i.test(ua),kakao=/KAKAOTALK/i.test(ua),inapp=kakao||/NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp/i.test(ua);
+ const el=document.createElement('div');el.id='a2hs';
+ const msg=inapp?(kakao?'카카오톡 안에서는 홈 화면에 추가할 수 없습니다. [크롬으로 열기]를 누른 뒤 거기서 다시 [추가하기]를 눌러 주세요.':'이 앱 안의 브라우저에서는 추가할 수 없습니다. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"(크롬·사파리)를 고른 뒤 다시 열어 주세요.'):(ios?'사파리 아래쪽 [공유](□↑) → [홈 화면에 추가] → [추가]\n추가한 아이콘으로 처음 열 때 비밀번호·이름을 한 번 다시 넣습니다.':'북마크 없이 아이콘을 눌러 앱처럼 바로 엽니다.');
+ el.innerHTML='<b>📲 홈 화면에 앱으로 추가</b><span class="st">'+esc(msg)+'</span><div class="bt"><button class="b" data-k="no">닫기</button>'+(ios&&!inapp?'':'<button class="b p" data-k="go">'+(kakao?'크롬으로 열기':inapp?'확인':'추가하기')+'</button>')+'</div>';
+ el.onclick=async ev=>{const k=(ev.target.closest('[data-k]')||{}).dataset;if(!k||!k.k)return;
+  if(k.k==='no'){ls('a2hs_off',1);el.remove();return}
+  if(kakao){const u=location.href;location.href=/Android/i.test(ua)?'intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end':'kakaotalk://web/openExternal?url='+encodeURIComponent(u);return}
+  if(inapp){el.remove();return}
+  if(BIP){try{BIP.prompt();const r=await BIP.userChoice;BIP=null;if(r&&r.outcome==='accepted'){ls('a2hs_off',1);el.remove()}}catch(e){}return}
+  el.querySelector('.st').textContent='크롬 오른쪽 위 [⋮] → [홈 화면에 추가] 또는 [앱 설치] → [추가]\n(삼성 인터넷: 아래 [≡] → [현재 페이지 추가] → [홈 화면])'};
+ document.body.appendChild(el)}
+setTimeout(()=>a2hs(),2500);
 }
 </script>
 </body>

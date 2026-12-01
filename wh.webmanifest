@@ -1,0 +1,18 @@
+{
+ "id": "./wh.html",
+ "name": "타이어케어 출고 관리",
+ "short_name": "출고 관리",
+ "description": "타이어케어 창고 출고·입고예정·현장 입고 관리",
+ "lang": "ko",
+ "start_url": "./wh.html?src=home",
+ "scope": "./wh.html",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "icons": [
+  {"src": "wh-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "wh-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "wh-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
