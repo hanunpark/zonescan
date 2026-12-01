@@ -93,6 +93,9 @@ function applyRel(j){DROP={};(j.drop||[]).forEach(w=>{DROP[w]=1});PRE=j.pre||{};
  if(!mv.length&&!dn){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='rlb';b.style.cssText='background:#fff4e0;color:#8a4b00;font-weight:700;padding:9px 12px;font-size:14px;border-bottom:1px solid #f0d9b0';document.body.insertBefore(b,document.body.firstChild.nextSibling)}
  b.innerHTML=(mv.length?'↪ '+mv.length+'본은 다른 지시로 넘어갔습니다 ('+esc(to.join(', '))+') — 이 지시서로는 출고하지 않습니다':'')+(mv.length&&dn?'<br>':'')+(dn?'차량 빼기 '+dn+'본이 반영되어 목록에서 뺐습니다':'')}
 const wtag=w=>(PRE[w]?'<small class="wt pre">임시 피킹 완료</small>':'')+(MV[w]?'<small class="wt mv">넘어감</small>':'');
+/* v2.29 작업보류 (서버 v2.14 hold): 위에 주황 띠, 체크할 때 이 탭에서 한 번 확인 */
+let HOLD=null,HOLDOK='';
+function hdBanner(h){HOLD=h||null;let b=document.getElementById('hdb');if(!h){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='hdb';b.style.cssText='position:sticky;top:0;z-index:19;background:#e8710a;color:#fff;padding:10px 12px;font-size:14px;line-height:1.45';document.body.insertBefore(b,document.body.firstChild)}b.innerHTML='<b style="font-size:16px">⏸ 작업보류 중인 지시서</b><br>지시자가 피킹을 멈춰 달라고 했습니다.<br>사유: '+String(h.why||'사유 없음').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+' <span style="opacity:.85">('+String(h.by||'').replace(/[&<>"]/g,'')+' '+String(h.since||h.at||'').slice(5,16)+')</span>'}
 function cxBanner(c){let b=document.getElementById('cxb');if(!c){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='cxb';b.style.cssText='position:sticky;top:0;z-index:20;background:#c0302f;color:#fff;font-weight:800;padding:10px 12px;font-size:15px';document.body.insertBefore(b,document.body.firstChild)}b.textContent='⛔ 취소된 지시서입니다 — 피킹하지 마세요 ('+(c.why||'사유 없음')+' · '+(c.by||'')+' '+String(c.at||'').slice(5)+')'}
 const dtS=v=>v?String(v).replace('T',' ').slice(5,16).replace('-','/'):'-';
 function tkTag(on){if(!TK||!TK.m[on])return '';const i=TK.L.findIndex(t=>t.id===TK.m[on]);return `<span class="tag" style="background:#1b1d33;color:#fff;border-color:#1b1d33">용차${TK.L.length>1?i+1:''}</span>`}
@@ -124,6 +127,7 @@ function roOff(){if(!confirm('이 화면에서 피킹 체크를 할까요?\n체�
 document.addEventListener('click',e=>{const t=(e.target.closest&&e.target.closest('[data-w]'))||e.target;
  if(t.id==='roon'){roOff();return}
  if(RO&&(t.dataset.w||t.id==='rs')){const b=$('#rob');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');return}
+ if(t.dataset.w&&HOLD&&!done[t.dataset.w]&&HOLDOK!==(HOLD.since||HOLD.at)){if(!confirm('작업보류 중인 지시서입니다.\n사유: '+(HOLD.why||'사유 없음')+'\n\n그래도 체크할까요? (이 화면에서는 다시 묻지 않습니다)'))return;HOLDOK=HOLD.since||HOLD.at}
  if(t.dataset.w){const w=t.dataset.w;if(done[w])delete done[w];else done[w]=1;LS(K,done);push(w,done[w]?1:0);t.classList.toggle('d',!!done[w]);prog();if(navigator.vibrate)navigator.vibrate(20);
   const c=t.closest('.card');if(c&&view==='z'){const b=[...c.querySelectorAll('[data-w]')],d=b.filter(x=>done[x.dataset.w]).length;c.querySelector('.cnt').textContent=d+'/'+b.length+(d===b.length?' ✓':'');c.classList.toggle('done',d===b.length)}return}
  if(t.dataset&&t.dataset.nk){let me=ME();if(!me){me=(prompt('확인한 사람 이름을 넣어 주세요. (이 폰에서 한 번만 묻습니다)')||'').trim();if(!me)return;try{localStorage.setItem('pk_who',me)}catch(_){}}const no=t.dataset.nk,n=NT.find(z=>z.no===no);t.disabled=true;t.textContent='저장 중…';
@@ -143,14 +147,14 @@ async function flush(){if(busy||!Q.length)return;busy=true;const part=BATCH?Q.sl
  try{const r=await fetch(GAS,{method:'POST',body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw 0;const t=Date.now();part.forEach(q=>{ACK[q.wb]=t});Q=Q.filter(q=>part.indexOf(q)<0);saveQ();WAIT=4000}
  catch(e){busy=false;setTimeout(flush,WAIT);WAIT=Math.min(WAIT*2,60000);return}busy=false;flush()}
 const jfetch=async(u,o,tries)=>{tries=tries||3;for(let n=0;;n++){let t='',net=false;const ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),25000):0;try{const r=await fetch(u,ac?Object.assign({},o,{signal:ac.signal}):o);t=await r.text();clearTimeout(tm);return JSON.parse(t)}catch(e){clearTimeout(tm);net=!t}if(n<tries-1){await new Promise(r=>setTimeout(r,[1200,2500,4000][n]||4000));continue}const er=new Error(net?'통신 상태를 확인해 주세요.':'구글 서버가 잠시 응답하지 않습니다 (서버 오류). 잠시 뒤 다시 시도해 주세요.');er.srv=!net;throw er}};
-async function pull(){if(!LK)return;const t0=Date.now();try{const j=await jfetch(GAS+'?a=get&k='+encodeURIComponent(LK)+(REVG?'&r='+encodeURIComponent(REVG):''));if(j.ok&&!j.same){REVG=j.rev||'';if(j.cap&&j.cap.batch)BATCH=true;if(j.tk!==undefined)TK=j.tk;NT=j.ntc||[];MM=j.mm||[];cxBanner(j.cancel);applyRel(j);done=merge(j.checked,t0);LS(K,done)}}catch(e){}}
+async function pull(){if(!LK)return;const t0=Date.now();try{const j=await jfetch(GAS+'?a=get&k='+encodeURIComponent(LK)+(REVG?'&r='+encodeURIComponent(REVG):''));if(j.ok&&!j.same){REVG=j.rev||'';if(j.cap&&j.cap.batch)BATCH=true;if(j.tk!==undefined)TK=j.tk;NT=j.ntc||[];MM=j.mm||[];cxBanner(j.cancel);hdBanner(j.hold);applyRel(j);done=merge(j.checked,t0);LS(K,done)}}catch(e){}}
 (async()=>{try{const k=new URLSearchParams(location.search).get('k'),h=location.hash.slice(1);
  let late=null;
  if(k&&h){try{O=await dec(h)}catch(_){O=null}}
  const t0=Date.now();
  if(k&&O){LK=k;KEY=O.no;K='pk_'+O.no+'_'+O.n+'_'+O.f;done=LS(K)||{};initQ();if(GAS.indexOf('%%')!==0)late=jfetch(GAS+'?a=get&k='+encodeURIComponent(k))}
  else if(k){if(GAS.indexOf('%%')===0)throw new Error('공유 저장소 주소가 설정되지 않은 페이지입니다.');const j=await jfetch(GAS+'?a=get&k='+encodeURIComponent(k));if(!j.ok)throw new Error(j.err||'지시서를 찾지 못했습니다');
-  O=j.o;LK=k;KEY=j.key;TK=j.tk||null;TITLE=j.title||'';NT=j.ntc||[];MM=j.mm||[];REVG=j.rev||'';if(j.cap&&j.cap.batch)BATCH=true;setTimeout(()=>{cxBanner(j.cancel);applyRel(j);try{render();prog()}catch(e){}},0);K='pk_'+O.no+'_'+O.n+'_'+O.f;done={};initQ();done=merge(j.checked,t0);LS(K,done)}
+  O=j.o;LK=k;KEY=j.key;TK=j.tk||null;TITLE=j.title||'';NT=j.ntc||[];MM=j.mm||[];REVG=j.rev||'';if(j.cap&&j.cap.batch)BATCH=true;setTimeout(()=>{cxBanner(j.cancel);hdBanner(j.hold);applyRel(j);try{render();prog()}catch(e){}},0);K='pk_'+O.no+'_'+O.n+'_'+O.f;done={};initQ();done=merge(j.checked,t0);LS(K,done)}
  else if(h){O=await dec(h);K='pk_'+O.no+'_'+O.n+'_'+O.f;done=LS(K)||{}}
  else throw new Error('지시서 링크가 아닙니다. PC의 [전달하기]로 받은 링크를 열어 주세요.');document.title=TITLE||(O.d.slice(5)+' 피킹 · '+O.f);
  $('#no').textContent=(TITLE?TITLE+' · ':'')+(O.t?'[임시] ':'')+O.no+(O.t?'':' · '+O.n+'차')+' · 출고예정일';$('#dt').textContent=O.d+' ('+dow(O.d)+')';
@@ -158,7 +162,7 @@ async function pull(){if(!LK)return;const t0=Date.now();try{const j=await jfetch
   if(op){$('#nav').hidden=false;$('#n1').textContent='‹ 목록으로 돌아가기 (이 탭 닫기)';$('#n1').href='wh.html?tab=list&no='+encodeURIComponent(O.no);$('#n1').onclick=e=>{e.preventDefault();window.close();setTimeout(()=>{location.href=$('#n1').href},400)};$('#n2').hidden=true;$('#n2').style.display='none'}
   else if(localStorage.getItem('wh_key')){$('#nav').hidden=false;$('#n1').href='wh.html?tab=list&no='+encodeURIComponent(O.no);$('#n2').href='wh.html?tab=out&no='+encodeURIComponent(O.no)}}catch(_){}
  const L=lines();$('#sb').textContent=O.c+' · '+O.f+' · 차량 '+new Set(L.map(VK)).size+'대'+(O.u?' · 마감 '+O.u:'');$('#hd').hidden=false;render();
- if(late)late.then(j=>{if(!j.ok)return;KEY=j.key||KEY;REVG=j.rev||'';if(j.cap&&j.cap.batch)BATCH=true;TK=j.tk||null;TITLE=j.title||'';NT=j.ntc||[];MM=j.mm||[];cxBanner(j.cancel);applyRel(j);done=merge(j.checked,t0);LS(K,done);
+ if(late)late.then(j=>{if(!j.ok)return;KEY=j.key||KEY;REVG=j.rev||'';if(j.cap&&j.cap.batch)BATCH=true;TK=j.tk||null;TITLE=j.title||'';NT=j.ntc||[];MM=j.mm||[];cxBanner(j.cancel);hdBanner(j.hold);applyRel(j);done=merge(j.checked,t0);LS(K,done);
   $('#no').textContent=(TITLE?TITLE+' · ':'')+(O.t?'[임시] ':'')+O.no+(O.t?'':' · '+O.n+'차')+' · 출고예정일';if(TITLE)document.title=TITLE;render()}).catch(()=>{})}
  catch(e){$('#m').innerHTML='<div class="err">지시서를 열 수 없습니다.<br><small>'+esc(e.message)+'</small></div>'}})();
 }
