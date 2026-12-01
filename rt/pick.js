@@ -1,6 +1,6 @@
-/* 피킹 지시서 v64 · 2026-11-28 — 루티 관리자 화면에서 북마크로 불러 씀 */
+/* 피킹 지시서 v65 · 2026-12-01 — 루티 관리자 화면에서 북마크로 불러 씀 */
 (function(){function pick(){
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v64 · 2026-11-28',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v65 · 2026-12-01',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('tcpk_'+k)||'null');if(v===null)localStorage.removeItem('tcpk_'+k);else localStorage.setItem('tcpk_'+k,JSON.stringify(v))}catch(e){return null}};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -186,7 +186,7 @@ table.rt .vh{font-weight:700;white-space:nowrap}table.rt .sbt{font-size:11.5px;c
 .dnb{display:flex;flex-direction:column;gap:8px}.dnc>p{font-size:12.5px;color:var(--ink2);margin:0;line-height:1.55}
 </style>`);
 document.title='피킹 지시서';
-document.body.innerHTML=`<div class="bar noprint"><div class="ttl"><b>피킹 지시서</b><span class="ver">${VER}</span></div><div class="tabs"><button data-t="make">지시 등록</button><button data-t="list">지시서 목록 <span id="lc"></span></button><button data-t="trk">출고 관리</button><button data-t="ib">입고예정</button></div><div class="tabs tabr"><button data-t="ntc">공지 <span id="nc"></span></button></div><button id="gs" style="height:30px;font-size:12.5px"></button></div>
+document.body.innerHTML=`<div class="bar noprint"><div class="ttl"><b>피킹 지시서</b><span class="ver">${VER}</span></div><div class="tabs"><button data-t="make">지시 등록</button><button data-t="list">지시서 목록 <span id="lc"></span></button><button data-t="trk">출고 관리</button><button data-t="ib">입고예정 <span id="wkc"></span></button></div><div class="tabs tabr"><button data-t="ntc">공지 <span id="nc"></span></button></div><button id="wkn" hidden title="현장 입고가 등록되면 이 PC 화면 오른쪽 아래에 알림을 띄웁니다" style="height:30px;font-size:12.5px;margin-right:6px">🔔 입고 알림 켜기</button><button id="gs" style="height:30px;font-size:12.5px"></button></div>
 <div class="bar2 noprint rctx" id="ctx"><div class="sg" role="tablist" aria-label="불러올 주문"><button data-src="date">약속일 · 거점으로 조회</button><button data-src="rooty">루티에서 체크한 주문</button></div><span class="vr"></span>
 <span id="mk" style="display:contents"><span class="lb">약속일</span><button class="ib" data-dd="-1" title="전날">‹</button><input type="date" id="dt"><button class="ib" data-dd="1" title="다음날">›</button><button class="qd" data-dq="0">오늘</button><button class="qd" data-dq="1">내일</button><span class="lb">거점</span><select id="cen"></select><button id="go" class="pri">조회</button></span>
 <span id="mkr" style="display:none"><button id="rgo" class="pri">체크한 주문 읽기</button><span class="mu" style="font-size:12.5px">루티 [주문 조회 및 관리]에서 체크한 건을 그대로 읽습니다</span></span>
@@ -853,6 +853,18 @@ function ntcBadge(){const u=ntcUn().length,b=$('#nc');if(b){b.textContent=u?u:''
 function ntcPopup(){if($('#mo'))return;const n=ntcUn().find(z=>z.lvl==='긴급'&&!sessionStorage.getItem('tc_pop_'+z.no));if(!n)return;sessionStorage.setItem('tc_pop_'+n.no,'1');const mo=document.createElement('div');mo.id='mo';
  mo.innerHTML=`<div><h3><span style="background:#d92d20;color:#fff;border-radius:4px;padding:1px 7px;font-size:12px;margin-right:6px">긴급 공지</span>${esc(n.title)}</h3>${n.body?`<div style="white-space:pre-wrap;font-size:14px;margin:6px 0">${esc(n.body)}</div>`:''}<div class="mu">${esc(n.by)} · ${esc(String(n.at).slice(5,16))}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="np_x">나중에</button><button class="pri" id="np_o">확인했습니다</button></div></div>`;document.body.appendChild(mo);
  mo.querySelector('#np_x').onclick=()=>mo.remove();mo.querySelector('#np_o').onclick=async()=>{if(!needWho())return;mo.remove();try{const r=await gpost({a:'ack',no:n.no,name:S.who});n.acks.push({r:'pc',n:S.who,at:r.at||''});ntcBadge();mgPost({t:'tc-reload'})}catch(e){alert('확인을 저장하지 못했습니다: '+e.message)}}}
+/* v65 현장 입고 알림: 창고가 예고 없는 입고를 올리면(입고 기록 log.walk) 이 PC에 크롬 알림 + [입고예정] 배지. 지시자가 [확인함] 하면 배지에서 빠짐.
+   PC 도구 창이 가려져 있어도 1분마다 확인(브라우저가 가린 탭은 1분 간격으로 늦춤). 같은 건은 이 PC에서 한 번만 알림(tcpk_wkseen). */
+let WKS={};try{WKS=JSON.parse(localStorage.getItem('tcpk_wkseen')||'{}')||{}}catch(e){}
+const wkOK=()=>typeof Notification!=='undefined';
+function wkBtn(){const b=$('#wkn');if(b)b.hidden=!(S.gas&&S.gk)||!wkOK()||Notification.permission==='granted'||Notification.permission==='denied'}
+function wkBadge(n){const b=$('#wkc');if(b){b.textContent=n?'현장 '+n:'';b.style.cssText=n?'display:inline-block;background:#6d3fd1;color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:2px':''}}
+let WKAT=0;async function wkPoll(force){if(!S.gas||!S.gk||(!force&&Date.now()-WKAT<55000))return;WKAT=Date.now();const d=new Date(),ymdL=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()),to=ymdL(d),fr=ymdL(new Date(d.getTime()-7*864e5));
+ try{const j=await gget('a=ib_list&from='+fr+'&to='+to);if(!j.ok)return;const L=(j.items||[]).filter(x=>x.log&&x.log.walk&&!x.log.ack&&x.st!=='cancel');wkBadge(L.length);
+  const nw=L.filter(x=>!WKS[x.id]),keep={};L.forEach(x=>keep[x.id]=1);WKS=keep;try{localStorage.setItem('tcpk_wkseen',JSON.stringify(WKS))}catch(e){}
+  if(nw.length&&wkOK()&&Notification.permission==='granted')nw.slice(0,3).forEach(x=>{try{const n=new Notification('📦 현장 입고 — '+x.center+' '+x.qty+'본',{body:((x.by?x.by+': ':'')+(x.memo||'')).slice(0,140),tag:'wk-'+x.id});n.onclick=()=>{try{window.focus()}catch(_){}tab('ib');n.close()}}catch(e){}});
+  if(nw.length)mgPost({t:'tc-reload'})}catch(e){}}
+setTimeout(()=>{wkBtn();wkPoll(true);const b=$('#wkn');if(b)b.onclick=()=>{try{Notification.requestPermission().then(()=>{wkBtn();if(Notification.permission==='granted')try{new Notification('입고 알림을 켰습니다',{body:'현장 입고가 등록되면 이렇게 알려 드립니다.'})}catch(e){}})}catch(e){}}},1800);setInterval(()=>wkPoll(),60000);window.__tcWk=wkPoll;/* 시험용 */
 setTimeout(()=>ntcPoll(true),1500);setInterval(()=>{if(!document.hidden&&!($('#mgw')&&!$('#mgw').hidden))ntcPoll()},30000);/* 관리 페이지가 보이는 동안에는 그쪽이 공지를 함께 받음 */
 setInterval(poll,30000);window.addEventListener('focus',()=>setTimeout(poll,300));document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 }
