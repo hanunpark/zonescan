@@ -184,7 +184,13 @@ table.gt .n{text-align:right;white-space:nowrap}table.gt .nm{font-weight:600}tab
 .pane{position:sticky;top:62px;max-height:calc(100vh - 74px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .pane .c{border:0;padding:0;margin:0;background:none;border-radius:0}.c.hd>.hdt,.c.wk>.wkt{margin-left:-18px!important;margin-right:-18px!important}.pane .c.hd,.pane .c.wk{border-radius:10px}.pane .c.hd>.hdt,.pane .c.wk>.wkt{margin-left:0!important;margin-right:0!important}.pane .c.hd>:not(.hdt),.pane .c.wk>:not(.wkt){margin-left:12px;margin-right:12px}.pane .tg{display:none}.pane .sm,.pane .sc,.pane .pmv{cursor:default}
 /* v2.19 입고예정 */
-.ibc .ibh{display:flex;align-items:center;gap:8px}
+.ibc .ibh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* v2.36 전산등록·확인중 */
+.cft.sy{color:var(--cb);background:var(--soft)}.cft.sy.no{color:var(--mute);background:var(--sub)}.cft.ckg{color:var(--holdink);background:var(--holdbg)}
+.ibck{margin-top:10px;background:var(--holdbg);border:1.5px solid var(--hold);border-radius:12px;padding:9px 12px;font-size:13.5px;color:var(--holdink);line-height:1.5}.ibck b{font-weight:700}.ibck small{display:block;color:var(--ink2);font-size:12px}.ibck .b.s{float:right;margin:-2px -4px 0 6px}
+.ibckx{margin-top:6px;font-size:12px;color:var(--mute)}
+.b.sy{color:var(--cb);border-color:var(--cb)}.b.ckb{color:var(--holdink);border-color:var(--hold)}
+.chips button.syc.on{background:var(--cb);color:#fff;border-color:var(--cb)}.chips button.ckc.on{background:var(--hold);color:#fff;border-color:var(--hold)}
 .ibc .ibd{font-size:14px;color:var(--ink2)}.ibc .ibd b{font-size:17px;color:var(--ink);margin-left:2px}
 .ibc .ibm{display:flex;align-items:flex-end;gap:12px;margin-top:10px}
 .ibc .ibn{font-size:18px;font-weight:700;letter-spacing:-.02em}
@@ -244,7 +250,7 @@ table.gt .n{text-align:right;white-space:nowrap}table.gt .nm{font-weight:600}tab
 </style>
 </head>
 <body>
-<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.35 · 2026-12-02</small></div><button id="ctr" title="거점 바꾸기"></button><button id="isB" hidden title="확인 안 한 일"></button><button id="whoB"></button></div>
+<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.36 · 2026-12-02</small></div><button id="ctr" title="거점 바꾸기"></button><button id="isB" hidden title="확인 안 한 일"></button><button id="whoB"></button></div>
 <div class="tabs"><button data-tab="list">지시서 목록</button><button data-tab="out">출고 관리</button><button data-tab="ib">입고예정</button><button data-tab="tr">이송요청</button><button data-tab="ntc" class="tr">공지</button></div></header>
 <div id="flt" hidden><div class="f1"><label>거점</label><select id="fc"></select></div><div class="fb"><label>기준</label><div class="seg"><button data-by="iss">등록일</button><button data-by="due">약속일</button></div></div><div class="f2"><label>날짜</label><button class="b nv" data-dd="-1" title="하루 앞">‹</button><input type="date" id="ff"><span id="fsep">~</span><input type="date" id="ft"><button class="b nv" data-dd="1" title="하루 뒤">›</button><button class="b rg" id="frg" title="여러 날을 한꺼번에 보기">기간</button></div><div class="f3"><button class="b p" id="fg">조회</button><button class="b" data-q="0">오늘</button><button class="b" data-q="1">내일</button><button class="b" id="f7">최근 7일</button><button class="b" id="fr">새로고침</button></div><div id="fst"></div></div>
 <main id="m"><div class="msg">여는 중…</div></main><div id="busy" hidden>최신 내용 확인 중…</div>
@@ -268,7 +274,7 @@ const T0=ymd(new Date()),F={from:T0,to:T0,center:ls('center')||'',by:ls('by')||'
 /* 고른 기간은 같은 날 같은 탭 안에서만 유지 (지시서를 열었다 돌아와도 그대로) */
 try{const r=JSON.parse(sessionStorage.getItem('wh_range')||'null');if(r&&r.day===T0){F.from=r.from;F.to=r.to;F.rng=r.from!==r.to}}catch(e){}
 function keepRange(){try{sessionStorage.setItem('wh_range',JSON.stringify({day:T0,from:F.from,to:F.to}))}catch(e){}}
-const PV='v2.35';
+const PV='v2.36';
 /* 새 판이 올라왔는데 브라우저가 예전 판을 보여 주면 자동으로 새로 읽는다 (GitHub Pages 캐시 대비) */
 let VC=0;function verCheck(){if(Date.now()-VC<600000)return;VC=Date.now();fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const PV='([^']+)'/);if(m&&m[1]!==PV&&!sessionStorage.getItem('wh_upd_'+m[1])){sessionStorage.setItem('wh_upd_'+m[1],'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})}
 let FADJ=false,ST='',SHOWCX=false,SHOWCXS=false,D={srv:[],trk:[],ntc:[],role:'',ib:[],tr:[]},LOADED=false,PEND=0,SEQ=0,FOCUS='',WIDE=false;
@@ -305,7 +311,7 @@ function pinPad(note){$('#flt').hidden=true;let v='';const dr=()=>{document.quer
   v='';dr();delete $('.pad').dataset.busy}}
 /* 저장: 화면을 먼저 바꾸고 뒤에서 저장. 실패하면 서버 내용으로 되돌린다. 같은 건은 누른 순서대로 처리 */
 let Q=Promise.resolve();
-function save(apply,body,safe,done,pre){WSEQ++;apply();draw();PEND++;Q=Q.then(async()=>{for(const b of pre||[])await post(b,safe);return post(body,safe)}).then(r=>{WSEQ++;PEND--;if(done)done(r);if(!PEND)ls('cache',D)}).catch(e=>{WSEQ++;PEND--;LR={};alert('저장하지 못했습니다 — 최신 내용으로 되돌립니다.\n'+e.message);LOADED=true;load()})}
+function save(apply,body,safe,done,pre){WSEQ++;apply();draw();PEND++;Q=Q.then(async()=>{for(const b of pre||[])await post(b,safe);return post(body,safe)}).then(r=>{WSEQ++;PEND--;if(done)done(r);if(!PEND)ls('cache',D)}).catch(e=>{WSEQ++;PEND--;LR={};alert('저장하지 못했습니다 — 최신 내용으로 되돌립니다.\n'+e.message+(/잘못된 요청|unknown action/.test(e.message)?'\n(공유 저장소(Apps Script)가 예전 판입니다 — 전산등록·확인중은 v2.17부터)':''));LOADED=true;load()})}
 function needWho(next){if(WHO)return true;askWho(next);return false}
 function askWho(next){dlg(`<h3>이름</h3><div class="mu">체크·수정한 사람으로 기록됩니다. 로그인은 없습니다.</div><label>이름</label><input id="d_who" value="${esc(WHO)}" placeholder="예: 홍길동"><div class="er" id="d_e"></div><div class="act" style="justify-content:flex-end"><button class="b" data-x>닫기</button><button class="b p" id="d_ok">저장</button></div>`);
  $('#d_ok').onclick=()=>{const v=$('#d_who').value.trim();if(!v){$('#d_e').textContent='이름을 넣어 주세요.';return}WHO=v;ls('who',v);close();head();if(typeof next==='function')next()}}
@@ -504,32 +510,40 @@ function nameDlg(h,v,note,go){if(myR()!=='pc'){alert('명칭은 지시자(PC 도
 /* ───────── 입고예정 (v2.19, 서버 v2.11부터) ─────────
  * 지시자(PC)가 거점으로 들어올 물량을 등록 · 창고는 날짜·거점별로 보고 [입고 확인].
  * 필수: 입고거점 · 거래처 · 입고예정일 · 예정시간 · 수량. 나머지는 선택. */
-let SHOWIBX=false;
+let SHOWIBX=false,IBF='';/* v2.36 IBF: '' | 'nosys'(전산 미등록) | 'chk'(확인중) */
 const IBS={plan:['예정','w'],done:['입고 완료','g'],cancel:['취소','o']};
 const ibD=x=>IBBY==='iss'?String(x.at||'').slice(0,10):x.date;/* 등록일 기준이면 등록 시각의 날짜 */
 function ibOf(){return (D.ib||[]).filter(x=>inC(x.center)&&inR(ibD(x)))}
 function ibSpecs(x){return (x.specs||[]).filter(s=>s[0]||s[1]).map(s=>`<span>${esc(s[0]||'규격 미기재')}${s[1]?' × <b>'+s[1]+'</b>':''}</span>`).join('')}
 function ibLine(x){const a=[];if(x.from)a.push('발송 '+esc(x.from));a.push('입고 '+esc(x.center));return a.join(' → ')}
-function ibStatus(x){const L=x.log||{},rn=r=>r==='pc'?' (지시자)':r==='wh'?' (창고)':'';if(x.st==='done'&&L.done)return `입고 확인 ${esc(String(L.done.at).slice(5,16))} · ${esc(L.done.by||'')}${rn(L.done.r)}`;if(x.st==='cancel'&&L.cancel)return `취소 ${esc(String(L.cancel.at).slice(5,16))} · ${esc(L.cancel.by||'')}${rn(L.cancel.r)}${L.cancel.why?' — '+esc(L.cancel.why):''}`;const E=(L.edit||[]).slice(-1)[0];return `등록 ${esc(String(x.at).slice(5,16))} · ${esc(x.by||'')}${rn(L.r)}`+(E?` · 수정 ${esc(String(E.at).slice(5,16))} · ${esc(E.by||'')}${rn(E.r)}`:'')}
+function ibStatus(x){const L=x.log||{},rn=r=>r==='pc'?' (지시자)':r==='wh'?' (창고)':'',S=L.sys&&x.st!=='cancel'?` · 전산등록 ${esc(String(L.sys.at).slice(5,16))} · ${esc(L.sys.by||'')}${rn(L.sys.r)}`:'';return ibStatus0(x,L,rn)+S}
+function ibStatus0(x,L,rn){if(x.st==='done'&&L.done)return `입고 확인 ${esc(String(L.done.at).slice(5,16))} · ${esc(L.done.by||'')}${rn(L.done.r)}`;if(x.st==='cancel'&&L.cancel)return `취소 ${esc(String(L.cancel.at).slice(5,16))} · ${esc(L.cancel.by||'')}${rn(L.cancel.r)}${L.cancel.why?' — '+esc(L.cancel.why):''}`;const E=(L.edit||[]).slice(-1)[0];return `등록 ${esc(String(x.at).slice(5,16))} · ${esc(x.by||'')}${rn(L.r)}`+(E?` · 수정 ${esc(String(E.at).slice(5,16))} · ${esc(E.by||'')}${rn(E.r)}`:'')}
+/* v2.36 루티 반영 체크: [전산등록] = 루티에 입고 반영함(누가·언제) · [확인중] = 확인 의뢰자·내용 표시, [확인 끝]으로 내림(이력은 서버에 남음) */
+function sysTag(x){if(x.st==='cancel')return '';const S=(x.log||{}).sys;return S?`<span class="cft sy">✓ 전산등록 ${esc(String(S.at).slice(11,16))} ${esc(S.by||'')}</span>`:'<span class="cft sy no">전산 미등록</span>'}
+function chkTag(x){return (x.log||{}).chk&&x.st!=='cancel'?'<span class="cft ckg">확인중</span>':''}
+function chkTxt(c){return '확인중 : '+esc(c.who||'')+(c.what?' '+esc(c.what):'')}
+function chkBox(x){const L=x.log||{},c=L.chk,rn=r=>r==='pc'?' (지시자)':r==='wh'?' (창고)':'';if(x.st==='cancel')return '';if(c)return `<div class="ibck"><button class="b s" data-a="ibchk">고치기</button><b>${chkTxt(c)}</b><small>표시 ${esc(String(c.at).slice(5,16))} · ${esc(c.by||'')}${rn(c.r)}</small></div>`;const h=(L.chkh||[]).slice(-1)[0];return h&&h.end?`<div class="ibckx">지난 확인: ${esc(h.who||'')}${h.what?' '+esc(h.what):''} — 끝 ${esc(String(h.end.at).slice(5,16))} · ${esc(h.end.by||'')}${h.end.note?' · '+esc(h.end.note):''}</div>`:''}
+function sysBtns(x){if(x.st==='cancel')return '';const L=x.log||{};return (L.sys?'<button class="b" data-a="ibunsys">전산등록 취소</button>':'<button class="b sy" data-a="ibsys">전산등록</button>')+(L.chk?'<button class="b ckb" data-a="ibchkend">확인 끝</button>':'<button class="b ckb" data-a="ibchk">확인중</button>')}
 function ibCard(x){if((x.log||{}).walk)return wkCard(x);const s=IBS[x.st]||IBS.plan,tel=String(x.phone||'').replace(/[^\d+]/g,'');
  const info=[x.recv&&['수취인',esc(x.recv)],x.plate&&['용차',esc(x.plate)],x.phone&&['기사 연락처',tel?`<a href="tel:${esc(tel)}">${esc(x.phone)}</a>`:esc(x.phone)]].filter(Boolean);
  return `<div class="c ibc${x.st==='cancel'?' cx':''}${x.st==='done'?' dn':''}" data-ib="${esc(x.id)}" data-f="${esc(x.id)}">
- <div class="ibh"><span class="bd ${s[1]}">${s[0]}</span><span class="ibd">${esc(x.date.slice(5).replace('-','/'))} (${dow(x.date)}) <b>${esc(x.time)}</b></span>${cfmIb(x)}</div>
+ <div class="ibh"><span class="bd ${s[1]}">${s[0]}</span><span class="ibd">${esc(x.date.slice(5).replace('-','/'))} (${dow(x.date)}) <b>${esc(x.time)}</b></span>${cfmIb(x)}${sysTag(x)}${chkTag(x)}</div>
  <div class="ibm"><div><div class="ibn">${esc(x.client)}</div><div class="ibl">${ibLine(x)}</div></div><div class="ibq"><b>${x.qty}</b>본</div></div>
  ${(x.specs||[]).length?`<div class="ibs">${ibSpecs(x)}</div>`:''}
  ${info.length?`<dl>${info.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:''}
  ${x.memo?`<div class="ibmm">${esc(x.memo)}</div>`:''}
+ ${chkBox(x)}
  <div class="ibst">${ibStatus(x)}</div>
- <div class="act">${x.st==='cancel'?'<button class="b" data-a="ibrs">취소 되돌리기</button>':x.st==='done'?'<button class="b" data-a="ibundo">입고 확인 취소</button>':'<button class="b p" data-a="ibdone">입고 확인</button>'}${x.st!=='cancel'?'<button class="b" data-a="ibedit">수정</button><button class="lk" data-a="ibcx">입고예정 취소</button>':''}</div></div>`}
+ <div class="act">${x.st==='cancel'?'<button class="b" data-a="ibrs">취소 되돌리기</button>':x.st==='done'?'<button class="b" data-a="ibundo">입고 확인 취소</button>':'<button class="b p" data-a="ibdone">입고 확인</button>'}${x.st!=='cancel'?'<button class="b" data-a="ibedit">수정</button>'+sysBtns(x)+'<button class="lk" data-a="ibcx">입고예정 취소</button>':''}</div></div>`}
 function wideIb(L){const keys=L.map(x=>x.id),sel=pickSel('ib',keys),all=!F.center;let h=`<thead><tr><th>입고 예정</th><th>거래처</th>${all?'<th>입고거점</th>':''}<th>발송지</th><th class="n">수량</th><th>용차</th><th>상태</th></tr></thead><tbody>`,pane='',pd='';
  L.forEach(x=>{const d=ibD(x);if(d!==pd){h+=`<tr class="gh"><td colspan="${all?7:6}">${IBBY==='iss'?'등록일':'입고예정일'} ${d} (${dow(d)}) · ${L.filter(y=>ibD(y)===d).length}건</td></tr>`;pd=d}const s=IBS[x.st]||IBS.plan;
-  const wk=(x.log||{}).walk;h+=`<tr class="rw${x.id===sel?' on':''}${x.st==='cancel'?' cx':''}" data-a="sel" data-g="ib" data-k="${esc(x.id)}" data-f="${esc(x.id)}"><td class="nw">${wk?'<span class="bd '+(x.log.ack?'wka':'wk')+'">현장 입고</span> ':''}${IBBY==='iss'?esc(x.date.slice(5).replace('-','/'))+' ('+dow(x.date)+') ':''}<b>${esc(x.time)}</b>${IBBY==='iss'?'<div class="sb">등록 '+esc(String(x.at).slice(11,16))+'</div>':''}</td><td><span class="nm">${esc(x.client||(wk?'거래처 미상':''))}</span>${wk?'<div class="sb">'+esc(String(x.memo||'').slice(0,40))+'</div>':''}${x.recv?'<div class="sb">'+esc(x.recv)+'</div>':''}</td>${all?'<td>'+esc(x.center)+'</td>':''}<td>${esc(x.from||'-')}</td><td class="n"><b>${x.qty}</b></td><td>${x.plate?esc(x.plate):'-'}<div class="sb">${esc(x.phone||'')}</div></td><td>${wk?(x.log.ack?'<span class="bd wka">지시자 확인</span>':'<span class="bd wk">확인 필요</span>'):`<span class="bd ${s[1]}">${s[0]}</span>`}</td></tr>`;
+  const wk=(x.log||{}).walk;h+=`<tr class="rw${x.id===sel?' on':''}${x.st==='cancel'?' cx':''}" data-a="sel" data-g="ib" data-k="${esc(x.id)}" data-f="${esc(x.id)}"><td class="nw">${wk?'<span class="bd '+(x.log.ack?'wka':'wk')+'">현장 입고</span> ':''}${IBBY==='iss'?esc(x.date.slice(5).replace('-','/'))+' ('+dow(x.date)+') ':''}<b>${esc(x.time)}</b>${IBBY==='iss'?'<div class="sb">등록 '+esc(String(x.at).slice(11,16))+'</div>':''}</td><td><span class="nm">${esc(x.client||(wk?'거래처 미상':''))}</span>${wk?'<div class="sb">'+esc(String(x.memo||'').slice(0,40))+'</div>':''}${x.recv?'<div class="sb">'+esc(x.recv)+'</div>':''}</td>${all?'<td>'+esc(x.center)+'</td>':''}<td>${esc(x.from||'-')}</td><td class="n"><b>${x.qty}</b></td><td>${x.plate?esc(x.plate):'-'}<div class="sb">${esc(x.phone||'')}</div></td><td>${wk?(x.log.ack?'<span class="bd wka">지시자 확인</span>':'<span class="bd wk">확인 필요</span>'):`<span class="bd ${s[1]}">${s[0]}</span>`}${x.st==='cancel'?'':`<div class="sb">${(x.log||{}).sys?'<span class="cft sy" style="margin:0">전산등록</span>':'<span class="cft sy no" style="margin:0">전산 미등록</span>'}${(x.log||{}).chk?' <span class="cft ckg" style="margin:0" title="'+esc((x.log.chk.who||'')+' '+(x.log.chk.what||''))+'">확인중</span>':''}</div>`}</td></tr>`;
   if(x.id===sel)pane=inPane(()=>ibCard(x))});
  return split(h+'</tbody>',pane)}
 function ibView(){if(D.ibUnsup)return '<div class="msg">입고예정은 공유 저장소(Apps Script)를 v2.11로 업데이트한 뒤 사용할 수 있습니다.</div>';
- const A=ibOf(),ncx=A.filter(x=>x.st==='cancel').length,L=(SHOWIBX?A:A.filter(x=>x.st!=='cancel')).filter(x=>!SHOWWK||((x.log||{}).walk&&!x.log.ack)).slice().sort((a,b)=>IBBY==='iss'?kc(String(b.at),String(a.at)):kc(a.date+a.time,b.date+b.time));
- let h=`<div class="chips"><span>예정 <b>${A.filter(x=>x.st==='plan').length}</b></span><span>입고 완료 <b>${A.filter(x=>x.st==='done').length}</b></span><span class="mu">수량 합계 ${A.filter(x=>x.st!=='cancel').reduce((n,x)=>n+(x.qty||0),0)}</span>${ncx?`<button data-a="ibxs" class="${SHOWIBX?'on':''}">${SHOWIBX?'취소 '+ncx+'건 숨기기':'취소 '+ncx+'건 보기'}</button>`:''}${(()=>{const n=A.filter(x=>(x.log||{}).walk&&!x.log.ack&&x.st!=='cancel').length;return n||SHOWWK?`<button data-a="wkf" class="wkc${SHOWWK?' on':''}">현장 입고 · 확인 필요 <b>${n}</b></button>`:''})()}</div><div class="ibact"><button class="b wkb" data-a="wknew">+ 현장 입고 등록</button><button class="b p" data-a="ibnew">+ 입고예정 등록</button></div>`;
- if(!L.length)return h+`<div class="msg">이 조건에 입고예정이 없습니다.<br><small>[+ 입고예정 등록]으로 올리세요.</small></div>`;
+ const A=ibOf(),ncx=A.filter(x=>x.st==='cancel').length,L=(SHOWIBX?A:A.filter(x=>x.st!=='cancel')).filter(x=>!SHOWWK||((x.log||{}).walk&&!x.log.ack)).filter(x=>!IBF||(IBF==='nosys'?x.st!=='cancel'&&!(x.log||{}).sys:x.st!=='cancel'&&!!(x.log||{}).chk)).slice().sort((a,b)=>IBBY==='iss'?kc(String(b.at),String(a.at)):kc(a.date+a.time,b.date+b.time));
+ let h=`<div class="chips"><span>예정 <b>${A.filter(x=>x.st==='plan').length}</b></span><span>입고 완료 <b>${A.filter(x=>x.st==='done').length}</b></span><span class="mu">수량 합계 ${A.filter(x=>x.st!=='cancel').reduce((n,x)=>n+(x.qty||0),0)}</span>${ncx?`<button data-a="ibxs" class="${SHOWIBX?'on':''}">${SHOWIBX?'취소 '+ncx+'건 숨기기':'취소 '+ncx+'건 보기'}</button>`:''}${(()=>{const n=A.filter(x=>(x.log||{}).walk&&!x.log.ack&&x.st!=='cancel').length;return n||SHOWWK?`<button data-a="wkf" class="wkc${SHOWWK?' on':''}">현장 입고 · 확인 필요 <b>${n}</b></button>`:''})()}${(()=>{const L0=A.filter(x=>x.st!=='cancel'),ns=L0.filter(x=>!(x.log||{}).sys).length,nc=L0.filter(x=>(x.log||{}).chk).length;return (ns||IBF==='nosys'?`<button data-a="ibf" data-v="nosys" class="syc${IBF==='nosys'?' on':''}">전산 미등록 <b>${ns}</b></button>`:'')+(nc||IBF==='chk'?`<button data-a="ibf" data-v="chk" class="ckc${IBF==='chk'?' on':''}">확인중 <b>${nc}</b></button>`:'')})()}</div><div class="ibact"><button class="b wkb" data-a="wknew">+ 현장 입고 등록</button><button class="b p" data-a="ibnew">+ 입고예정 등록</button></div>`;
+ if(!L.length)return h+(IBF?`<div class="msg">${IBF==='nosys'?'전산 미등록':'확인중'} 건이 없습니다.</div>`:`<div class="msg">이 조건에 입고예정이 없습니다.<br><small>[+ 입고예정 등록]으로 올리세요.</small></div>`);
  if(WD())return h+wideIb(L);
  let pd='';const gl=IBBY==='iss'?'등록일':'입고예정일';L.forEach(x=>{const d=ibD(x);if(d!==pd){h+=`<div class="dh">${gl} ${d} (${dow(d)}) <small>${L.filter(y=>ibD(y)===d).length}건</small></div>`;pd=d}h+=ibCard(x)});return h}
 /* v2.29 현장 입고: 예고 없이 들어온 물건을 창고가 내역·수량·사진으로 올리고 지시자가 확인 (서버 v2.14 — 입고 기록 log.walk·ack·rep·ph) */
@@ -538,15 +552,16 @@ function hhmm(v){const t=String(v==null?'':v).trim(),m=t.match(/(\d{1,2}):(\d{2}
 function ibNorm(x){if(x&&x.time!=null)x.time=hhmm(x.time);return x}
 let SHOWWK=false;const PHC={},PUP={};
 function wkCard(x){const L=x.log||{},ak=L.ack,rn=r=>r==='pc'?'지시자':'창고';
- return `<div class="c ibc wk${x.st==='cancel'?' cx':''}" data-ib="${esc(x.id)}" data-f="${esc(x.id)}"><div class="wkt${ak?' ak':''}">📦 현장 입고 — 예고 없음<span>${ak?'✓ 지시자 확인 '+esc(String(ak.at).slice(5,16))+' '+esc(ak.by||''):x.st==='cancel'?'등록 취소됨':'확인 필요'}</span></div>
+ return `<div class="c ibc wk${x.st==='cancel'?' cx':''}" data-ib="${esc(x.id)}" data-f="${esc(x.id)}"><div class="wkt${ak?' ak':''}">📦 현장 입고 — 예고 없음<span>${ak?'✓ 지시자 확인 '+esc(String(ak.at).slice(5,16))+' '+esc(ak.by||''):x.st==='cancel'?'등록 취소됨':'확인 필요'}</span></div>${x.st==='cancel'?'':`<div class="ibh" style="margin-top:6px">${sysTag(x)}${chkTag(x)}</div>`}
  <div class="ibm"><div><div class="ibn">${esc(x.center)} · ${esc(x.client||'거래처 미상')}</div><div class="ibl">${esc(x.date.slice(5).replace('-','/'))} (${dow(x.date)}) <b>${esc(x.time)}</b> 입고</div></div><div class="ibq"><b>${x.qty}</b>본</div></div>
  ${(x.specs||[]).length?`<div class="ibs">${ibSpecs(x)}</div>`:''}
  <div class="ibmm">${esc(x.memo||'')}</div>
+ ${chkBox(x)}
  ${(L.ph||[]).length?`<div class="ibph">${L.ph.map((f,j)=>`<button type="button" data-a="wkph" data-ph="${esc(f)}" aria-label="사진 ${j+1} 크게 보기">사진 ${j+1}</button>`).join('')}</div>`:''}
  ${PUP[x.id]?`<div class="wkup mu">${esc(pupTxt(x.id))}</div>`:''}
  ${(L.rep||[]).length?`<div class="reps">${L.rep.map(r=>`<div class="${r.r==='pc'?'pc':''}"><small>${esc(r.by||'')} (${rn(r.r)}) ${esc(String(r.at).slice(5,16))}</small><br>${esc(r.text)}</div>`).join('')}</div>`:''}
- <div class="ibst">등록 ${esc(String(x.at).slice(5,16))} · ${esc(x.by||'')} (${rn(L.r)})${(L.ph||[]).length?' · 사진 '+L.ph.length+'장':''}</div>
- <div class="act">${x.st==='cancel'?'<button class="b" data-a="ibrs">등록 취소 되돌리기</button>':`${myR()==='pc'?(ak?'<button class="b" data-a="wkunak">확인 취소</button>':'<button class="b wkb" data-a="wkak">확인함</button>'):''}<button class="b" data-a="wkrep">답글</button><button class="b" data-a="ibedit">수정</button>${(L.ph||[]).length<5?'<button class="b" data-a="wkadd">사진 추가</button>':''}<button class="lk" data-a="ibcx">등록 취소</button>`}</div></div>`}
+ <div class="ibst">등록 ${esc(String(x.at).slice(5,16))} · ${esc(x.by||'')} (${rn(L.r)})${(L.ph||[]).length?' · 사진 '+L.ph.length+'장':''}${L.sys?' · 전산등록 '+esc(String(L.sys.at).slice(5,16))+' · '+esc(L.sys.by||''):''}</div>
+ <div class="act">${x.st==='cancel'?'<button class="b" data-a="ibrs">등록 취소 되돌리기</button>':`${myR()==='pc'?(ak?'<button class="b" data-a="wkunak">확인 취소</button>':'<button class="b wkb" data-a="wkak">확인함</button>'):''}<button class="b" data-a="wkrep">답글</button><button class="b" data-a="ibedit">수정</button>${sysBtns(x)}${(L.ph||[]).length<5?'<button class="b" data-a="wkadd">사진 추가</button>':''}<button class="lk" data-a="ibcx">등록 취소</button>`}</div></div>`}
 /* 사진: 폰에서 고르면 긴 변 1600px JPEG로 줄여(약 0.2~0.5MB) 올림. 보기는 서버(ib_ph)에서 받아 이 화면에만 보관 */
 function shrink(file,M,q){M=M||1280;q=q||.7;const draw=(src,w,h)=>{const k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(!/^data:image\/jpeg/.test(d)||d.length<300)throw new Error('사진 변환 실패');return d};
  const viaImg=()=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();let done=false;const tm=setTimeout(()=>{if(!done){done=true;URL.revokeObjectURL(u);no(new Error('사진 읽기 시간 초과'))}},20000);im.onload=()=>{if(done)return;done=true;clearTimeout(tm);try{ok(draw(im,im.naturalWidth,im.naturalHeight))}catch(e){no(e)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{if(done)return;done=true;clearTimeout(tm);URL.revokeObjectURL(u);no(new Error('사진을 읽지 못했습니다'+(file.type?' ('+file.type+')':'')))};im.src=u});
@@ -620,7 +635,23 @@ function ibAct(a,x){if(!needWho())return;
  if(a==='ibundo'){if(!confirm(x.client+' '+x.date+' '+x.time+' — 입고 확인을 취소할까요?'))return;save(()=>{x.st='plan';const l=Object.assign({},x.log);delete l.done;x.log=l},{a:'ib_set',id:x.id,op:'undo',by:WHO},true,trR);return}
  if(a==='ibcx'){const why=prompt('입고예정을 취소합니다. 사유를 적어 주세요 (비워도 됩니다).','');if(why===null)return;save(()=>{x.st='cancel';x.log=Object.assign({},x.log,{cancel:{at:nowS(),by:WHO,r:myR(),why}})},{a:'ib_set',id:x.id,op:'cancel',by:WHO,why},true);return}
  if(a==='ibrs'){save(()=>{const l=Object.assign({},x.log);delete l.cancel;x.log=l;x.st=l.done?'done':'plan'},{a:'ib_set',id:x.id,op:'restore',by:WHO},true);return}
- if(a==='ibedit'){if((x.log||{}).walk)wkForm(x);else ibForm(x);return}}
+ if(a==='ibedit'){if((x.log||{}).walk)wkForm(x);else ibForm(x);return}
+ /* v2.36 전산등록 · 확인중 (서버 v2.17부터) */
+ if(a==='ibsys'){save(()=>{x.log=Object.assign({},x.log,{sys:{at:nowS(),by:WHO,r:myR()}})},{a:'ib_set',id:x.id,op:'sys',by:WHO},true,()=>toast('전산등록으로 표시했습니다'));return}
+ if(a==='ibunsys'){if(!confirm((x.client||'현장 입고')+' '+x.date+' '+x.time+' — 전산등록 표시를 취소할까요?'))return;save(()=>{const l=Object.assign({},x.log);delete l.sys;x.log=l},{a:'ib_set',id:x.id,op:'unsys',by:WHO},true);return}
+ if(a==='ibchk'){chkForm(x);return}
+ if(a==='ibchkend'){const c=(x.log||{}).chk||{},note=prompt('확인 끝 — '+(c.who||'')+(c.what?' '+c.what:'')+'\n확인 결과를 적어 주세요 (비워도 됩니다).','');if(note===null)return;save(()=>{const l=Object.assign({},x.log);l.chkh=(l.chkh||[]).concat(Object.assign({},c,{end:{at:nowS(),by:WHO,r:myR(),note:note.trim()}}));delete l.chk;x.log=l},{a:'ib_set',id:x.id,op:'chkend',by:WHO,note:note.trim()},true,()=>toast('확인 끝으로 바꿨습니다'));return}}
+function chkForm(x){const c=(x.log||{}).chk||{},who0=c.who||ls('ibckwho')||WHO||'',hs=ls('ibckwhos')||[];
+ dlg(`<h3>확인중 표시</h3><div class="mu" style="margin-bottom:8px">${esc(x.client||'현장 입고')} · ${esc(x.date.slice(5).replace('-','/'))} ${esc(x.time)} · ${x.qty}본</div>
+ <label>확인 의뢰자 <b class="req">*</b></label><input id="ck_who" list="ck_ws" maxlength="30" value="${esc(who0)}" placeholder="예: 주한준 이사"><datalist id="ck_ws">${hs.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <label>확인 내용</label><input id="ck_what" maxlength="200" value="${esc(c.what||'')}" placeholder="예: 고객이력 확인중">
+ <div class="mu" style="margin-top:8px" id="ck_pv"></div><div class="er" id="ck_e"></div>
+ <div class="act" style="justify-content:flex-end"><button class="b" data-x>닫기</button><button class="b p" id="ck_ok">${c.who?'고쳐서 저장':'확인중 표시'}</button></div>`);
+ const pv=()=>{$('#ck_pv').textContent='카드에 이렇게 보입니다 → 확인중 : '+$('#ck_who').value.trim()+($('#ck_what').value.trim()?' '+$('#ck_what').value.trim():'')};pv();$('#ck_who').oninput=pv;$('#ck_what').oninput=pv;
+ $('#ck_ok').onclick=()=>{const who=$('#ck_who').value.trim(),what=$('#ck_what').value.trim();if(!who){$('#ck_e').textContent='확인 의뢰자를 적어 주세요';$('#ck_who').focus();return}
+  ls('ibckwho',who);ls('ibckwhos',[who].concat(hs.filter(n=>n!==who)).slice(0,20));close();
+  save(()=>{const l=Object.assign({},x.log);if(l.chk)l.chkh=(l.chkh||[]).concat(l.chk);l.chk={at:nowS(),by:WHO,r:myR(),who,what};x.log=l},{a:'ib_set',id:x.id,op:'chk',by:WHO,who,what},true,()=>toast('확인중으로 표시했습니다'))};
+ const i=$('#ck_who');i.focus();i.select();$('#ck_what').onkeydown=e=>{if(e.key==='Enter')$('#ck_ok').click()}}
 
 /* ───────── 이송요청 (v2.30, 서버 v2.15부터) ─────────
  * 교체 출고가 아니라 다른 거점으로 옮기거나(거점 이송) 거래처로 돌려보내는(거래처 반송) 물건.
@@ -944,7 +975,7 @@ async function editTruck(x){if(!needWho())return;const r=await trkForm('용차 �
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t)return;if(t.dataset.tab){TAB=t.dataset.tab;ls('tab',TAB);window.scrollTo(0,0);if(LOADED)draw();return}
  const a=t.dataset.a,r=t.dataset.i!==undefined?D.srv[+t.dataset.i]:null,card=t.closest('[data-id]'),x=card?D.trk.find(y=>y.id===card.dataset.id):null;
  if(a==='trnew'){trForm();return}if(a==='trxs'){SHOWTRX=!SHOWTRX;draw();return}if(a==='trd'){TRDIR=TRDIR===t.dataset.k?'':t.dataset.k;draw();return}if(/^tr(pk|prt|edit|ship|arr|unship|unarr|rooty|unrooty|cx|rs)$/.test(a)){const c=t.closest('[data-tr]'),y=c&&(D.tr||[]).find(z=>z.no===c.dataset.tr);if(y)trAct(a,y);return}
- if(a==='ibnew'){ibForm();return}if(a==='wknew'){wkForm();return}if(a==='wkf'){SHOWWK=!SHOWWK;draw();return}if(/^wk(ak|unak|rep|add|ph)$/.test(a)){const c=t.closest('[data-ib]'),y=c&&(D.ib||[]).find(z=>z.id===c.dataset.ib);if(y)wkAct(a,y,t);return}if(a==='ibxs'){SHOWIBX=!SHOWIBX;draw();return}if(/^ib(done|undo|cx|rs|edit)$/.test(a)){const c=t.closest('[data-ib]'),y=c&&(D.ib||[]).find(z=>z.id===c.dataset.ib);if(y)ibAct(a,y);return}
+ if(a==='ibnew'){ibForm();return}if(a==='wknew'){wkForm();return}if(a==='wkf'){SHOWWK=!SHOWWK;draw();return}if(/^wk(ak|unak|rep|add|ph)$/.test(a)){const c=t.closest('[data-ib]'),y=c&&(D.ib||[]).find(z=>z.id===c.dataset.ib);if(y)wkAct(a,y,t);return}if(a==='ibxs'){SHOWIBX=!SHOWIBX;draw();return}if(a==='ibf'){IBF=IBF===t.dataset.v?'':t.dataset.v;draw();return}if(/^ib(done|undo|cx|rs|edit|sys|unsys|chk|chkend)$/.test(a)){const c=t.closest('[data-ib]'),y=c&&(D.ib||[]).find(z=>z.id===c.dataset.ib);if(y)ibAct(a,y);return}
  if(a==='type'){TYPE=t.dataset.k;draw();return}if(a==='st'){ST=t.dataset.k;draw();return}if(a==='cx'){SHOWCX=!SHOWCX;draw();return}if(a==='cxs'){SHOWCXS=!SHOWCXS;draw();return}
  if(a==='scx'&&r){cancelSheet(r);return}if(a==='hdon'&&r){holdSheet(r);return}if(a==='hdoff'&&r){holdOff(r);return}
  if(a==='vdrop'&&r){dropCars(r);return}
