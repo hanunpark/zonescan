@@ -100,7 +100,12 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic
 /* 헤더 (폰) */
 html:not(.wide) header{background:var(--bg);color:var(--ink);padding:12px 20px 0;box-shadow:0 1px 0 var(--line)}
 html:not(.wide) .tt b{font-size:15px;color:var(--ink)}html:not(.wide) .tt small{color:var(--mute)}html:not(.wide) #ctr{display:none}
-#isB{margin-left:auto;border:0;background:transparent;font-size:18px;height:32px;padding:0 6px;cursor:pointer;color:var(--hdink)}#isB+#whoB{margin-left:6px}.isn{background:var(--soft);border-radius:10px;padding:8px 10px;margin:6px 0;line-height:1.5}
+#isB{margin-left:auto;border:0;background:transparent;font-size:18px;height:32px;padding:0 6px;cursor:pointer;color:var(--hdink);position:relative}#isB .tdn{position:absolute;top:-3px;right:-6px;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--crit);color:#fff;font-size:11px;font-weight:800;font-style:normal;padding:0 5px;text-align:center}#isB.ring{animation:rg .6s 3}@keyframes rg{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+/* v2.35 확인할 일 (A안: 🔔 배지 + 아래에서 올라오는 목록) */
+.tds h3 small{font-weight:500;color:var(--ink2);font-size:13px;margin-left:6px}.tdg{display:flex;align-items:center;margin:16px 0 8px;font-weight:700;font-size:15px}.tdg b{color:var(--acc);margin-left:6px}.tdg button{margin-left:auto;border:0;background:none;color:var(--acc);font-weight:700;font-size:14px;cursor:pointer;padding:4px 2px}
+.tdi{display:flex;align-items:center;gap:10px;background:var(--sub);border-radius:14px;padding:12px 12px 12px 14px;margin-bottom:8px}.tdi>div{flex:1;min-width:0;cursor:pointer}.tdi b{font-size:15px;word-break:break-all}.tdi .nw1{color:var(--crit);font-size:12px;font-weight:700;margin-left:4px}.tdi .tds2{font-size:13px;color:var(--ink2);margin-top:2px}.tdi .b{height:40px;flex:none;padding:0 16px}
+.tdo{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px}.tdo button{margin-left:auto}
+.cft{display:inline-block;font-size:11.5px;font-weight:600;color:var(--good);background:var(--goodbg);border-radius:6px;padding:0 6px;margin-left:4px;white-space:nowrap;vertical-align:1px}.cft.no{color:var(--warn);background:var(--warnbg)}#isB+#whoB{margin-left:6px}.isn{background:var(--soft);border-radius:10px;padding:8px 10px;margin:6px 0;line-height:1.5}
 html:not(.wide) .h1 #whoB{border:0;background:var(--fill);color:var(--ink);height:32px;font-size:13px}
 html:not(.wide) .tabs{margin-top:8px;gap:20px}html:not(.wide) .tabs button{flex:none;height:44px;padding:0;font-size:16px;font-weight:700;color:var(--mute);border-bottom-width:2.5px}html:not(.wide) .tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
 /* 조회 (폰): 거점이 곧 제목 */
@@ -239,7 +244,7 @@ table.gt .n{text-align:right;white-space:nowrap}table.gt .nm{font-weight:600}tab
 </style>
 </head>
 <body>
-<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.34 · 2026-12-02</small></div><button id="ctr" title="거점 바꾸기"></button><button id="isB" hidden title="새 지시서 알림"></button><button id="whoB"></button></div>
+<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.35 · 2026-12-02</small></div><button id="ctr" title="거점 바꾸기"></button><button id="isB" hidden title="확인 안 한 일"></button><button id="whoB"></button></div>
 <div class="tabs"><button data-tab="list">지시서 목록</button><button data-tab="out">출고 관리</button><button data-tab="ib">입고예정</button><button data-tab="tr">이송요청</button><button data-tab="ntc" class="tr">공지</button></div></header>
 <div id="flt" hidden><div class="f1"><label>거점</label><select id="fc"></select></div><div class="fb"><label>기준</label><div class="seg"><button data-by="iss">등록일</button><button data-by="due">약속일</button></div></div><div class="f2"><label>날짜</label><button class="b nv" data-dd="-1" title="하루 앞">‹</button><input type="date" id="ff"><span id="fsep">~</span><input type="date" id="ft"><button class="b nv" data-dd="1" title="하루 뒤">›</button><button class="b rg" id="frg" title="여러 날을 한꺼번에 보기">기간</button></div><div class="f3"><button class="b p" id="fg">조회</button><button class="b" data-q="0">오늘</button><button class="b" data-q="1">내일</button><button class="b" id="f7">최근 7일</button><button class="b" id="fr">새로고침</button></div><div id="fst"></div></div>
 <main id="m"><div class="msg">여는 중…</div></main><div id="busy" hidden>최신 내용 확인 중…</div>
@@ -263,7 +268,7 @@ const T0=ymd(new Date()),F={from:T0,to:T0,center:ls('center')||'',by:ls('by')||'
 /* 고른 기간은 같은 날 같은 탭 안에서만 유지 (지시서를 열었다 돌아와도 그대로) */
 try{const r=JSON.parse(sessionStorage.getItem('wh_range')||'null');if(r&&r.day===T0){F.from=r.from;F.to=r.to;F.rng=r.from!==r.to}}catch(e){}
 function keepRange(){try{sessionStorage.setItem('wh_range',JSON.stringify({day:T0,from:F.from,to:F.to}))}catch(e){}}
-const PV='v2.34';
+const PV='v2.35';
 /* 새 판이 올라왔는데 브라우저가 예전 판을 보여 주면 자동으로 새로 읽는다 (GitHub Pages 캐시 대비) */
 let VC=0;function verCheck(){if(Date.now()-VC<600000)return;VC=Date.now();fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const PV='([^']+)'/);if(m&&m[1]!==PV&&!sessionStorage.getItem('wh_upd_'+m[1])){sessionStorage.setItem('wh_upd_'+m[1],'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})}
 let FADJ=false,ST='',SHOWCX=false,SHOWCXS=false,D={srv:[],trk:[],ntc:[],role:'',ib:[],tr:[]},LOADED=false,PEND=0,SEQ=0,FOCUS='',WIDE=false;
@@ -288,7 +293,7 @@ let LOADING=0,FAILS=0,SKIP=0,WSEQ=0,IBOFF=false,TROFF=false;
 async function load(quiet){const seq=++SEQ,key=fkey(),w0=WSEQ;if(!LOADED){const c=MC[key]||(()=>{const s=ls('cache');return s&&s.k===key?s:null})();if(c){D=c;LOADED=true;draw()}}
  if(!LOADED&&$('#m').querySelector('.c,.kind')){$('#m').style.opacity=.45;LOADED=true}
  if(!LOADED)$('#m').innerHTML='<div class="msg">불러오는 중…</div>';else if(!quiet)$('#busy').hidden=false;
- if(!quiet)stamp('ld','불러오는 중…');LOADING++;try{const n=await fetchAll(quiet);FAILS=0;MC[n.k]=n;if(seq!==SEQ||key!==fkey())return;if(w0!==WSEQ)return;/* 불러오는 사이 저장이 있었으면 이 응답(저장 전 내용)은 버린다 — 다음 새로고침에 반영 */$('#busy').hidden=true;{const d=new Date();stamp('ok','✓ '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' 최신으로 불러옴')}$('#m').style.opacity='';busyBtn();prefetch();if(PEND||$('#dlg'))return;const same=LOADED&&(n.same&&D.k===n.k||JSON.stringify([D.srv,D.trk,D.ntc,D.ib,D.tr])===JSON.stringify([n.srv,n.trk,n.ntc,n.ib,n.tr]));D=n;LOADED=true;if(!same){ls('cache',n);draw()}ntcPop();hdPop();isPop()}
+ if(!quiet)stamp('ld','불러오는 중…');LOADING++;try{const n=await fetchAll(quiet);FAILS=0;MC[n.k]=n;if(seq!==SEQ||key!==fkey())return;if(w0!==WSEQ)return;/* 불러오는 사이 저장이 있었으면 이 응답(저장 전 내용)은 버린다 — 다음 새로고침에 반영 */$('#busy').hidden=true;{const d=new Date();stamp('ok','✓ '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+' 최신으로 불러옴')}$('#m').style.opacity='';busyBtn();prefetch();if(PEND||$('#dlg'))return;const same=LOADED&&(n.same&&D.k===n.k||JSON.stringify([D.srv,D.trk,D.ntc,D.ib,D.tr])===JSON.stringify([n.srv,n.trk,n.ntc,n.ib,n.tr]));D=n;LOADED=true;if(!same){ls('cache',n);draw()}ntcPop();hdPop();tdLoad()}
  catch(e){if(quiet){FAILS++;SKIP=Math.min(Math.pow(2,FAILS)-1,10)}$('#busy').hidden=true;$('#m').style.opacity='';busyBtn();if(seq!==SEQ)return;stamp('','⚠ 불러오지 못했습니다 — '+e.message);if(!LOADED)$('#m').innerHTML='<div class="msg">불러오지 못했습니다.<br><small>'+esc(e.message)+'</small><br><br><button class="b" onclick="location.reload()">다시 시도</button>'+'</div>';if(/키가 맞지/.test(e.message)){KEY='';ls('key','');pinPad(KEY0?'비밀번호가 바뀌었습니다. 새 비밀번호를 눌러 주세요.':'')}}}
 const load0=load;load=async function(q){try{return await load0(q)}finally{LOADING=Math.max(0,LOADING-1)}};
 const KEY0=KEY;
@@ -333,7 +338,7 @@ function wideList(L,gk){const keys=L.map(x=>x.r.M.no),sel=pickSel('list',keys),a
  L.forEach(x=>{const r=x.r,M=r.M,d=gk(x);if(d!==pd){h+=`<tr class="gh"><td colspan="${cs}">${F.by==='due'?'약속일':'등록일'} ${d} (${dow(d)}) · ${L.filter(y=>gk(y)===d).length}건</td></tr>`;pd=d}
   const fl=r.fl||{},cx=fl.cancel,n=tot(M),cars=new Set(M.lines.map(VK)).size,chk=r.checked||0,pc=n?Math.round(chk/n*100):0,T=trkOf(M),ttl=(fl.title||{}).text||'',mmN=(r.mm||[]).length,done=fl.pick||(n&&chk>=n);
   const mvN=movedN(r),st=cx?'<span class="bd o">취소됨</span>':allMoved(r)?`<span class="bd o">넘어감</span> <span class="sb">${esc(((r.rel||{}).out||[]).map(x=>x.to).join(', '))}</span>`:(mvN?`<span class="bd o">넘어감 ${mvN}</span> `:'')+(T.length?'용차출고 '+T.map(({t})=>{const p=t.st.steps||{};return `<span class="bd ${(p.depart||p.hand)?'g':t.plate?'w':'o'}">${esc(t.status)}</span>`}).join(' '):M.tmp?'미정 <span class="sb">기사 배정 대기</span>':'기사출고 '+(done?'<span class="bd g">피킹 완료</span>':'<span class="sb">대기</span>'));
-  const hd=!cx&&fl.hold;h+=`<tr class="rw${M.no===sel?' on':''}${cx?' cx':''}${hd?' hd':''}" data-a="sel" data-g="list" data-k="${esc(M.no)}" data-f="${esc(M.no)}"><td>${hd?'<span class="hdb">⏸ 작업보류</span> ':''}<span class="ty${M.tmp?' tp':''}">${M.tmp?'임시':'정식'}</span> <span class="nm">${esc(ttl||M.no)}</span>${mmN?` <span class="sb" title="메모">📝${mmN}</span>`:''}${hd?`<div class="hdw">${esc(hdTxt(fl.hold))}</div>`:''}<div class="sb">${ttl?esc(M.no)+' · ':''}${M.tmp?'임시 '+M.n:M.n+'차'} · ${esc(M.drvLabel||'')} · 등록 ${esc(at(M.issued||r.at))} ${esc(r.who||'')}</div></td><td class="nw">${F.by==='due'?esc(at(M.issued||r.at)):esc(M.date.slice(5))+' ('+dow(M.date)+')'}</td>${all?`<td class="nw">${esc(M.center)}</td>`:''}<td class="n">${cars} · <b>${n}</b></td>${FL.map(([k])=>{const f=fl[k];return `<td class="nw">${f?`<span class="tg2 g" title="${esc(at(f.at)+' '+(f.by||'')+(f.n>1?' · '+f.n+'회':''))}">${esc(hm(f.at))}${f.n>1?' ×'+f.n:''}</span>`:k==='print'&&!cx?'<span class="tg2 w">인쇄 전</span>':'<span class="mu">–</span>'}</td>`}).join('')}<td class="nw">${chk}/${n}${done?' 끝':''}<div class="pgb"><u style="width:${pc}%"></u></div></td><td class="nw">${hd?'<b class="hdw" style="font-size:13px">보류</b> ':''}${st}</td><td class="nw">${cx?'':`<button class="lk2" data-a="cplk" data-i="${x.i}" title="이 지시서를 폰으로 여는 주소를 복사합니다 (작업자·기사 등 누구에게나 전달)">링크</button>`}</td></tr>`;
+  const hd=!cx&&fl.hold;h+=`<tr class="rw${M.no===sel?' on':''}${cx?' cx':''}${hd?' hd':''}" data-a="sel" data-g="list" data-k="${esc(M.no)}" data-f="${esc(M.no)}"><td>${hd?'<span class="hdb">⏸ 작업보류</span> ':''}<span class="ty${M.tmp?' tp':''}">${M.tmp?'임시':'정식'}</span> <span class="nm">${esc(ttl||M.no)}</span>${mmN?` <span class="sb" title="메모">📝${mmN}</span>`:''}${hd?`<div class="hdw">${esc(hdTxt(fl.hold))}</div>`:''}<div class="sb">${ttl?esc(M.no)+' · ':''}${M.tmp?'임시 '+M.n:M.n+'차'} · ${esc(M.drvLabel||'')} · 등록 ${esc(at(M.issued||r.at))} ${esc(r.who||'')}${cx?'':cfmIss(r)}</div></td><td class="nw">${F.by==='due'?esc(at(M.issued||r.at)):esc(M.date.slice(5))+' ('+dow(M.date)+')'}</td>${all?`<td class="nw">${esc(M.center)}</td>`:''}<td class="n">${cars} · <b>${n}</b></td>${FL.map(([k])=>{const f=fl[k];return `<td class="nw">${f?`<span class="tg2 g" title="${esc(at(f.at)+' '+(f.by||'')+(f.n>1?' · '+f.n+'회':''))}">${esc(hm(f.at))}${f.n>1?' ×'+f.n:''}</span>`:k==='print'&&!cx?'<span class="tg2 w">인쇄 전</span>':'<span class="mu">–</span>'}</td>`}).join('')}<td class="nw">${chk}/${n}${done?' 끝':''}<div class="pgb"><u style="width:${pc}%"></u></div></td><td class="nw">${hd?'<b class="hdw" style="font-size:13px">보류</b> ':''}${st}</td><td class="nw">${cx?'':`<button class="lk2" data-a="cplk" data-i="${x.i}" title="이 지시서를 폰으로 여는 주소를 복사합니다 (작업자·기사 등 누구에게나 전달)">링크</button>`}</td></tr>`;
   if(M.no===sel){pane=inPane(()=>sheetCard(r,x.i));setTimeout(()=>prefetchLink(r).catch(()=>{}),0)}});
  return split(h+'</tbody>',pane)}
 function wideTrk(T){const keys=T.map(x=>x.id),sel=pickSel('trk',keys);let h=`<thead><tr><th>용차</th><th>상차</th><th>용차 차량 · 기사</th><th>하차지 · 받는 기사</th><th class="n">대 · 본</th><th>진행</th><th>명세서</th></tr></thead><tbody>`,pane='',pd='';
@@ -359,7 +364,7 @@ function memoPeek(mm,stale,k){const pm=(mm||[]).filter(m=>m.r==='pc'),wm=(mm||[]
 function sheetCard(r,i){const cx=(r.fl||{}).cancel;if(cx)return cxCard(r,i);const M=r.M,n=tot(M),cars=new Set(M.lines.map(VK)).size,T=trkOf(M),chk=r.checked||0,pc=n?Math.round(chk/n*100):0,done=(r.fl||{}).pick||(n&&chk>=n);
  const k=M.no,op=FORCE||OPEN.has(k),fl=r.fl||{};
  const hd=fl.hold;return `<div class="c${M.tmp?' tmp':''}${hd?' hd':''}" data-f="${esc(M.no)}" data-tk="${esc(k)}">${hd?`<div class="hdt">⏸ 작업보류 — 피킹 멈춤</div>`:''}<div class="r1"><span class="ty">${M.tmp?'임시':'정식'}</span><span class="mu">${M.n}차</span>${done?'<span class="bd g">피킹 완료</span>':''}${movedN(r)?`<span class="bd o">${allMoved(r)?'전부 ':''}넘어감 ${movedN(r)}본</span>`:''}${((r.rel||{}).drop||[]).length?`<span class="bd">차량 뺌 ${(r.rel.drop).reduce((a,x)=>a+(+x.n||0),0)}본</span>`:''}${tgBtn(k,op)}</div>${(()=>{const tl=ttlLine((fl.title||{}).text,'',`data-a="ttl" data-i="${i}"`),no=`<div class="no" data-a="open" data-i="${i}">${esc(M.no)}</div>`;return (fl.title||{}).text?tl+no:no+tl})()}
- ${hd&&!op?`<div class="hdw" style="font-size:12.5px;margin-bottom:4px">${esc(hdTxt(hd))}</div>`:''}<div class="sm" data-a="tgl" data-k="${esc(k)}"><div class="r2">${F.by==='iss'?`<b>출고 ${esc(M.date.slice(5).replace('-','/'))} (${dow(M.date)})</b> · `:''}${esc(M.center)} · ${esc(M.drvLabel||'')}<br>등록 ${esc(at(M.issued||r.at))} ${r.who?esc(r.who):'<i>등록자 기록 없음</i>'}</div><span class="qty"><b>${cars}</b>대 · <b>${n}</b>본</span></div>
+ ${hd&&!op?`<div class="hdw" style="font-size:12.5px;margin-bottom:4px">${esc(hdTxt(hd))}</div>`:''}<div class="sm" data-a="tgl" data-k="${esc(k)}"><div class="r2">${F.by==='iss'?`<b>출고 ${esc(M.date.slice(5).replace('-','/'))} (${dow(M.date)})</b> · `:''}${esc(M.center)} · ${esc(M.drvLabel||'')}<br>등록 ${esc(at(M.issued||r.at))} ${r.who?esc(r.who):'<i>등록자 기록 없음</i>'}${cfmIss(r)}</div><span class="qty"><b>${cars}</b>대 · <b>${n}</b>본</span></div>
  ${op?'':`<div class="sc" data-a="tgl" data-k="${esc(k)}"><span class="pg"><i><u style="width:${pc}%"></u></i>폰 체크 ${chk}/${n}</span>${ck(fl.print,'지시서')}${ck(fl.wo,'출고 운송장')}${ck(fl.wr,'회수 운송장')}${T.length?T.map(({t})=>`<span class="${t.plate?'':'ng'}">${esc(t.id.slice(-5))} ${esc(t.status)}</span>`).join(''):'<span>기사출고</span>'}</div>`}
  ${op?'':memoPeek(r.mm,memoStale(r.mm,fl.print),k)}
  ${op?'':`<div class="act op1"><button class="b p" data-a="open" data-i="${i}">피킹 지시서 열기</button><button class="b" data-a="cplk" data-i="${i}" title="이 지시서를 폰으로 여는 주소를 복사합니다">공유</button></div>`}
@@ -509,7 +514,7 @@ function ibStatus(x){const L=x.log||{},rn=r=>r==='pc'?' (지시자)':r==='wh'?' 
 function ibCard(x){if((x.log||{}).walk)return wkCard(x);const s=IBS[x.st]||IBS.plan,tel=String(x.phone||'').replace(/[^\d+]/g,'');
  const info=[x.recv&&['수취인',esc(x.recv)],x.plate&&['용차',esc(x.plate)],x.phone&&['기사 연락처',tel?`<a href="tel:${esc(tel)}">${esc(x.phone)}</a>`:esc(x.phone)]].filter(Boolean);
  return `<div class="c ibc${x.st==='cancel'?' cx':''}${x.st==='done'?' dn':''}" data-ib="${esc(x.id)}" data-f="${esc(x.id)}">
- <div class="ibh"><span class="bd ${s[1]}">${s[0]}</span><span class="ibd">${esc(x.date.slice(5).replace('-','/'))} (${dow(x.date)}) <b>${esc(x.time)}</b></span></div>
+ <div class="ibh"><span class="bd ${s[1]}">${s[0]}</span><span class="ibd">${esc(x.date.slice(5).replace('-','/'))} (${dow(x.date)}) <b>${esc(x.time)}</b></span>${cfmIb(x)}</div>
  <div class="ibm"><div><div class="ibn">${esc(x.client)}</div><div class="ibl">${ibLine(x)}</div></div><div class="ibq"><b>${x.qty}</b>본</div></div>
  ${(x.specs||[]).length?`<div class="ibs">${ibSpecs(x)}</div>`:''}
  ${info.length?`<dl>${info.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:''}
@@ -568,7 +573,7 @@ function wkForm(x){if(!needWho(()=>wkForm(x)))return;x=x||{};const ed=!!x.id,v=k
  $('#wk_ok').onclick=async()=>{const g=id=>$('#'+id).value.trim(),er=$('#wk_e'),I={id:x.id||'',walk:1,center:g('wk_center'),client:g('wk_client'),date:x.date||ymd(new Date()),time:g('wk_time'),qty:Math.round(Number(g('wk_qty')))||0,memo:g('wk_memo'),recv:x.recv||'',from:x.from||'',plate:x.plate||'',phone:x.phone||'',specs:x.specs||[]};
   const miss=[!I.center&&'입고 거점',!(I.qty>0)&&'수량',!I.time&&'들어온 시각',!I.memo&&'내역'].filter(Boolean);if(miss.length){er.textContent=miss.join(' · ')+'을(를) 넣어 주세요.';return}
   const b=$('#wk_ok');b.disabled=true;b.textContent='저장 중…';er.textContent='';
-  try{const j=await post({a:'ib_save',I,by:WHO});if(I.client){const L=ls('ibcl')||[];if(L.indexOf(I.client)<0){L.unshift(I.client);ls('ibcl',L.slice(0,30))}}
+  try{const j=await post({a:'ib_save',I,by:WHO,cc:F.center});if(I.client){const L=ls('ibcl')||[];if(L.indexOf(I.client)<0){L.unshift(I.client);ls('ibcl',L.slice(0,30))}}
    close();SEL.ib=j.id;toast(ed?'수정했습니다':'현장 입고를 올렸습니다'+(F5.length?' · 사진은 뒤에서 올리는 중':''));
    if(F5.length){PUP[j.id]={n:F5.length,done:0};upPhotos(j.id,F5).then(bad=>{if(bad)alert('현장 입고는 등록했지만 사진 '+bad+'장을 올리지 못했습니다.\n원인: '+UPWHY+'\n\n카드의 [사진 추가]로 다시 올려 주세요.');else toast('사진 '+F5.length+'장을 올렸습니다');LOADED=true;load()}).catch(e=>alert('사진을 올리지 못했습니다 — '+e.message))}
    if(!inC(I.center)){F.center='';ls('center','')}if(!inR(I.date)){setDay(I.date,I.date);return}LOADED=true;load()}
@@ -605,7 +610,7 @@ function ibForm(x){if(!needWho())return;x=x||{};const v=k=>esc(x[k]==null?'':x[k
   if(miss.length){er.textContent=miss.join(' · ')+'을(를) 넣어 주세요.';return}
   const ss=I.specs.reduce((n,s)=>n+(s[1]||0),0);if(ss&&ss!==I.qty&&!confirm('규격별 수량 합계('+ss+')와 수량('+I.qty+')이 다릅니다. 그대로 저장할까요?'))return;
   const b=$('#ib_ok');b.disabled=true;b.textContent='저장 중…';er.textContent='';
-  try{const j=await post({a:'ib_save',I,by:WHO});const L=ls('ibcl')||[];if(L.indexOf(I.client)<0){L.unshift(I.client);ls('ibcl',L.slice(0,30))}close();SEL.ib=j.id;
+  try{const j=await post({a:'ib_save',I,by:WHO,cc:F.center});const L=ls('ibcl')||[];if(L.indexOf(I.client)<0){L.unshift(I.client);ls('ibcl',L.slice(0,30))}close();SEL.ib=j.id;
    if(!inR(I.date)||!inC(I.center)){if(!inC(I.center)){F.center='';ls('center','')}if(!inR(I.date)){setDay(I.date,I.date);return}}load().then(()=>{const e=document.querySelector('[data-ib="'+j.id+'"]');if(e&&!WD())e.scrollIntoView({block:'center'})})}
   catch(e){b.disabled=false;b.textContent=x.id?'수정 저장':'등록';er.textContent='저장하지 못했습니다 — '+e.message}};
  $('#ib_center').focus()}
@@ -657,7 +662,7 @@ function trCard(x){const v=x.kind==='vendor',dir=trDir(x),st=x.st;
  return `<div class="c trc${v?' rt':''}${st==='done'?' dn':''}${st==='cx'?' cx':''}" data-tr="${esc(x.no)}" data-f="${esc(x.no)}">
  <div class="trh"><span class="no">${esc(x.no)}</span><span class="bd ${v?'rk':'tk'}">${v?'거래처 반송':'거점 이송'}</span>${dir?`<span class="bd io">${dir==='out'?'보냄':'받음'}</span>`:''}<span class="bd">${esc(trComp(x))}</span><span class="bd ${st==='done'?'g':st==='cx'?'o':st==='arr'?'w':''}">${esc(TRS[st]||st)}</span>${x.old?'<span class="bd w">지난 날짜</span>':''}</div>
  <div class="trto">${esc(x.from)}<span>→</span>${esc(x.to)}</div>
- <div class="trm">출고 예정 ${esc(x.date.slice(5).replace('-','/'))} (${dow(x.date)}) · ${esc(x.why||'사유 없음')} · 등록 ${esc(at(x.at))} ${esc(x.by||'')}</div>
+ <div class="trm">출고 예정 ${esc(x.date.slice(5).replace('-','/'))} (${dow(x.date)}) · ${esc(x.why||'사유 없음')} · 등록 ${esc(at(x.at))} ${esc(x.by||'')}${cfmTr(x)}</div>
  ${info?`<div class="trm">${info}</div>`:''}${x.memo?`<div class="ibmm" style="margin-top:8px;background:var(--fill);border-radius:10px;padding:8px 10px;font-size:13.5px;white-space:pre-wrap">${esc(x.memo)}</div>`:''}
  ${st!=='cx'?trSteps(x):''}${trLinesHtml(x,6)}${trNote(x)}
  <div class="act">${act}</div></div>`}
@@ -725,7 +730,7 @@ function trForm(x){if(!needWho(()=>trForm(x)))return;x=JSON.parse(JSON.stringify
   if(miss.length){er.textContent=miss.join(' · ')+'을(를) 넣어 주세요.';return}
   if(J.lines.some(l=>l.t==='m'&&!(l.q>0))){er.textContent='수기 줄 수량을 넣어 주세요.';return}
   const b=$('#tr_ok');b.disabled=true;b.textContent='저장 중…';er.textContent='';
-  const send=async force=>{const j=await post({a:'tr_save',I:J,by:WHO,force:force?1:0});
+  const send=async force=>{const j=await post({a:'tr_save',I:J,by:WHO,cc:F.center,force:force?1:0});
    if(j.conflict){const L=j.conflict.map(c=>`· ${c.w} — ${c.k==='pk'?'피킹 지시서 ':'이송 '}${c.no}`).join('\n');if(!confirm('이미 다른 곳에 들어 있는 운송장이 있습니다.\n'+L+'\n\n그래도 등록할까요? (취소하면 돌아가서 줄을 뺄 수 있습니다)')){b.disabled=false;b.textContent=ed?'수정 저장':'이송요청 등록';er.textContent='겹치는 운송장: '+j.conflict.map(c=>c.w).join(', ');return}return send(true)}
    if(J.kind==='vendor'){const L=ls('trvl')||[];if(L.indexOf(J.to)<0){L.unshift(J.to);ls('trvl',L.slice(0,30))}}
    close();toast((ed?'수정했습니다 · ':'등록했습니다 · ')+j.no);FOCUS=j.no;if(F.center&&!inC(J.from)&&!inC(J.to)){F.center='';ls('center','')}if(!inR(J.date)){setDay(J.date,J.date);return}LOADED=true;load()};
@@ -994,10 +999,10 @@ function acUnlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioConte
 function ding(){try{acUnlock();if(!AC)return;const t0=AC.currentTime;[[0,880],[.22,1175],[.44,880],[.66,1175]].forEach(([d,f])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.35,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.2);o.connect(g);g.connect(AC.destination);o.start(t0+d);o.stop(t0+d+.21)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
 function swReg(){if(SWR||!('serviceWorker' in navigator)||window.self!==window.top)return Promise.resolve(SWR);return navigator.serviceWorker.register('wh-sw.js',{scope:'wh.html'}).then(r=>SWR=r).catch(()=>null)}
 function sysNote(t,b,tag){if(typeof Notification==='undefined'||Notification.permission!=='granted')return;const o={body:b,tag:tag,renotify:true,icon:'wh-icon-192.png',badge:'wh-icon-192.png',vibrate:[300,150,300]};swReg().then(r=>r&&!r.active?Promise.race([navigator.serviceWorker.ready,new Promise(z=>setTimeout(()=>z(r),4000))]):r).then(r=>{if(r&&r.active&&r.showNotification)return r.showNotification(t,o);try{const n=new Notification(t,o);n.onclick=()=>{try{window.focus()}catch(e){}n.close()}}catch(e){}}).catch(()=>{})}
-function isBtn(){const b=$('#isB');if(!b)return;const pc=!LOADED||myR()==='pc';b.hidden=pc;b.textContent=isOn()?'🔔':'🔕';b.setAttribute('aria-label',isOn()?'새 지시서 알림 켜짐':'새 지시서 알림 꺼짐')}
-function isAsk(){acUnlock();if(isOn()){if(!confirm('새 지시서 알림을 끌까요?'))return;ls('isn',0);isBtn();toast('새 지시서 알림을 껐습니다');return}
- const fin=()=>{ls('isn',1);ls('isn_at',Date.now());isSeed();isBtn();ding();toast('새 지시서 알림을 켰습니다');const P=typeof Notification!=='undefined'?Notification.permission:'none';
-  dlg(`<h3>🔔 새 지시서 알림을 켰습니다</h3><div class="mu" style="line-height:1.7">${esc(F.center||'모든 거점')}에 새 피킹지시서가 올라오면 방금처럼 소리와 진동으로 알려 드립니다.<br>• 이 화면을 열어 둔 동안 30초마다 확인합니다.${P==='granted'?'<br>• 다른 앱을 보는 동안에도 잠시는 폰 알림으로 알려 드립니다. 화면이 꺼진 채 오래 두면 폰이 멈출 수 있습니다.':'<br>• 폰 알림이 꺼져 있어 화면을 열어 둔 동안만 알립니다.'}<br>• 무음·진동 모드에서는 소리가 나지 않습니다.</div><div class="act" style="justify-content:flex-end"><button class="b p" data-x>확인</button></div>`)};
+function isBtn(){const b=$('#isB');if(!b)return;const pc=!LOADED||myR()==='pc';b.hidden=pc;const n=TD.off?0:tdMine().length;b.innerHTML=(isOn()?'🔔':'🔕')+(n?'<i class="tdn">'+(n>99?'99+':n)+'</i>':'');b.setAttribute('aria-label','확인 안 한 일 '+n+'건 · 소리 알림 '+(isOn()?'켜짐':'꺼짐'))}
+function isAsk(){acUnlock();if(isOn()){if(!confirm('새 일 소리 알림을 끌까요?\n(확인 안 한 일 목록은 그대로 볼 수 있습니다)'))return;ls('isn',0);isBtn();toast('소리 알림을 껐습니다');if($('#dlg.tds'))tdSheet();return}
+ const fin=()=>{ls('isn',1);ls('isn_at',Date.now());isSeed();tdSeed();isBtn();ding();toast('새 일 소리 알림을 켰습니다');const P=typeof Notification!=='undefined'?Notification.permission:'none';
+  dlg(`<h3>🔔 새 일 알림을 켰습니다</h3><div class="mu" style="line-height:1.7">${esc(F.center||'모든 거점')}에 새 피킹지시·입고예정·이송요청이 올라오면 방금처럼 소리와 진동으로 알리고 확인할 일 목록을 띄웁니다.<br>• 이 화면을 열어 둔 동안 30초마다 확인합니다.${P==='granted'?'<br>• 다른 앱을 보는 동안에도 잠시는 폰 알림으로 알려 드립니다. 화면이 꺼진 채 오래 두면 폰이 멈출 수 있습니다.':'<br>• 폰 알림이 꺼져 있어 화면을 열어 둔 동안만 알립니다.'}<br>• 무음·진동 모드에서는 소리가 나지 않습니다.</div><div class="act" style="justify-content:flex-end"><button class="b p" data-x>확인</button></div>`)};
  if(typeof Notification!=='undefined'&&Notification.permission==='default'){try{swReg();Notification.requestPermission().then(fin,fin)}catch(e){fin()}}else fin()}
 function isList(){return (D.srv||[]).filter(r=>!(r.fl||{}).cancel&&inC(r.M.center))}
 function isTs(r){const v=String(r.M.issued||r.at||'');const d=/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d/.test(v)?new Date(v.slice(0,19).replace(' ','T')):new Date(v);return isNaN(d)?0:d.getTime()}
@@ -1007,7 +1012,48 @@ function isPop(){isBtn();if(!isOn())return;const sn=ls('isseen')||{},L=isList(),
  const ttl=r=>((r.fl||{}).title||{}).text||r.M.no,msg=nw.slice(0,3).map(r=>ttl(r)+' · '+r.M.center+' · '+tot(r.M)+'본').join('\n')+(nw.length>3?'\n외 '+(nw.length-3)+'건':'');
  ding();sysNote('📋 새 피킹지시서 '+nw.length+'건',msg,'iss-new');
  if(!document.hidden&&!$('#dlg'))dlg(`<h3>📋 새 피킹지시서 ${nw.length}건</h3><div class="dl">${nw.slice(0,5).map(r=>`<div class="isn"><b>${esc(ttl(r))}</b><br>${esc(r.M.center)} · ${tot(r.M)}본 · 등록 ${esc(at(r.M.issued||r.at))} ${esc(r.who||'')}</div>`).join('')}${nw.length>5?`<div class="mu">외 ${nw.length-5}건</div>`:''}</div><div class="act" style="justify-content:flex-end"><button class="b p" data-x>확인했습니다</button></div>`);else toast('📋 새 피킹지시서 '+nw.length+'건')}
-$('#isB').onclick=isAsk;document.addEventListener('pointerdown',acUnlock,{once:true});if(isOn())swReg();
+/* v2.35 확인할 일 — 서버 v2.16 a=todo: 이 거점이 아직 확인하지 않은 피킹지시·입고예정·이송요청(보내는·받는 거점 각각). [확인]은 서버에 누가·언제 기록(cfm) → 지시자 화면에 '창고 확인 09:12 이름'.
+   인쇄·피킹 시작·입고완료·출고는 서버가 자동으로 확인한 것으로 본다. 새 일이 오면(소리 알림 켠 기기) 소리·진동·폰 알림 + 목록 창. 서버가 예전 판이면 v2.34 방식(새 지시서만 알림)으로 돌아간다. */
+const TD={items:[],off:false,ok:false};const tdK=x=>x.k+'|'+x.id+'|'+(x.s||'');
+function tdMine(){return TD.items.filter(x=>inC(x.c))}
+function tdLoad(){if(!KEY||!LOADED||myR()==='pc'){isBtn();return Promise.resolve()}const c=F.center;
+ return getR('a=todo&c='+encodeURIComponent(c),1).then(([j])=>{if(c!==F.center)return;TD.items=j.items||[];TD.off=false;TD.ok=true;isBtn();tdPop();if($('#dlg.tds'))tdSheet(true)},e=>{if(/unknown action/.test(e.message)){TD.off=true;TD.items=[];isBtn();isPop()}else isBtn()})}
+function tdSeed(){const sn=ls('tdseen')||{};TD.items.forEach(x=>sn[tdK(x)]=1);sn._=1;ls('tdseen',sn)}
+function tdLine(x){const tt=x.k==='iss'?(x.ttl||x.id):x.k==='ib'?((x.ttl||'거래처 미상')+' · '+x.qty+'본'):(x.s==='to'?x.id+' ← '+x.from:x.id+' → '+x.to);
+ const sb=x.k==='iss'?('출고 '+x.date.slice(5).replace('-','/')+' · '+x.cars+'대 · '+x.cnt+'본 · '+hm(x.at)+' '+(x.by||'')):x.k==='ib'?(x.date.slice(5).replace('-','/')+' ('+dow(x.date)+') '+(x.time||'')+' 입고'+(x.from?' · '+x.from:'')+(x.tr?' · 이송':'')):((x.s==='to'?'받기':'보내기')+(x.kind==='vendor'?' · 거래처 반송':'')+' · '+x.qty+'개 · 요청 '+hm(x.at)+' '+(x.by||''));return [tt,sb]}
+const TDG=[['iss','📋','피킹지시'],['ib','📦','입고예정'],['tr','🚚','이송요청']];
+function tdPop(){const first=!ls('tdseen');if(first){tdSeed();return}if(!isOn())return;const sn=ls('tdseen'),nw=tdMine().filter(x=>!sn[tdK(x)]);if(!nw.length)return;nw.forEach(x=>sn[tdK(x)]=1);
+ const ks=Object.keys(sn);if(ks.length>600)ks.slice(1,ks.length-600).forEach(k=>delete sn[k]);ls('tdseen',sn);
+ const msg=nw.slice(0,3).map(x=>{const g=TDG.find(g=>g[0]===x.k);return g[1]+' '+g[2]+' · '+tdLine(x)[0]}).join('\n')+(nw.length>3?'\n외 '+(nw.length-3)+'건':'');
+ ding();sysNote('🔔 확인할 일 '+nw.length+'건 새로 왔습니다',msg,'td-new');const b=$('#isB');if(b){b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring')}
+ if(!document.hidden&&(!$('#dlg')||$('#dlg.tds')))tdSheet(false,nw);else toast('🔔 확인할 일 '+nw.length+'건 새로 왔습니다')}
+let TDNEW={};
+function tdSheet(keep,nw){if(nw){TDNEW={};nw.forEach(x=>TDNEW[tdK(x)]=1)}else if(!keep)TDNEW={};const L=tdMine(),sc=$('#dlg.tds>div')?$('#dlg.tds>div').scrollTop:0;
+ const tg=`<div class="tdo"><span>${isOn()?'🔔 새 일이 오면 소리·진동으로 알림':'🔕 소리 알림 꺼짐 — 목록만 봅니다'}</span><button class="b s" data-td="snd">${isOn()?'끄기':'켜기'}</button></div>`;
+ let h;if(TD.off)h=`<h3>확인할 일</h3><div class="mu" style="line-height:1.7">서버 갱신(v2.16) 전이라 목록을 볼 수 없습니다. 지금은 새 피킹지시서만 소리로 알립니다.</div>${tg}`;
+ else{h=`<h3>확인 안 한 일 ${L.length}건</h3><div class="mu">${esc(F.center||'모든 거점')} · [확인]을 누르면 지시자 화면에도 "창고 확인 ${esc(hm(now()))} ${esc(WHO||'이름')}"으로 보입니다</div>`;
+  if(!L.length)h+=`<div class="msg" style="padding:26px 0">✓ 확인 안 한 일이 없습니다${TD.ok?'':'<br><small>불러오는 중…</small>'}</div>`;
+  TDG.forEach(([k,ic,nm])=>{const G=L.filter(x=>x.k===k);if(!G.length)return;h+=`<div class="tdg">${ic} ${nm}<b>${G.length}</b>${G.length>1?`<button data-td="all" data-k="${k}">모두 확인</button>`:''}</div>`;
+   G.forEach(x=>{const [tt,sb]=tdLine(x);h+=`<div class="tdi"><div data-td="go" data-key="${esc(tdK(x))}"><b>${esc(tt)}</b>${TDNEW[tdK(x)]?'<span class="nw1">새로</span>':''}${x.hold?' <span class="hdb">⏸ 보류</span>':''}<div class="tds2">${esc(sb)}</div></div><button class="b p" data-td="ok" data-key="${esc(tdK(x))}">확인</button></div>`})});
+  h+=tg}
+ dlg(h+`<div class="act" style="justify-content:flex-end"><button class="b" data-x>닫기</button></div>`);const d=$('#dlg');d.classList.add('tds');d.firstChild.scrollTop=sc;
+ d.addEventListener('click',e=>{const t=e.target.closest('[data-td]');if(!t)return;const a=t.dataset.td;
+  if(a==='snd'){isAsk();return}
+  if(a==='all'){tdOk(tdMine().filter(x=>x.k===t.dataset.k));return}
+  const x=TD.items.find(y=>tdK(y)===t.dataset.key);if(!x)return;
+  if(a==='ok'){tdOk([x]);return}
+  if(a==='go'){close();FOCUS=x.id;FADJ=false;WIDE=false;TAB=x.k==='iss'?'list':x.k;ls('tab',TAB);window.scrollTo(0,0);if(x.k==='iss'){draw();return}const d0=x.k==='ib'&&IBBY==='iss'?String(x.at).slice(0,10):x.date;if(d0&&(d0<F.from||d0>F.to)){F.rng=false;setDay(d0,d0);return}draw()}})}
+function tdApply(x,o){if(x.k==='iss'){const r=D.srv.find(r=>r.M.no===x.id);if(r){r.fl=r.fl||{};r.fl.cfm=o}}else if(x.k==='ib'){const r=(D.ib||[]).find(r=>r.id===x.id);if(r){r.log=r.log||{};r.log.cfm=o}}else{const r=(D.tr||[]).find(r=>r.no===x.id);if(r){r.cfm=r.cfm||{};r.cfm[x.s||'from']=o}}}
+function tdOk(L){if(!L.length)return;if(!needWho(()=>tdOk(L)))return;const o={at:nowS(),by:WHO},ks={};L.forEach(x=>{ks[tdK(x)]=1;tdApply(x,o)});TD.items=TD.items.filter(x=>!ks[tdK(x)]);isBtn();tdSheet(true);if(LOADED&&!PEND)draw();
+ PEND++;post({a:'cfm',items:L.map(x=>({k:x.k,id:x.id,s:x.s||''})),by:WHO},true).then(()=>{PEND--;LR={};toast('확인했습니다 · '+L.length+'건')}).catch(e=>{PEND--;LR={};alert('확인을 저장하지 못했습니다 — 다시 불러옵니다.\n'+e.message);load(true)})}
+/* 카드에 창고 확인 표시 (지시자·창고 모두 보임) */
+const cfT=s=>{const a=at(s);return a.slice(0,5).replace('-','/')===ymd(new Date()).slice(5).replace('-','/')?a.slice(6):a.slice(0,5).replace('-','/')+' '+a.slice(6)};
+const cfS=(o,how,nm)=>`<span class="cft" title="${esc((nm||'창고')+' 확인'+(how?'('+how+')':'')+' '+at(o.at)+' '+(o.by||''))}">✓ ${esc(nm||'창고')} 확인${how?'('+how+')':''} ${esc(cfT(o.at))} ${esc(o.by||'')}</span>`;
+function cfmIss(r){const fl=r.fl||{};if(fl.cancel||allMoved(r))return '';if(fl.cfm)return cfS(fl.cfm);if(fl.print)return cfS(fl.print,'인쇄');if(fl.pick)return cfS(fl.pick,'피킹 완료');if((r.checked||0)>0)return '<span class="cft">✓ 창고 확인(피킹 시작)</span>';return '<span class="cft no">창고 미확인</span>'}
+function cfmIb(x){const L=x.log||{};if(L.walk||x.st==='cancel')return '';if(L.cfm)return L.cfm.self?`<span class="cft">✓ 창고 등록 ${esc(L.cfm.by||'')}</span>`:cfS(L.cfm);if(x.st==='done'&&L.done)return cfS(L.done,'입고');return x.st==='plan'?'<span class="cft no">창고 미확인</span>':''}
+function cfmTr(x){if(x.st==='cx')return '';const c=x.cfm||{},L=x.log||{},sd=(k,nm,auto,ah)=>c[k]?cfS(c[k],'',nm):auto?cfS(auto,ah,nm):x.st==='req'?`<span class="cft no">${nm} 미확인</span>`:'';
+ return sd('from','보내는 거점',L.ship,'출고')+(x.kind==='center'?sd('to','받는 거점',L.arr,'도착'):'')}
+$('#isB').onclick=()=>{acUnlock();tdSheet()};document.addEventListener('pointerdown',acUnlock,{once:true});if(isOn())swReg();
 setInterval(poll,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});window.addEventListener('pageshow',e=>{if(e.persisted)poll()});
 setMode();{let RZ;addEventListener('resize',()=>{clearTimeout(RZ);RZ=setTimeout(()=>{const w=document.documentElement.classList.contains('wide');setMode();if(w!==WD()&&LOADED)draw()},150)})}
 head();setTimeout(verCheck,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
