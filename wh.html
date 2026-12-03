@@ -277,7 +277,7 @@ const T0=ymd(new Date()),F={from:T0,to:T0,center:ls('center')||'',by:ls('by')||'
 /* 고른 기간은 같은 날 같은 탭 안에서만 유지 (지시서를 열었다 돌아와도 그대로) */
 try{const r=JSON.parse(sessionStorage.getItem('wh_range')||'null');if(r&&r.day===T0){F.from=r.from;F.to=r.to;F.rng=r.from!==r.to}}catch(e){}
 function keepRange(){try{sessionStorage.setItem('wh_range',JSON.stringify({day:T0,from:F.from,to:F.to}))}catch(e){}}
-const PV='v2.39';
+const PV='v2.40';
 /* 새 판이 올라왔는데 브라우저가 예전 판을 보여 주면 자동으로 새로 읽는다 (GitHub Pages 캐시 대비) */
 let VC=0;function verCheck(){if(Date.now()-VC<600000)return;VC=Date.now();fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const PV='([^']+)'/);if(m&&m[1]!==PV&&!sessionStorage.getItem('wh_upd_'+m[1])){sessionStorage.setItem('wh_upd_'+m[1],'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})}
 let FADJ=false,ST='',SHOWCX=false,SHOWCXS=false,D={srv:[],trk:[],ntc:[],role:'',ib:[],tr:[]},LOADED=false,PEND=0,SEQ=0,FOCUS='',WIDE=false;
@@ -319,6 +319,20 @@ function needWho(next){if(WHO)return true;askWho(next);return false}
 function askWho(next){dlg(`<h3>이름</h3><div class="mu">체크·수정한 사람으로 기록됩니다. 로그인은 없습니다.</div><label>이름</label><input id="d_who" value="${esc(WHO)}" placeholder="예: 홍길동"><div class="er" id="d_e"></div><div class="act" style="justify-content:flex-end"><button class="b" data-x>닫기</button><button class="b p" id="d_ok">저장</button></div>`);
  $('#d_ok').onclick=()=>{const v=$('#d_who').value.trim();if(!v){$('#d_e').textContent='이름을 넣어 주세요.';return}WHO=v;ls('who',v);close();head();if(typeof next==='function')next()}}
 function dlg(h){close();const d=document.createElement('div');d.id='dlg';d.innerHTML='<div>'+h+'</div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.hasAttribute('data-x'))close()})}
+/* 입력 창 지키기(v2.40·v77) — 입력칸이 있는 창은 바깥을 눌러도 닫히지 않음. 바꾼 내용이 있으면 [닫기]·[취소]·Esc 때 '저장하지 않고 닫을까요?' 확인. 처음 손댈 때 값을 기억해 두고 비교 */
+const MDG={f:m=>[...m.querySelectorAll('input,select,textarea')].filter(e=>!e.readOnly&&!e.disabled&&!/^(button|submit|hidden|range)$/.test(e.type)),
+ v:m=>MDG.f(m).map(e=>/^(checkbox|radio)$/.test(e.type)?+e.checked:e.type==='file'?e.files.length:e.value).join('␟'),
+ dirty:m=>m._v0!=null&&MDG.v(m)!==m._v0,
+ ok:m=>!MDG.dirty(m)||confirm('입력한 내용이 아직 저장되지 않았습니다.\n저장하지 않고 닫을까요?'),
+ isX:b=>!!b&&(b.hasAttribute('data-x')||b.hasAttribute('data-px')||/^(닫기|취소)$/.test(b.textContent.trim())),
+ on(sel){const R=document.documentElement,k='mdg'+sel.replace(/\W/g,'');if(R.dataset[k])return;R.dataset[k]='1';/* 문서를 새로 쓰면(도구 다시 실행) 표시가 사라져 다시 걸고, 같은 문서에선 한 번만 */const top=()=>{const a=document.querySelectorAll(sel);return a[a.length-1]};
+  const snap=e=>{const m=e.target&&e.target.closest&&e.target.closest(sel);if(m&&m._v0==null)m._v0=MDG.v(m)};
+  ['pointerdown','keydown','focusin'].forEach(t=>document.addEventListener(t,snap,true));
+  document.addEventListener('click',e=>{const m=top();if(!m||!m.contains(e.target))return;
+   if(e.target===m){if(MDG.f(m).length){e.stopImmediatePropagation();e.preventDefault();const c=m.firstElementChild;if(c&&c.animate)c.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220})}return}
+   const b=e.target.closest('button');if(MDG.isX(b)&&!MDG.ok(m)){e.stopImmediatePropagation();e.preventDefault()}},true);
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing)return;const m=top();if(!m)return;e.preventDefault();e.stopPropagation();const b=[...m.querySelectorAll('button')].find(MDG.isX);if(b)b.click();else if(MDG.ok(m))m.remove()},true)}};
+MDG.on('#dlg');
 function close(){const d=$('#dlg');if(d)d.remove()}
 function head(){$('#ctr').innerHTML='<small>작업 거점</small>'+esc(F.center||'전체 거점')+'<span class="pv">'+PV+'</span>';$('#ctr').classList.toggle('all',!F.center);$('#whoB').textContent=WHO?WHO:'이름 입력';$('#whoB').classList.toggle('need',!WHO);{const u=unread().length,b=document.querySelector('[data-tab=ntc]');if(b)b.innerHTML='공지'+(u?'<i class="nbg">'+u+'</i>':'')}{const b=document.querySelector('[data-tab=ib]'),n=D.ibUnsup?0:(D.ib||[]).filter(x=>x.st==='plan'&&inC(x.center)&&inR(x.date)).length;if(b)b.innerHTML='입고예정'+(n?'<i class="ibg">'+n+'</i>':'')}{const b=document.querySelector('[data-tab=tr]'),n=D.trUnsup?0:(D.tr||[]).filter(x=>(x.st==='req'||x.st==='ship')&&(!F.center||inC(x.from)||inC(x.to))).length;if(b)b.innerHTML='이송요청'+(n?'<i class="ibg">'+n+'</i>':'')}document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB))}
 const isd=r=>{const s=String(r.M.issued||r.at||'');if(/^\d{4}-\d\d-\d\d/.test(s))return s.slice(0,10);const d=new Date(s);return isNaN(d)?'':ymd(d)},inR=d=>!!d&&d>=F.from&&d<=F.to,inRng=r=>F.by==='due'?(r.M.dates&&r.M.dates.length?r.M.dates:[r.M.date]).some(inR):inR(isd(r)),trkIn=x=>{if(F.by==='due')return inR(String(x.loadAt).slice(0,10));const s=D.srv.find(r=>r.M.no===x.src);return inR(s?isd(s):String(x.at||'').slice(0,10))};

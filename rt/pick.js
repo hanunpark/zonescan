@@ -1,6 +1,6 @@
-/* 피킹 지시서 v75 · 2026-12-03 — 루티 관리자 화면에서 북마크로 불러 씀 */
+/* 피킹 지시서 v77 · 2026-12-03 — 루티 관리자 화면에서 북마크로 불러 씀 */
 (function(){function pick(){
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v75 · 2026-12-03',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v77 · 2026-12-03',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('tcpk_'+k)||'null');if(v===null)localStorage.removeItem('tcpk_'+k);else localStorage.setItem('tcpk_'+k,JSON.stringify(v))}catch(e){return null}};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -568,6 +568,20 @@ function dtIn(id,val){const d=String(val||'').slice(0,10),h=String(val||'').slic
  return `<span class="dti"><input type="date" id="${id}_d" value="${esc(d)}"><select id="${id}_h">${Array.from({length:24},(_,i)=>pad(i)).map(x=>`<option${x===(h||'08')?' selected':''}>${x}</option>`).join('')}</select>시<select id="${id}_m">${ms.sort().map(x=>`<option${x===(m||'00')?' selected':''}>${x}</option>`).join('')}</select>분</span>`}
 function dtVal(id){const d=$('#'+id+'_d').value;return d?d+'T'+$('#'+id+'_h').value+':'+$('#'+id+'_m').value:''}
 function nowSlot(){const d=new Date(Date.now()+3600000);return ymd(d)+'T'+pad(d.getHours())+':00'}
+/* 입력 창 지키기(v2.40·v77) — 입력칸이 있는 창은 바깥을 눌러도 닫히지 않음. 바꾼 내용이 있으면 [닫기]·[취소]·Esc 때 '저장하지 않고 닫을까요?' 확인. 처음 손댈 때 값을 기억해 두고 비교 */
+const MDG={f:m=>[...m.querySelectorAll('input,select,textarea')].filter(e=>!e.readOnly&&!e.disabled&&!/^(button|submit|hidden|range)$/.test(e.type)),
+ v:m=>MDG.f(m).map(e=>/^(checkbox|radio)$/.test(e.type)?+e.checked:e.type==='file'?e.files.length:e.value).join('␟'),
+ dirty:m=>m._v0!=null&&MDG.v(m)!==m._v0,
+ ok:m=>!MDG.dirty(m)||confirm('입력한 내용이 아직 저장되지 않았습니다.\n저장하지 않고 닫을까요?'),
+ isX:b=>!!b&&(b.hasAttribute('data-x')||b.hasAttribute('data-px')||/^(닫기|취소)$/.test(b.textContent.trim())),
+ on(sel){const R=document.documentElement,k='mdg'+sel.replace(/\W/g,'');if(R.dataset[k])return;R.dataset[k]='1';/* 문서를 새로 쓰면(도구 다시 실행) 표시가 사라져 다시 걸고, 같은 문서에선 한 번만 */const top=()=>{const a=document.querySelectorAll(sel);return a[a.length-1]};
+  const snap=e=>{const m=e.target&&e.target.closest&&e.target.closest(sel);if(m&&m._v0==null)m._v0=MDG.v(m)};
+  ['pointerdown','keydown','focusin'].forEach(t=>document.addEventListener(t,snap,true));
+  document.addEventListener('click',e=>{const m=top();if(!m||!m.contains(e.target))return;
+   if(e.target===m){if(MDG.f(m).length){e.stopImmediatePropagation();e.preventDefault();const c=m.firstElementChild;if(c&&c.animate)c.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220})}return}
+   const b=e.target.closest('button');if(MDG.isX(b)&&!MDG.ok(m)){e.stopImmediatePropagation();e.preventDefault()}},true);
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing)return;const m=top();if(!m)return;e.preventDefault();e.stopPropagation();const b=[...m.querySelectorAll('button')].find(MDG.isX);if(b)b.click();else if(MDG.ok(m))m.remove()},true)}};
+MDG.on('#mo');
 function trkForm(t,T,cars){const mo=document.createElement('div');mo.id='mo';const v=k=>esc(T[k]||'');
  mo.innerHTML=`<div><h3>${t}</h3><div class="mu">${T.sumText||''}</div><div class="tkf">
  <label>상차 예정</label>${dtIn('f_loadAt',T.loadAt)}<label>하차(도착) 예정</label>${dtIn('f_unloadAt',T.unloadAt)}
