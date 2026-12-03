@@ -1,4 +1,4 @@
-/* 루티 주문현황 대시보드 v59 · 2026-12-03 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 루티 주문현황 대시보드 v60 · 2026-12-03 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function dash(){
 try{if(window.__rcKill)window.__rcKill()}catch(e){}
 const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SELLER=62,SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token';
@@ -96,13 +96,15 @@ th.lkc,td.lkc{background:var(--critbg)}
 .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}.chk b{display:block;font-size:18px}.chk small{color:var(--mute);font-size:11.5px}
 @media print{header .ctl,.tabs{display:none}.tp[hidden]{display:block!important}.tp h3{display:block}}`;
 document.head.insertAdjacentHTML('beforeend','<meta name="viewport" content="width=device-width,initial-scale=1"><style>'+CSS+'</style>');
-document.body.innerHTML='<header><b>루티 현황</b><span id="ver" title="대시보드 버전">v59 · 2026-12-03</span><div class="ctl"><label>거래처 <select id="sel"></select></label><label title="기간 기준 — 약속일 또는 접수일"><select id="pbs"><option value="ap">약속일</option><option value="dt">접수일</option></select> <input type="date" id="df"> ~ <input type="date" id="dt"></label><button id="dx" title="전체 기간 조회 — 서버 부담이 커서 마스터 관리자 비밀번호가 필요합니다">전체 🔒</button><label title="센터를 고르면 그 센터만 서버에서 받아옵니다">센터 <select id="cen"></select></label></div><span id="pb" hidden><i></i></span><span id="stamp"><i></i>불러오는 중…</span><div class="ctl"><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><button id="snap">스냅샷 저장</button><button class="pri" id="re">새로고침</button></div></header><main id="app"></main>';
+document.body.innerHTML='<header><b>루티 현황</b><span id="ver" title="대시보드 버전">v60 · 2026-12-03</span><div class="ctl"><label>거래처 <select id="sel"></select></label><label title="기간 기준 — 약속일 또는 접수일"><select id="pbs"><option value="ap">약속일</option><option value="dt">접수일</option></select> <input type="date" id="df"> ~ <input type="date" id="dt"></label><button id="dx" title="전체 기간 조회 — 서버 부담이 커서 마스터 관리자 비밀번호가 필요합니다">전체 🔒</button><label title="센터를 고르면 그 센터만 서버에서 받아옵니다">센터 <select id="cen"></select></label></div><span id="pb" hidden><i></i></span><span id="stamp"><i></i>불러오는 중…</span><div class="ctl"><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><button id="snap">스냅샷 저장</button><button class="pri" id="re">새로고침</button></div></header><main id="app"></main>';
 const $=s=>document.querySelector(s);
 $('#iv').value=String(S.min);
 const mx=()=>70,PBL=()=>S.pb==='ap'?'약속일':'접수일',pk=r=>S.pb==='ap'?r.ap:r.dt,addM=(d,n)=>{const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1+n,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),x=new Date(t.getFullYear(),t.getMonth(),Math.min(dd,last));return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},defR=pb=>{const t=today();return pb==='ap'?[addM(t,-1),addM(t,1)]:[addD(t,-10),t]};
 try{S.sf=JSON.parse(localStorage.getItem(LK('rcDashSf'))||'{}')||{}}catch(e){S.sf={}}try{S.pb=localStorage.getItem(LK('rcDashPb'))||'ap'}catch(e){S.pb='ap'}if(S.pb!=='dt')S.pb='ap';$('#pbs').value=S.pb;{const R=defR(S.pb);S.from=R[0];S.to=R[1]}$('#df').value=S.from;$('#dt').value=S.to;S.fol=S.pb==='dt';S.apDef=S.pb==='ap';
 $('#pbs').onchange=async e=>{S.pb=e.target.value==='dt'?'dt':'ap';try{localStorage.setItem(LK('rcDashPb'),S.pb)}catch(x){}S.ALL=null;const R=defR(S.pb);await setRange(R[0],R[1])};
-function token(){const c=document.cookie.split(';').map(x=>x.trim()).find(x=>x.indexOf(CK+'=')===0);return c?decodeURIComponent(c.slice(CK.length+1)):''}
+/* v60: 고정 주소(dash.html)로 열면 루티 쿠키를 못 읽으므로, 그 페이지가 만든 window.TC_APP(루티 연결 확장)으로 조회한다. 북마크로 열면 TC_APP이 없어 예전 그대로 */
+const TA=window.TC_APP||null,rf=(u,o)=>TA?TA.fetch(u,o):fetch(u,o);
+function token(){if(TA)return 'ext';const c=document.cookie.split(';').map(x=>x.trim()).find(x=>x.indexOf(CK+'=')===0);return c?decodeURIComponent(c.slice(CK.length+1)):''}
 function ptype(r){const v=String(r.orderSpecificationType||'').trim(),M={TIRE:'타이어',ENGINE_OIL:'엔진오일',ENGINEOIL:'엔진오일',OIL:'엔진오일',BATTERY:'배터리',ETC:'기타',OTHER:'기타',OTHERS:'기타'};return v?(M[v.toUpperCase()]||v):'품목 미지정'}
 function adOf(r){if(S.adk===undefined||S.adk===null){for(const k in r){if(k!=='assignedToDriver'&&/assign/i.test(k)&&/(date|at|time)$/i.test(k)&&(r[k]==null||/^\d{4}-\d\d-\d\d/.test(String(r[k])))){S.adk=k;break}}if(S.adk===undefined)S.adk=null}return S.adk?d10(r[S.adk]):''}
 function cdOf(r){if(S.cdk===undefined){S.cdk=null;for(const k in r){if(/complet|finish|done/i.test(k)&&/driver|worker/i.test(k)&&!/date|at$|time|id$/i.test(k)){S.cdk=k;break}}}const v=S.cdk?r[S.cdk]:null;return String((v&&typeof v==='object'?v.name:v)||'').trim()}
@@ -118,8 +120,8 @@ const sc=()=>S.center&&S.cOk!==false?S.center:'';const allKey=c=>(S.pb||'')+'|'+
 const qs=()=>'?driverUnassignedOnly=false'+(S.seller?'&sellerIds='+encodeURIComponent(S.seller):'')+(sc()?'&centerNames='+encodeURIComponent(sc()):'');
 function stopLoad(){if(S.ac)S.ac.abort();return new Promise(r=>{const w=()=>S.busy?setTimeout(w,50):r();w()})}
 const sig=()=>S.ac?S.ac.signal:undefined,chk=()=>{if(S.ac&&S.ac.signal.aborted)throw new Error('ABORT')};
-async function api(path,q){chk();const tk=token();if(!tk)throw new Error('LOGIN');const r=await fetch(API+path+q,{headers:{Authorization:'Bearer '+tk},signal:sig()});
- if(r.status===401||r.status===403)throw new Error('LOGIN');if(!r.ok){if(q.indexOf('centerNames=')>=0&&S.cOk!==true&&r.status>=400&&r.status<500&&r.status!==408&&r.status!==429){const r2=await fetch(API+path+q.replace(/&centerNames=[^&]*/g,''),{headers:{Authorization:'Bearer '+tk},signal:sig()});if(r2.ok){S.cOk=false;throw new Error('CENTER')}}throw new Error('서버 응답 '+r.status)}const d=(await r.json()).data||{};
+async function api(path,q){chk();const tk=token();if(!tk)throw new Error('LOGIN');const r=await rf(API+path+q,{headers:{Authorization:'Bearer '+tk},signal:sig()});
+ if(r.status===401||r.status===403)throw new Error('LOGIN');if(!r.ok){if(q.indexOf('centerNames=')>=0&&S.cOk!==true&&r.status>=400&&r.status<500&&r.status!==408&&r.status!==429){const r2=await rf(API+path+q.replace(/&centerNames=[^&]*/g,''),{headers:{Authorization:'Bearer '+tk},signal:sig()});if(r2.ok){S.cOk=false;throw new Error('CENTER')}}throw new Error('서버 응답 '+r.status)}const d=(await r.json()).data||{};
  if(q.indexOf('centerNames=')>=0&&Array.isArray(d.items)){if(d.items.some(it=>it&&it.centerName&&String(it.centerName).indexOf(S.center)<0)){S.cOk=false;throw new Error('CENTER')}if(d.items.length)S.cOk=true}
  for(const it of d.items||[])if(it&&it.centerName)S.cens.add(String(it.centerName));return d}
 const LP={plan:[],st:{},t0:0,n:0};
@@ -194,7 +196,7 @@ function sname(){if(!S.seller)return '전체 거래처';const x=S.sellers.find(x
 function fillSel(){$('#sel').innerHTML='<option value="">전체 거래처</option>'+S.sellers.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===S.seller?' selected':'')+'>'+esc(x.name)+'</option>').join('');$('#sel').value=S.seller}
 async function sellers(){const tk=token();if(!tk)return;
  for(const c of ['?supplierType=SELLER','?supplierType=SALES','?supplierType=SALE','?supplierType=SELLING','']){
-  try{const r=await fetch(SUP+c,{headers:{Authorization:'Bearer '+tk}});if(!r.ok)continue;const j=await r.json(),d=j.data,arr=Array.isArray(d)?d:d&&(d.items||d.content||d.list)||[];
+  try{const r=await rf(SUP+c,{headers:{Authorization:'Bearer '+tk}});if(!r.ok)continue;const j=await r.json(),d=j.data,arr=Array.isArray(d)?d:d&&(d.items||d.content||d.list)||[];
    const L=arr.map(x=>({id:String(x.id??x.supplierId??x.sellerId??''),name:String(x.name??x.supplierName??x.sellerName??'')})).filter(x=>x.id&&x.name);
    if(!L.length)continue;const tc=L.some(x=>x.id===String(SELLER)&&x.name.indexOf('레드캡')>=0);
    if(!tc&&c&&c!=='?supplierType=SELLER'&&c!=='')continue;
@@ -519,6 +521,7 @@ setTimeout(()=>{if(S.dup){$('#iv').disabled=true;$('#app').innerHTML='<div class
 window.__rcKill=()=>{S.dead=true;clearInterval(IV);try{if(bc)bc.close()}catch(e){}if(S.ac)S.ac.abort()};
 }
 
+if(window.TC_APP_BOOT){window.TC_APP_BOOT(dash);return}
 if(location.host!=='admin.flowfix.co.kr'){alert('FlowFix 관리자 화면(admin.flowfix.co.kr)에 로그인한 탭에서 눌러주세요.');return}
 var w=window.__RC_SAME_TAB?window:(window.__RC_W&&!window.__RC_W.closed?window.__RC_W:window.open('','redcapDash'));window.__RC_W=null;
 if(!w){alert('팝업이 차단되었습니다. 주소창 오른쪽의 팝업 차단 아이콘에서 허용한 뒤 다시 눌러주세요.');return}
