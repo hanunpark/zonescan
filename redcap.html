@@ -67,7 +67,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#fafbfc}tbody tr.sel{backgroun
 }
 </style></head>
 <body>
-<header><h1>레드캡 작업완료 조회</h1><span class="v" id="ver">v9 · 2026-12-04</span><span class="sp"></span>
+<header><h1>레드캡 작업완료 조회</h1><span class="v" id="ver">v10 · 2026-12-05</span><span class="sp"></span>
  <span class="pill" id="last" hidden></span><span class="pill" id="who" hidden></span><button id="out" hidden>나가기</button></header>
 
 <div id="login" hidden>
@@ -97,7 +97,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#fafbfc}tbody tr.sel{backgroun
 <script>
 (function(){
 'use strict';
-var GAS='https://script.google.com/macros/s/AKfycbzIN3bcfuQx578sb-YSxRMyPY5rp7kxKlNYMbrDHKRPm2sOAOZPg47gdL-BT2CD3Kh-OA/exec', VER='v9';
+var GAS='https://script.google.com/macros/s/AKfycbzIN3bcfuQx578sb-YSxRMyPY5rp7kxKlNYMbrDHKRPm2sOAOZPg47gdL-BT2CD3Kh-OA/exec', VER='v10';
 var REGS=['서울','경기','인천','강원','충청','전라','경상','제주','그 외'];
 var S={tk:'',me:null,rows:[],sort:'done',desc:true,regs:{},cur:null};
 var $=function(id){return document.getElementById(id)};
@@ -182,8 +182,8 @@ var COLS=[['done','작업완료'],['o','주문인'],['car','차량번호'],['a',
 function render(){
   var R=filtered(),k=S.sort,d=S.desc?-1:1;
   R.sort(function(a,b){var x=a[k],y=b[k];if(x==null)x='';if(y==null)y='';return x<y?-d:x>y?d:0});
-  var noO=R.filter(function(r){return !r.o}).length,noK=R.filter(function(r){return r.km==null}).length,mem=R.filter(function(r){return r.mc}).length,w=R.reduce(function(s,r){return s+(r.mw||0)},0);
-  $('sum').innerHTML='작업완료 <b>'+R.length+'대</b>'+(R.length!==S.rows.length?' (기간 전체 '+S.rows.length+'대)':'')+' · 주문인 없음 <b>'+noO+'</b> · 주행거리 없음 <b>'+noK+'</b> · 메모 있음 <b>'+mem+'</b>'+(S.me&&S.me.role==='a'?' · 확인 안 한 전달 <b style="color:#b3121f">'+w+'</b>':'');
+  var noO=R.filter(function(r){return !r.o}).length,noK=R.filter(function(r){return r.km==null}).length,noZ=R.filter(function(r){return r.km==null&&r.z}).length,mem=R.filter(function(r){return r.mc}).length,w=R.reduce(function(s,r){return s+(r.mw||0)},0);
+  $('sum').innerHTML='작업완료 <b>'+R.length+'대</b>'+(R.length!==S.rows.length?' (기간 전체 '+S.rows.length+'대)':'')+' · 주문인 없음 <b>'+noO+'</b> · 주행거리 없음 <b>'+noK+'</b>'+(noZ?' (0 입력 '+noZ+')':'')+' · 메모 있음 <b>'+mem+'</b>'+(S.me&&S.me.role==='a'?' · 확인 안 한 전달 <b style="color:#b3121f">'+w+'</b>':'');
   if(!S.rows.length&&!S.last){$('list').innerHTML='<div class="msg">아직 루티에서 받은 자료가 없습니다.<br>타이어케어 PC의 수집 확장이 처음 돌면 채워집니다.</div>';return}
   if(!R.length){$('list').innerHTML='<div class="msg">조건에 맞는 작업완료 건이 없습니다</div>';return}
   var h='<table class="L"><thead><tr>'+COLS.map(function(c){return '<th data-s="'+c[0]+'"'+(c[0]==='km'?' style="text-align:right"':'')+'>'+c[1]+(S.sort===c[0]?(S.desc?' ▼':' ▲'):'')+'</th>'}).join('')+'</tr></thead><tbody>';
@@ -194,7 +194,7 @@ function render(){
       '<td data-k="주문인">'+(r.o?esc(r.o):'<span class="none">없음</span>')+'</td>'+
       '<td data-k="차량"><span class="car">'+esc(r.car)+'</span><div class="mdl">'+esc(r.mdl)+(r.wb>1?' · '+r.wb+'본':'')+'</div>'+(r.on?'<div class="mdl">'+esc(r.on)+'</div>':'')+'</td>'+
       '<td data-k="주소">'+esc(r.a)+(r.reg?' <span class="tag n">'+esc(r.reg)+'</span>':'')+'</td>'+
-      '<td class="km" data-k="주행거리">'+(r.km==null?'<span class="tag">없음</span>':num(r.km)+' km')+'</td>'+
+      '<td class="km" data-k="주행거리">'+(r.km==null?(r.z?'<span class="tag" title="기사가 루티에 0으로 입력 — 계기판 사진으로 확인">0 입력</span>':'<span class="tag">없음</span>'):num(r.km)+' km')+'</td>'+
       '<td data-k="사진">'+(r.od?'<span class="tag g">계기판</span> ':'')+(r.pc?r.pc+'장':'<span class="tag">없음</span>')+'</td>'+
       '<td class="mm" data-k="메모">'+(m?'<div class="t">'+esc(m.text)+'</div><div class="by">'+esc(m.by)+' · '+esc(String(m.at).slice(5,16))+(r.mc>1?' · 모두 '+r.mc+'개':'')+' '+(r.mw?'<span class="tag y">전달 · 확인 전</span>':(m.send?'<span class="tag g">전달 · 확인됨</span>':''))+'</div>':'<span class="add">＋ 메모</span>')+'</td></tr>';
   });
@@ -217,13 +217,15 @@ function openPane(id){
   api({a:'detail',id:id}).then(function(j){
     if(S.cur!==id)return;
     if(!j.ok){$('pb').innerHTML='<div class="msg">'+esc(j.err)+'</div>';return}
+    // 같은 차량·같은 날 합친 줄: 이 주문에 주행거리가 없으면 목록 줄(다른 주문)의 값 (v10)
+    if(j.km==null&&r.km!=null){j.km=r.km;j.z=0}
     drawPane(j);
   }).catch(function(){});
 }
 function drawPane(j){
   var h='<dl><dt>작업완료</dt><dd>'+esc(j.done)+'</dd><dt>주문인</dt><dd>'+(j.o?esc(j.o):'<span class="none">없음</span>')+'</dd>'+
     '<dt>수취인 주소</dt><dd id="addr">'+esc(j.a)+' <button class="btn s l" id="fullA">전체 주소 보기</button></dd>'+
-    '<dt>누적주행거리</dt><dd>'+(j.km==null?'<span class="tag">루티에 없음</span>':'<b>'+num(j.km)+' km</b> <span class="mdl">(기사 입력값)</span>')+'</dd>'+
+    '<dt>누적주행거리</dt><dd>'+(j.km==null?(j.z?'<span class="tag">루티에 0으로 입력됨</span> <span class="mdl">아래 계기판 사진으로 확인</span>':'<span class="tag">루티에 없음</span>'):'<b>'+num(j.km)+' km</b> <span class="mdl">(기사 입력값)</span>')+'</dd>'+
     (j.wb?'<dt>작업</dt><dd>'+esc(j.ty||'')+(j.wb>1?' · '+j.wb+'본':'')+'</dd>':'')+'</dl>';
   h+='<h4 style="margin:4px 0 6px;font-size:14px">계기판 사진</h4>';
   h+=j.odo&&j.odo.length?'<div class="odo">'+j.odo.map(function(u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(u)+'" alt="계기판 사진" loading="lazy" referrerpolicy="no-referrer"></a>'}).join('')+'</div>':'<div class="mdl">계기판 사진이 없습니다</div>';
