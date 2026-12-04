@@ -67,7 +67,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#fafbfc}tbody tr.sel{backgroun
 }
 </style></head>
 <body>
-<header><h1>레드캡 작업완료 조회</h1><span class="v" id="ver">v6 · 2026-12-04</span><span class="sp"></span>
+<header><h1>레드캡 작업완료 조회</h1><span class="v" id="ver">v7 · 2026-12-04</span><span class="sp"></span>
  <span class="pill" id="last" hidden></span><span class="pill" id="who" hidden></span><button id="out" hidden>나가기</button></header>
 
 <div id="login" hidden>
@@ -83,7 +83,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#fafbfc}tbody tr.sel{backgroun
    <span class="qd"><button data-q="0">오늘</button><button data-q="7">7일</button><button data-q="30">30일</button></span></div>
   <div><label>주문인</label><select id="ord"></select></div>
   <div style="flex:1 1 360px"><label>지역 <span style="color:#8a93a0">(주문인 없는 건 정리할 때)</span></label><div class="chips" id="reg"></div></div>
-  <div><label>차량번호</label><input id="q" placeholder="예: 1462" size="10"></div>
+  <div><label>차량번호·주문번호</label><input id="q" placeholder="예: 1462" size="12"></div>
   <div id="adm" hidden><label>타이어케어</label><label style="font-size:13px;color:#1d2330"><input type="checkbox" id="onlyW"> 확인 안 한 전달 메모만</label></div>
  </div>
  <div class="sum" id="sum"></div>
@@ -97,7 +97,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#fafbfc}tbody tr.sel{backgroun
 <script>
 (function(){
 'use strict';
-var GAS='https://script.google.com/macros/s/AKfycbzIN3bcfuQx578sb-YSxRMyPY5rp7kxKlNYMbrDHKRPm2sOAOZPg47gdL-BT2CD3Kh-OA/exec', VER='v6';
+var GAS='https://script.google.com/macros/s/AKfycbzIN3bcfuQx578sb-YSxRMyPY5rp7kxKlNYMbrDHKRPm2sOAOZPg47gdL-BT2CD3Kh-OA/exec', VER='v7';
 var REGS=['서울','경기','인천','강원','충청','전라','경상','제주','그 외'];
 var S={tk:'',me:null,rows:[],sort:'done',desc:true,regs:{},cur:null};
 var $=function(id){return document.getElementById(id)};
@@ -173,7 +173,7 @@ function filtered(){
   return S.rows.filter(function(r){
     if(o==='-'?r.o:(o&&r.o!==o))return false;
     if(anyR&&!regs[r.reg||'그 외'])return false;
-    if(q&&String(r.car).replace(/\s/g,'').indexOf(q)<0)return false;
+    if(q&&(String(r.car)+' '+String(r.on||'')).replace(/\s/g,'').indexOf(q)<0)return false;
     if(w&&!r.mw)return false;
     return true;
   });
@@ -192,7 +192,7 @@ function render(){
     h+='<tr data-id="'+esc(r.id)+'"'+(S.cur===r.id?' class="sel"':'')+'>'+
       '<td data-k="완료">'+esc(r.done.slice(5,16))+'</td>'+
       '<td data-k="주문인">'+(r.o?esc(r.o):'<span class="none">없음</span>')+'</td>'+
-      '<td data-k="차량"><span class="car">'+esc(r.car)+'</span><div class="mdl">'+esc(r.mdl)+(r.wb>1?' · '+r.wb+'본':'')+'</div></td>'+
+      '<td data-k="차량"><span class="car">'+esc(r.car)+'</span><div class="mdl">'+esc(r.mdl)+(r.wb>1?' · '+r.wb+'본':'')+'</div>'+(r.on?'<div class="mdl">'+esc(r.on)+'</div>':'')+'</td>'+
       '<td data-k="주소">'+esc(r.a)+(r.reg?' <span class="tag n">'+esc(r.reg)+'</span>':'')+'</td>'+
       '<td class="km" data-k="주행거리">'+(r.km==null?'<span class="tag">없음</span>':num(r.km)+' km')+'</td>'+
       '<td data-k="사진">'+(r.od?'<span class="tag g">계기판</span> ':'')+(r.pc?r.pc+'장':'<span class="tag">없음</span>')+'</td>'+
