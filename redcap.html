@@ -67,7 +67,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#fafbfc}tbody tr.sel{backgroun
 }
 </style></head>
 <body>
-<header><h1>레드캡 작업완료 조회</h1><span class="v" id="ver">v1 · 2026-12-04</span><span class="sp"></span>
+<header><h1>레드캡 작업완료 조회</h1><span class="v" id="ver">v2 · 2026-12-04</span><span class="sp"></span>
  <span class="pill" id="last" hidden></span><span class="pill" id="who" hidden></span><button id="out" hidden>나가기</button></header>
 
 <div id="login" hidden>
@@ -97,7 +97,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#fafbfc}tbody tr.sel{backgroun
 <script>
 (function(){
 'use strict';
-var GAS='https://script.google.com/macros/s/AKfycbzIN3bcfuQx578sb-YSxRMyPY5rp7kxKlNYMbrDHKRPm2sOAOZPg47gdL-BT2CD3Kh-OA/exec', VER='v1';
+var GAS='https://script.google.com/macros/s/AKfycbzIN3bcfuQx578sb-YSxRMyPY5rp7kxKlNYMbrDHKRPm2sOAOZPg47gdL-BT2CD3Kh-OA/exec', VER='v2';
 var REGS=['서울','경기','인천','강원','충청','전라','경상','제주','그 외'];
 var S={tk:'',me:null,rows:[],sort:'done',desc:true,regs:{},cur:null};
 var $=function(id){return document.getElementById(id)};
@@ -108,9 +108,14 @@ var ymd=function(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDa
 var today=function(){return window.RC_TODAY?new Date(window.RC_TODAY+'T12:00:00'):new Date()};
 var num=function(n){return n==null?'':Number(n).toLocaleString('ko-KR')};
 
-function api(q){
+/* 서버가 처음 깨어날 때 응답이 멈추는 일이 있어 25초 뒤 끊고 한 번 더 보냄 (v2) */
+function post(q,ms){
+  var ac=window.AbortController?new AbortController():null,t=ac&&setTimeout(function(){ac.abort()},(window.RC_TO||1)*(ms||25000));
+  return fetch(GAS,{method:'POST',body:JSON.stringify(q),redirect:'follow',signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(t);return r.json()},function(e){clearTimeout(t);throw e});
+}
+function api(q,retry){
   q.tk=S.tk;
-  return fetch(GAS,{method:'POST',body:JSON.stringify(q),redirect:'follow'}).then(function(r){return r.json()}).then(function(j){
+  return post(q).catch(function(e){if(retry===false)throw e;return post(q)}).then(function(j){
     if(!j.ok&&j.err==='LOGIN'){logout('다시 로그인해 주세요');throw new Error('LOGIN')}
     return j;
   });
@@ -122,7 +127,7 @@ $('lgo').onclick=function(){
   var pw=$('lpw').value,name=$('lname').value.trim();
   if(!pw||!name){$('lerr').textContent='비밀번호와 이름을 모두 넣어 주세요';return}
   $('lgo').disabled=true;$('lerr').textContent='';
-  fetch(GAS,{method:'POST',body:JSON.stringify({a:'login',pw:pw,name:name})}).then(function(r){return r.json()}).then(function(j){
+  post({a:'login',pw:pw,name:name},40000).then(function(j){
     $('lgo').disabled=false;
     if(!j.ok){$('lerr').textContent=j.err||'들어가지 못했습니다';return}
     S.tk=j.tk;LS.set('rc_tk',j.tk);LS.set('rc_name',j.name);$('lpw').value='';start();
@@ -152,7 +157,7 @@ function load(){
   $('list').innerHTML='<div class="msg">불러오는 중…</div>';
   api({a:'list',from:$('from').value,to:$('to').value}).then(function(j){
     if(!j.ok){$('list').innerHTML='<div class="msg">'+esc(j.err)+'</div>';return}
-    S.rows=j.rows;S.me=j.me;
+    S.rows=j.rows;S.me=j.me;S.last=j.last||'';
     $('who').hidden=false;$('who').textContent='👤 '+j.me.name+(j.me.role==='a'?' (타이어케어)':'');
     $('adm').hidden=j.me.role!=='a';
     var L=$('last');L.hidden=!j.last;
@@ -161,7 +166,7 @@ function load(){
     $('ord').innerHTML='<option value="">전체</option><option value="-">(주문인 없음)</option>'+j.orderers.map(function(o){return '<option>'+esc(o)+'</option>'}).join('');
     $('ord').value=keep==='-'||j.orderers.indexOf(keep)>=0?keep:'';
     render();
-  }).catch(function(e){if(e.message!=='LOGIN')$('list').innerHTML='<div class="msg">서버에 연결하지 못했습니다</div>'});
+  }).catch(function(e){if(e.message==='LOGIN')return;$('list').innerHTML='<div class="msg">서버에 연결하지 못했습니다 <button id="retry" class="btn">다시 시도</button></div>';$('retry').onclick=load});
 }
 function filtered(){
   var o=$('ord').value,q=$('q').value.replace(/\s/g,''),regs=S.regs,anyR=Object.keys(regs).length,w=$('onlyW').checked&&S.me&&S.me.role==='a';
@@ -179,6 +184,7 @@ function render(){
   R.sort(function(a,b){var x=a[k],y=b[k];if(x==null)x='';if(y==null)y='';return x<y?-d:x>y?d:0});
   var noO=R.filter(function(r){return !r.o}).length,noK=R.filter(function(r){return r.km==null}).length,mem=R.filter(function(r){return r.mc}).length,w=R.reduce(function(s,r){return s+(r.mw||0)},0);
   $('sum').innerHTML='작업완료 <b>'+R.length+'대</b>'+(R.length!==S.rows.length?' (기간 전체 '+S.rows.length+'대)':'')+' · 주문인 없음 <b>'+noO+'</b> · 주행거리 없음 <b>'+noK+'</b> · 메모 있음 <b>'+mem+'</b>'+(S.me&&S.me.role==='a'?' · 확인 안 한 전달 <b style="color:#b3121f">'+w+'</b>':'');
+  if(!S.rows.length&&!S.last){$('list').innerHTML='<div class="msg">아직 루티에서 받은 자료가 없습니다.<br>타이어케어 PC의 수집 확장이 처음 돌면 채워집니다.</div>';return}
   if(!R.length){$('list').innerHTML='<div class="msg">조건에 맞는 작업완료 건이 없습니다</div>';return}
   var h='<table class="L"><thead><tr>'+COLS.map(function(c){return '<th data-s="'+c[0]+'"'+(c[0]==='km'?' style="text-align:right"':'')+'>'+c[1]+(S.sort===c[0]?(S.desc?' ▼':' ▲'):'')+'</th>'}).join('')+'</tr></thead><tbody>';
   R.forEach(function(r){
