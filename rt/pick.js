@@ -1,6 +1,6 @@
-/* 피킹 지시서 v80 · 2026-12-10 — 루티 관리자 화면에서 북마크로 불러 씀 */
+/* 피킹 지시서 v81 · 2026-12-11 — 루티 관리자 화면에서 북마크로 불러 씀 */
 (function(){function pick(){
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v80 · 2026-12-10',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v81 · 2026-12-11',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('tcpk_'+k)||'null');if(v===null)localStorage.removeItem('tcpk_'+k);else localStorage.setItem('tcpk_'+k,JSON.stringify(v))}catch(e){return null}};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -9,7 +9,7 @@ const dow=s=>'일월화수목금토'[new Date(s+'T00:00:00').getDay()];
 const nowS=()=>{const d=new Date();return ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
 const WS={PENDING_RECEIPT:'접수대기',RECEIPT_CONFIRMED:'접수확정',GATHERING_INBOUND_COMPLETED:'집하입고',INBOUND_COMPLETED:'입고완료',DRIVER_OUTBOUND_COMPLETED:'기사출고',WORK_IN_PROGRESS:'작업중',WORK_COMPLETED:'작업완료',RETURN_COMPLETED:'반납완료',CANCELLED:'취소'};
 const OKS=['INBOUND_COMPLETED','GATHERING_INBOUND_COMPLETED'],OUTS=['DRIVER_OUTBOUND_COMPLETED','WORK_IN_PROGRESS','WORK_COMPLETED','RETURN_COMPLETED'];
-const CEN0=['경기광주FDC','경산FDC','광주FDC','남양주FDC','아산FDC','원주FDC','원주FDC(B2B)','인천FDC','일산FDC','일산FDC(일반설치)','전주FDC','제주FDC','청주FDC','청주FDC(B2B)','화성FDC'];
+const CEN0=['경기광주FDC','경산FDC','광주FDC','남양주FDC','아산FDC','원주FDC','인천FDC','일산FDC','일산FDC(일반설치)','전주FDC','제주FDC','청주FDC','화성FDC'];
 const zc=(a,b)=>(a||'￿').localeCompare(b||'￿','ko',{numeric:true}),kc=(a,b)=>String(a).localeCompare(String(b),'ko');
 function token(){const c=document.cookie.split(';').map(x=>x.trim()).find(x=>x.indexOf(CK+'=')===0);return c?decodeURIComponent(c.slice(CK.length+1)):''}
 async function api(path,q){const tk=token();if(!tk)throw new Error('LOGIN');const r=await fetch(API+path+q,{headers:{Authorization:'Bearer '+tk}});
@@ -195,7 +195,7 @@ document.body.innerHTML=`<div class="bar noprint"><div class="ttl"><b>피킹 지
 <div id="main"></div>`;
 $('#dt').value=S.date;
 /* v61: 거점 목록 — 맨 위 '전체 거점', 그다음 직영 창고(운영 중인 센터) 묶음, 나머지는 '그 외 거점' */
-const ALLC='전체',DIRECT=['일산FDC','청주FDC(B2B)','전주FDC','경산FDC','원주FDC(B2B)'],cenOrd=c=>{const i=DIRECT.indexOf(c);return i<0?99:i},cenC=(a,b)=>cenOrd(a)-cenOrd(b)||kc(a,b);
+const ALLC='전체',DIRECT=['일산FDC','청주FDC','전주FDC','경산FDC','원주FDC'],cenOrd=c=>{const i=DIRECT.indexOf(c);return i<0?99:i},cenC=(a,b)=>cenOrd(a)-cenOrd(b)||kc(a,b);
 const fillCen=L=>{const o=v=>`<option value="${esc(v)}"${v===S.center?' selected':''}>${esc(v===ALLC?'전체 거점':v)}</option>`,rest=[...new Set(L)].filter(c=>c&&DIRECT.indexOf(c)<0).sort(kc);
  $('#cen').innerHTML=o(ALLC)+`<optgroup label="직영 창고">${DIRECT.map(o).join('')}</optgroup><optgroup label="그 외 거점">${rest.map(o).join('')}</optgroup>`};
 fillCen(CEN0);
@@ -242,8 +242,10 @@ S.src='date';S.noDup=true;S.force=new Set();S.ship={};S.due=LS('due')||'08:00';S
 const vkey=r=>String(r.veh||'').replace(/\s/g,'')||r.on;
 const SNK=['rows','un','out','at','drv','sup','off','force','center','date','shared','shErr','info','ship','done','stTxt'];
 /* 창고 지시서 목록(공유) 받기 — 이미 등록된 운송장을 빼는 데 씀. 실패하면 이유를 남기고 [다시 불러오기] */
-async function fetchShared(){if(!S.gas){S.shErr='';return true}let q;if(S.src==='date')q='a=list'+(S.center===ALLC?'':'&c='+encodeURIComponent(S.center))+'&from='+addD(S.date,-7)+'&to='+S.date;else{const ds=[...new Set(S.rows.map(r=>r.ad).filter(Boolean))].sort();q='a=list&from='+addD(ds[0]||S.date,-7)+'&to='+(ds[ds.length-1]||S.date)}
- try{S.shared=(await gget(q)).items;S.shErr='';return true}catch(e){S.shared=null;S.shErr=e.message||'알 수 없는 오류';return false}}
+/* v81 거점 이름 정리: 루티 '청주FDC'·'원주FDC' = 시트의 예전 '청주FDC(B2B)'·'원주FDC(B2B)' — 이 두 거점은 전체를 받아 이름을 맞춘 뒤 거름 */
+const cN=s=>typeof s==='string'&&s.indexOf('FDC(B2B)')>=0?s.replace(/(청주|원주)FDC\(B2B\)/g,'$1FDC'):s,CALV=['청주FDC','원주FDC'];
+async function fetchShared(){if(!S.gas){S.shErr='';return true}let q;const al=S.src==='date'&&CALV.indexOf(S.center)>=0;if(S.src==='date')q='a=list'+(S.center===ALLC||al?'':'&c='+encodeURIComponent(S.center))+'&from='+addD(S.date,-7)+'&to='+S.date;else{const ds=[...new Set(S.rows.map(r=>r.ad).filter(Boolean))].sort();q='a=list&from='+addD(ds[0]||S.date,-7)+'&to='+(ds[ds.length-1]||S.date)}
+ try{S.shared=(await gget(q)).items;if(S.shared){S.shared.forEach(x=>{x.center=cN(x.center);if(x.M)x.M.center=cN(x.M.center)});if(al)S.shared=S.shared.filter(x=>String(x.center).split(/\s*,\s*/).indexOf(S.center)>=0)}S.shErr='';return true}catch(e){S.shared=null;S.shErr=e.message||'알 수 없는 오류';return false}}
 /* 기사 선택 상태: 0 해제 · 1 일부(차량 일부만) · 2 전체 — 왼쪽 목록과 표의 기사 줄이 같은 상태를 씀 */
 function pickOns(d,P){const sk=(P||S.P||{}).skip||(()=>false);return [...new Set(S.rows.filter(r=>r.drv===d&&S.sup.has(r.sup)&&r.k==='ok'&&!sk(r)).map(r=>r.on))]}
 function dState(d,P){if(!S.drv.has(d))return 0;const ons=pickOns(d,P);if(!ons.length)return 2;const off=ons.filter(o=>S.off.has(o)).length;return off===0?2:off===ons.length?0:1}
