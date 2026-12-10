@@ -256,7 +256,7 @@ table.gt .n{text-align:right;white-space:nowrap}table.gt .nm{font-weight:600}tab
 </style>
 </head>
 <body>
-<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.43 · 2026-12-10</small></div><button id="ctr" title="거점 바꾸기"></button><button id="isB" hidden title="확인 안 한 일"></button><button id="whoB"></button></div>
+<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.44 · 2026-12-11</small></div><button id="ctr" title="거점 바꾸기"></button><button id="isB" hidden title="확인 안 한 일"></button><button id="whoB"></button></div>
 <div class="tabs"><button data-tab="list">지시서 목록</button><button data-tab="out">출고 관리</button><button data-tab="ib">입고예정</button><button data-tab="tr">이송요청</button><button data-tab="ntc" class="tr">공지</button></div></header>
 <div id="flt" hidden><div class="f1"><label>거점</label><select id="fc"></select></div><div class="fb"><label>기준</label><div class="seg"><button data-by="iss">등록일</button><button data-by="due">약속일</button></div></div><div class="f2"><label>날짜</label><button class="b nv" data-dd="-1" title="하루 앞">‹</button><input type="date" id="ff"><button class="b nv nvi" data-de="f1" title="시작일 하루 뒤">›</button><span id="fsep">~</span><button class="b nv nvi" data-de="t-1" title="종료일 하루 앞">‹</button><input type="date" id="ft"><button class="b nv" data-dd="1" title="하루 뒤">›</button><button class="b rg" id="frg" title="여러 날을 한꺼번에 보기">기간</button></div><div class="f3"><button class="b p" id="fg">조회</button><button class="b" data-q="0">오늘</button><button class="b" data-q="1">내일</button><button class="b" id="f7">최근 7일</button><button class="b" id="fr">새로고침</button></div><div id="fst"></div></div>
 <main id="m"><div class="msg">여는 중…</div></main><div id="busy" hidden>최신 내용 확인 중…</div>
@@ -274,19 +274,21 @@ const kc=(a,b)=>String(a).localeCompare(String(b),'ko');
 const at=s=>{s=String(s||'');if(/^\d{4}-\d\d-\d\d/.test(s))return s.slice(5,16).replace('T',' ');const d=new Date(s);return isNaN(d)?s.slice(0,16):pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
 const dt=v=>v?String(v).replace('T',' ').slice(5,16).replace('-','/'):'-';
 const SZ=/(\d{3}\/\d{2}Z?R\d{2})/,size=p=>{const m=String(p||'').match(SZ);return m?m[1]:String(p||'').split('_')[0]};
-const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('wh_'+k)||'null');localStorage.setItem('wh_'+k,JSON.stringify(v))}catch(e){return null}};
+/* v2.44 거점 이름 정리(대표 결정 2026-12-11): 루티 거점 이름이 '청주FDC'·'원주FDC'로 바뀜(루티에 '(B2B)' 이름 주문 0건, 2026-12-10 확인) — 시트·저장값의 예전 '청주FDC(B2B)'·'원주FDC(B2B)'는 읽을 때 새 이름으로 본다 */
+const cN=s=>typeof s==='string'&&s.indexOf('FDC(B2B)')>=0?s.replace(/(청주|원주)FDC\(B2B\)/g,'$1FDC'):s,cRv=(k,v)=>{if(typeof v==='string')return cN(v);if(v&&typeof v==='object'&&!Array.isArray(v))Object.keys(v).forEach(kk=>{if(kk.indexOf('FDC(B2B)')>=0){const nk=cN(kk);if(!(nk in v))v[nk]=v[kk];delete v[kk]}});return v},CALV=['청주FDC','원주FDC'];
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('wh_'+k)||'null',cRv);localStorage.setItem('wh_'+k,JSON.stringify(v))}catch(e){return null}};
 let KEY=ls('key')||'',WHO=ls('who')||'',TAB=ls('tab')||'list',KIND='trk',TYPE='';
 const T0=ymd(new Date()),F={from:T0,to:T0,center:ls('center')||'',by:ls('by')||'iss',rng:false};
 /* 고른 기간은 같은 날 같은 탭 안에서만 유지 (지시서를 열었다 돌아와도 그대로) */
 try{const r=JSON.parse(sessionStorage.getItem('wh_range')||'null');if(r&&r.day===T0){F.from=r.from;F.to=r.to;F.rng=r.from!==r.to}}catch(e){}
 function keepRange(){try{sessionStorage.setItem('wh_range',JSON.stringify({day:T0,from:F.from,to:F.to}))}catch(e){}}
-const PV='v2.43';
+const PV='v2.44';
 /* 새 판이 올라왔는데 브라우저가 예전 판을 보여 주면 자동으로 새로 읽는다 (GitHub Pages 캐시 대비) */
 let VC=0;function verCheck(){if(Date.now()-VC<600000)return;VC=Date.now();fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const PV='([^']+)'/);if(m&&m[1]!==PV&&!sessionStorage.getItem('wh_upd_'+m[1])){sessionStorage.setItem('wh_upd_'+m[1],'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})}
 let FADJ=false,ST='',SHOWCX=false,SHOWCXS=false,D={srv:[],trk:[],ntc:[],role:'',ib:[],tr:[]},LOADED=false,PEND=0,SEQ=0,FOCUS='',WIDE=false;
 {const q=new URLSearchParams(location.search),t=q.get('tab');if(t==='list'||t==='out'||t==='ntc'||t==='ib'||t==='tr'){TAB=t;if(q.get('trk')){KIND='trk';FOCUS=q.get('trk')}else if(q.get('no')){FOCUS=q.get('no');if(t==='out')KIND='drv'}}else if(q.get('no')){TAB='list';FOCUS=q.get('no')}if(location.search)history.replaceState(null,'',location.pathname+location.hash)}
 {const h=location.hash.slice(1);if(h){KEY=decodeURIComponent(h);ls('key',KEY);history.replaceState(null,'',location.pathname+location.search)}}
-const jfetch=async(u,o,tries)=>{tries=tries||3;for(let n=0;;n++){let t='',net=false;const ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),25000):0;try{const r=await fetch(u,ac?Object.assign({},o,{signal:ac.signal}):o);t=await r.text();clearTimeout(tm);return JSON.parse(t)}catch(e){clearTimeout(tm);net=!t}if(n<tries-1){await new Promise(r=>setTimeout(r,[1200,2500,4000][n]||4000));continue}const er=new Error(net?'통신 상태를 확인해 주세요.':'구글 서버가 잠시 응답하지 않습니다 (서버 오류). 잠시 뒤 다시 시도해 주세요.');er.srv=!net;throw er}};
+const jfetch=async(u,o,tries)=>{tries=tries||3;for(let n=0;;n++){let t='',net=false;const ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),25000):0;try{const r=await fetch(u,ac?Object.assign({},o,{signal:ac.signal}):o);t=await r.text();clearTimeout(tm);return JSON.parse(t,cRv)}catch(e){clearTimeout(tm);net=!t}if(n<tries-1){await new Promise(r=>setTimeout(r,[1200,2500,4000][n]||4000));continue}const er=new Error(net?'통신 상태를 확인해 주세요.':'구글 서버가 잠시 응답하지 않습니다 (서버 오류). 잠시 뒤 다시 시도해 주세요.');er.srv=!net;throw er}};
 async function get(q,tries){const j=await jfetch(GAS+'?'+q+(KEY?'&t='+encodeURIComponent(KEY):''),undefined,tries);if(!j.ok)throw new Error(j.err||'오류');return j}
 /* v2.18: 조회마다 지난 응답의 판 번호(rev)를 실어 보내고, 서버가 '변경 없음'이라 하면 지난 응답을 그대로 쓴다 (Apps Script v2.10부터) */
 let LR={};async function getR(q,tries){const p=LR[q],j=await get(q+(p&&p.rev?'&r='+encodeURIComponent(p.rev):''),tries);if(j.same&&p)return [p,true];if(j.rev)LR[q]=j;else delete LR[q];return [j,false]}
@@ -781,7 +783,7 @@ function trForm(x){if(!needWho(()=>trForm(x)))return;x=JSON.parse(JSON.stringify
  <label>메모</label><textarea id="tr_memo" rows="2">${esc(I.memo)}</textarea>
  <div class="er" id="tr_e"></div></div><div class="act" style="justify-content:flex-end"><button class="b" data-x>닫기</button><button class="b p" id="tr_ok">${ed?'수정 저장':'이송요청 등록'}</button></div>`);
  $('#tr_how').value=I.ship.how||'';
- const kind=()=>{document.querySelectorAll('#tr_k button').forEach(b=>b.classList.toggle('on',b.dataset.k===I.kind));const v=I.kind==='vendor';$('#tr_tol').innerHTML=(v?'받는 거래처':'받는 거점')+' <b class="req">*</b>';$('#tr_toh').textContent=v?'받는 거래처':'받는 쪽';$('#tr_to').setAttribute('list',v?'tr_vl':'tr_cs');$('#tr_to').placeholder=v?'예: ○○타이어 평택센터':'예: 청주FDC(B2B)';
+ const kind=()=>{document.querySelectorAll('#tr_k button').forEach(b=>b.classList.toggle('on',b.dataset.k===I.kind));const v=I.kind==='vendor';$('#tr_tol').innerHTML=(v?'받는 거래처':'받는 거점')+' <b class="req">*</b>';$('#tr_toh').textContent=v?'받는 거래처':'받는 쪽';$('#tr_to').setAttribute('list',v?'tr_vl':'tr_cs');$('#tr_to').placeholder=v?'예: ○○타이어 평택센터':'예: 청주FDC';
   const cur=$('#tr_why').value||I.why;$('#tr_why').innerHTML='<option value="">'+(v?'골라 주세요':'선택 안 함')+'</option>'+TRW[I.kind].map(w=>`<option${w===cur?' selected':''}>${esc(w)}</option>`).join('');$('#tr_wr').hidden=!v};
  $('#tr_k').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;I.kind=b.dataset.k;kind()};kind();
  /* v2.42 장소를 넣으면 그 장소의 최근 담당자·연락처·주소로 빈칸(또는 자동으로 채운 칸)을 채움. 손으로 고친 칸은 그대로 */
@@ -959,7 +961,7 @@ function setDay(a,b,btn){F.from=a;F.to=b||a;keepRange();LOADED=false;kick(btn);i
 /* v2.27: 거점 이름 나누기 — v61 전의 임시 지시는 거점이 '경산FDC, 원주FDC(B2B)'처럼 합쳐져 있다 */
 const cSplit=c=>String(c||'').split(/\s*,\s*/).filter(Boolean);
 function draw(){head();$('#flt').hidden=false;const cs=[...new Set([].concat(...D.srv.map(r=>cSplit(r.M.center)),...D.trk.map(x=>cSplit(x.center)),...(ls('centers')||[]).map(cSplit),ls('rcens')||[],F.center?[F.center]:[]))].sort(kc);ls('centers',cs);
- {/* v2.22 직영 창고(운영 중인 센터)를 위에 묶어 보여 줌 */const DIR=['일산FDC','청주FDC(B2B)','전주FDC','경산FDC','원주FDC(B2B)'],o=c=>`<option${c===F.center?' selected':''}>${esc(c)}</option>`,rest=cs.filter(c=>DIR.indexOf(c)<0);$('#fc').innerHTML='<option value="">전체 거점</option><optgroup label="직영 창고">'+DIR.map(o).join('')+'</optgroup>'+(rest.length?'<optgroup label="그 외 거점">'+rest.map(o).join('')+'</optgroup>':'')}$('#ff').value=F.from;$('#ft').value=F.to;fltSync();
+ {/* v2.22 직영 창고(운영 중인 센터)를 위에 묶어 보여 줌 */const DIR=['일산FDC','청주FDC','전주FDC','경산FDC','원주FDC'],o=c=>`<option${c===F.center?' selected':''}>${esc(c)}</option>`,rest=cs.filter(c=>DIR.indexOf(c)<0);$('#fc').innerHTML='<option value="">전체 거점</option><optgroup label="직영 창고">'+DIR.map(o).join('')+'</optgroup>'+(rest.length?'<optgroup label="그 외 거점">'+rest.map(o).join('')+'</optgroup>':'')}$('#ff').value=F.from;$('#ft').value=F.to;fltSync();
  const sc=window.scrollY;let h='',pd='';if(TAB==='ntc'){$('#flt').hidden=true;$('#m').innerHTML=ntcView();window.scrollTo(0,sc);return}h+=ctxBar()+banner();
  $('#flt .fb').hidden=TAB==='tr';if(TAB==='tr'){h+=trView();$('#m').innerHTML=h;window.scrollTo(0,sc);if(FOCUS){const e=document.querySelector('[data-tr="'+FOCUS+'"]');FOCUS='';if(e)e.scrollIntoView({block:'center'})}return}
  if(TAB==='ib'){h+=ibView();$('#m').innerHTML=h;window.scrollTo(0,sc);phLoad();return}
@@ -1148,7 +1150,8 @@ function isPop(){isBtn();if(!isOn())return;const sn=ls('isseen')||{},L=isList(),
 const TD={items:[],off:false,ok:false};const tdK=x=>x.k+'|'+x.id+'|'+(x.s||'');
 function tdMine(){return TD.items.filter(x=>inC(x.c))}
 function tdLoad(){if(!KEY||!LOADED||myR()==='pc'){isBtn();return Promise.resolve()}const c=F.center;
- return getR('a=todo&c='+encodeURIComponent(c),1).then(([j])=>{if(c!==F.center)return;TD.items=j.items||[];TD.off=false;TD.ok=true;isBtn();tdPop();if($('#dlg.tds'))tdSheet(true)},e=>{if(/unknown action/.test(e.message)){TD.off=true;TD.items=[];isBtn();isPop()}else isBtn()})}
+ /* v2.44 예전 '(B2B)' 이름으로 저장된 일도 보이게 — 이 두 거점은 전체를 받아 화면에서 거름(tdMine) */
+ return getR('a=todo&c='+encodeURIComponent(CALV.indexOf(c)>=0?'':c),1).then(([j])=>{if(c!==F.center)return;TD.items=j.items||[];TD.off=false;TD.ok=true;isBtn();tdPop();if($('#dlg.tds'))tdSheet(true)},e=>{if(/unknown action/.test(e.message)){TD.off=true;TD.items=[];isBtn();isPop()}else isBtn()})}
 function tdSeed(){const sn=ls('tdseen')||{};TD.items.forEach(x=>sn[tdK(x)]=1);sn._=1;ls('tdseen',sn)}
 function tdLine(x){const tt=x.k==='iss'?(x.ttl||x.id):x.k==='ib'?((x.ttl||'거래처 미상')+' · '+x.qty+'본'):(x.s==='to'?x.id+' ← '+x.from:x.id+' → '+x.to);
  const sb=x.k==='iss'?('출고 '+x.date.slice(5).replace('-','/')+' · '+x.cars+'대 · '+x.cnt+'본 · '+hm(x.at)+' '+(x.by||'')):x.k==='ib'?(x.date.slice(5).replace('-','/')+' ('+dow(x.date)+') '+(x.time||'')+' 입고'+(x.from?' · '+x.from:'')+(x.tr?' · 이송':'')):((x.s==='to'?'받기':'보내기')+(x.kind==='vendor'?' · 거래처 반송':'')+' · '+x.qty+'개 · 요청 '+hm(x.at)+' '+(x.by||''));return [tt,sb]}
