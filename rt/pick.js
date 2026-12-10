@@ -1,6 +1,6 @@
-/* 피킹 지시서 v79 · 2026-12-10 — 루티 관리자 화면에서 북마크로 불러 씀 */
+/* 피킹 지시서 v80 · 2026-12-10 — 루티 관리자 화면에서 북마크로 불러 씀 */
 (function(){function pick(){
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v79 · 2026-12-10',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v80 · 2026-12-10',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('tcpk_'+k)||'null');if(v===null)localStorage.removeItem('tcpk_'+k);else localStorage.setItem('tcpk_'+k,JSON.stringify(v))}catch(e){return null}};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -807,13 +807,21 @@ async function trSel(){const W=window.opener;let ok=false;try{ok=!!(W&&!W.closed
  if(R.items&&R.items.length===R.sel.size&&need.every(k=>k in R.items[0]))it=R.items;
  else{const p=new URLSearchParams(R.search);p.delete('page');p.set('size','1000');let pg=1,tp=1;do{if(pg>1)await new Promise(z=>setTimeout(z,300));p.set('page',pg);const d=await api('','?'+p.toString());tp=Math.min(d.totalPages||1,40);(d.items||[]).forEach(x=>{if(R.sel.has(String(x.waybillNumber||'')))it.push(x)});pg++}while(pg<=tp&&it.length<R.sel.size)}
  const rows=it.map(trRow),cx=rows.filter(r=>r.ws==='취소').length;return{ok:true,rows,note:(R.noWb?'운송장 없는 '+R.noWb+'건 제외':'')+(cx?(R.noWb?' · ':'')+'취소 '+cx+'건 포함 — 확인하세요':'')}}
-const TRF={};async function trFind(d){const day=d.date||ymd(new Date()),c=d.center||'',ck=day+'|'+c;let L=TRF[ck]&&Date.now()-TRF[ck].t<120000?TRF[ck].L:null;
- if(!L){L=[];let pg=1,tp=1;const q='?driverUnassignedOnly=false&from='+addD(day,-30)+'&to='+addD(day,30)+'&dateType=orderAppointedDate'+(c?'&centerNames='+encodeURIComponent(c):'')+'&size=1000';
-  do{if(pg>1)await new Promise(z=>setTimeout(z,300));const r=await api('',q+'&page='+pg);tp=Math.min(r.totalPages||1,20);(r.items||[]).forEach(x=>L.push(x));pg++}while(pg<=tp);TRF[ck]={t:Date.now(),L}}
- const nv=v=>String(v||'').replace(/\s/g,''),rows=[],miss=[],seen={};
- (d.toks||[]).forEach(t=>{const m=L.filter(x=>t.k==='wb'?(x.waybillNumber===t.v||x.externalWaybillNumber===t.v):t.k==='on'?x.orderNumber===t.v&&x.serviceMethod!=='교체회수':nv((x.orderSpecificationMetadata||{}).vehicleNumber)===t.v&&cls(x)==='ok'&&x.serviceMethod!=='교체회수');
-  if(!m.length){miss.push(t);return}m.forEach(x=>{if(seen[x.waybillNumber])return;seen[x.waybillNumber]=1;rows.push(trRow(x))})});
- return{ok:true,rows,miss,note:'루티 약속일 '+addD(day,-30).slice(5)+'~'+addD(day,30).slice(5)+(c?' · '+c:' · 전체 거점')+'에서 찾음'+(miss.length?' · 못 찾음 '+miss.length:'')}}
+/* v80: 붙여넣은 번호 찾기 — 루티 약속일 ±30일. 먼저 보내는 거점 이름으로, 못 찾은 번호는 전체 거점에서 다시(이송의 '청주FDC(B2B)'와 루티 주문의 '청주FDC'처럼 이름이 다를 수 있음 — 2026-12-10 실제 TR-20261210-청주-01이 이 때문에 못 찾음) */
+const TRF={};async function trLoad(day,c){const ck=day+'|'+c;if(TRF[ck]&&Date.now()-TRF[ck].t<120000)return TRF[ck].L;
+ const L=[];let pg=1,tp=1;const q='?driverUnassignedOnly=false&from='+addD(day,-30)+'&to='+addD(day,30)+'&dateType=orderAppointedDate'+(c?'&centerNames='+encodeURIComponent(c):'')+'&size=1000';
+ do{if(pg>1)await new Promise(z=>setTimeout(z,300));const r=await api('',q+'&page='+pg);tp=Math.min(r.totalPages||1,20);(r.items||[]).forEach(x=>L.push(x));pg++}while(pg<=tp);TRF[ck]={t:Date.now(),L};return L}
+async function trFind(d){const day=d.date||ymd(new Date()),c=d.center||'',nv=v=>String(v||'').replace(/\s/g,''),rows=[],seen={};
+ const look=(L,t)=>{const m=L.filter(x=>t.k==='wb'?(x.waybillNumber===t.v||x.externalWaybillNumber===t.v):t.k==='on'?x.orderNumber===t.v&&x.serviceMethod!=='교체회수':nv((x.orderSpecificationMetadata||{}).vehicleNumber)===t.v&&cls(x)==='ok'&&x.serviceMethod!=='교체회수');
+  /* 차량번호가 있으면 주문이 있음 — 출고 대상(ok)으로 못 찾으면 상태와 상관없이(취소·출고·교체회수 포함) 그 차량 주문을 찾음. 교체회수 아닌 것 → 이 거점 재고 → 취소 아님 → 약속일 가까운 순으로 한 묶음(교체회수는 다른 주문이 없을 때만) */
+  if(!m.length&&t.k!=='wb'){const all=L.filter(x=>t.k==='on'?x.orderNumber===t.v:nv((x.orderSpecificationMetadata||{}).vehicleNumber)===t.v||nv(x.recipientName)===t.v);
+   if(all.length){const pr=x=>(x.serviceMethod==='교체회수'?4:0)+(atC(x)?0:2)+(cls(x)==='cx'?1:0),best=Math.min(...all.map(pr)),B=all.filter(x=>pr(x)===best),dd=x=>{const v=Math.abs(new Date(String(x.orderAppointedDate||'').slice(0,10))-new Date(day));return isNaN(v)?9e15:v},nd=Math.min(...B.map(dd));B.filter(x=>dd(x)===nd).forEach(x=>m.push(x))}}
+  return m};
+ const add=m=>m.forEach(x=>{if(seen[x.waybillNumber])return;seen[x.waybillNumber]=1;rows.push(trRow(x))});
+ let miss=[],wide=0;const L=await trLoad(day,c);
+ (d.toks||[]).forEach(t=>{const m=look(L,t);if(m.length)add(m);else miss.push(t)});
+ if(miss.length&&c){const L2=await trLoad(day,''),mm=[];miss.forEach(t=>{const m=look(L2,t);if(m.length){wide++;add(m)}else mm.push(t)});miss=mm}
+ return{ok:true,rows,miss,note:'루티 약속일 '+addD(day,-30).slice(5)+'~'+addD(day,30).slice(5)+(c?' · '+c:' · 전체 거점')+'에서 찾음'+(wide?' · 다른 거점 이름에서 '+wide+'건':'')+(miss.length?' · 못 찾음 '+miss.length:'')}}
 /* 루티 운송장 출력 — 루티 [운송장 출력]과 같은 150×96mm 라벨을 이 PC에서 루티 자료로 직접 그려 인쇄한다.
    바코드: Code128(운송장번호 그대로, 하이픈 포함 — 루티 라벨에서 확인). 고객정보는 이 창에서만 쓰고 공유 저장소에 저장하지 않는다. */
 const SIDO={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','광주광역시':'광주','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원도':'강원','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남','전라북도':'전북','전북특별자치도':'전북','전라남도':'전남','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'};
