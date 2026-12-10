@@ -1,11 +1,11 @@
-/* 루티 주문현황 대시보드 v61 · 2026-12-03 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 루티 주문현황 대시보드 v62 · 2026-12-10 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function dash(){
 try{if(window.__rcKill)window.__rcKill()}catch(e){}
 const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SELLER=62,SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token';
 const WS={PENDING_RECEIPT:'접수대기',RECEIPT_CONFIRMED:'접수확정',GATHERING_INBOUND_COMPLETED:'집하입고완료',INBOUND_COMPLETED:'입고완료',DRIVER_OUTBOUND_WAITING:'기사출고대기',CENTER_OUTBOUND_COMPLETED:'센터출고',DRIVER_OUTBOUND_COMPLETED:'기사출고',WORK_IN_PROGRESS:'작업중',WORK_COMPLETED:'작업완료',COLLECTING:'회수중',RETURNING:'반납중',COLLECTION_COMPLETED:'회수완료',RETURN_COMPLETED:'반납완료',CANCELLED:'취소'};
 const OS={PENDING_RECEIPT:'접수대기',GATHERING_WAITING:'집하대기',GATHERING_CONFIRMED:'집하확정',DIRECT_RECEIPT:'직송접수',RECEIPT_COMPLETED:'접수완료',RECEIPT_FINALIZED:'직송확정',PURCHASE_ORDER_REQUESTED:'발주요청',PURCHASE_ORDER_CONFIRMED:'발주확정',CANCEL_REQUESTED:'취소요청',CANCELLATION_REQUESTED:'취소요청',RESCHEDULED:'재약속',COMPLETED:'완료',CANCELLED:'취소'};
 const LKD=[10,3];const PAST_OUT=['DRIVER_OUTBOUND_COMPLETED','WORK_IN_PROGRESS','WORK_COMPLETED','COLLECTING','COLLECTION_COMPLETED','RETURN_COMPLETED'];
-const DLV=new Set(['픽업설치','픽업설치(현장)','교환설치','교체출고','교체설치','출고','단순배송','방문설치','방문점검']);const TYPES=[['out','배송'],['col','회수']];
+const DLV=new Set(['픽업설치','픽업설치(현장)','교환설치','교체출고','교체설치','출고','단순배송','방문설치','방문점검']);const TYPES=[['out','배송'],['col','회수']];const RBR=/^\s*반출\s*\/\s*폐기/;
 const WK=['일','월','화','수','목','금','토'];
 const CR=/^(DELIVERY|COURIER|PARCEL|CARRIER|SHIPPING|SHIPMENT)[A-Z_]*(COMPLETED|DELIVERED)$/,wsl=k=>WS[k]||(CR.test(k)?'택배사완료':k);
 const wterm=(m,t,w)=>t==='col'?(w==='COLLECTION_COMPLETED'||(m==='택배회수'&&CR.test(w))):(w==='WORK_COMPLETED'||w==='RETURN_COMPLETED'||CR.test(w));
@@ -96,7 +96,7 @@ th.lkc,td.lkc{background:var(--critbg)}
 .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}.chk b{display:block;font-size:18px}.chk small{color:var(--mute);font-size:11.5px}
 @media print{header .ctl,.tabs{display:none}.tp[hidden]{display:block!important}.tp h3{display:block}}`;
 document.head.insertAdjacentHTML('beforeend','<meta name="viewport" content="width=device-width,initial-scale=1"><style>'+CSS+'</style>');
-document.body.innerHTML='<header><b>루티 현황</b><span id="ver" title="대시보드 버전">v61 · 2026-12-03</span><div class="ctl"><label>거래처 <select id="sel"></select></label><label title="기간 기준 — 약속일 또는 접수일"><select id="pbs"><option value="ap">약속일</option><option value="dt">접수일</option></select> <input type="date" id="df"> ~ <input type="date" id="dt"></label><button id="dx" title="전체 기간 조회 — 서버 부담이 커서 마스터 관리자 비밀번호가 필요합니다">전체 🔒</button><label title="센터를 고르면 그 센터만 서버에서 받아옵니다">센터 <select id="cen"></select></label></div><span id="pb" hidden><i></i></span><span id="stamp"><i></i>불러오는 중…</span><div class="ctl"><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><button id="snap">스냅샷 저장</button><button class="pri" id="re">새로고침</button></div></header><main id="app"></main>';
+document.body.innerHTML='<header><b>루티 현황</b><span id="ver" title="대시보드 버전">v62 · 2026-12-10</span><div class="ctl"><label>거래처 <select id="sel"></select></label><label title="기간 기준 — 약속일 또는 접수일"><select id="pbs"><option value="ap">약속일</option><option value="dt">접수일</option></select> <input type="date" id="df"> ~ <input type="date" id="dt"></label><button id="dx" title="전체 기간 조회 — 서버 부담이 커서 마스터 관리자 비밀번호가 필요합니다">전체 🔒</button><label title="센터를 고르면 그 센터만 서버에서 받아옵니다">센터 <select id="cen"></select></label></div><span id="pb" hidden><i></i></span><span id="stamp"><i></i>불러오는 중…</span><div class="ctl"><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><button id="snap">스냅샷 저장</button><button class="pri" id="re">새로고침</button></div></header><main id="app"></main>';
 const $=s=>document.querySelector(s);
 $('#iv').value=String(S.min);
 const mx=()=>70,PBL=()=>S.pb==='ap'?'약속일':'접수일',pk=r=>S.pb==='ap'?r.ap:r.dt,addM=(d,n)=>{const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1+n,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),x=new Date(t.getFullYear(),t.getMonth(),Math.min(dd,last));return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},defR=pb=>{const t=today();return pb==='ap'?[addM(t,-1),addM(t,1)]:[addD(t,-10),t]};
@@ -110,7 +110,7 @@ function adOf(r){if(S.adk===undefined||S.adk===null){for(const k in r){if(k!=='a
 function cdOf(r){if(S.cdk===undefined){S.cdk=null;for(const k in r){if(/complet|finish|done/i.test(k)&&/driver|worker/i.test(k)&&!/date|at$|time|id$/i.test(k)){S.cdk=k;break}}}const v=S.cdk?r[S.cdk]:null;return String((v&&typeof v==='object'?v.name:v)||'').trim()}
 function fixA(L){if(!L)return;const md=S.mdk&&S.adk?2:S.mdk?1:0;S.amd=md;for(const r of L)r.a=md===2?!!(r.mdn&&r.ad):md===1?!!r.mdn:r.la}
 function slim(r){if('mainDriver' in r||'mainDriverName' in r)S.mdk=true;const mdn=String((r.mainDriver&&r.mainDriver.name)||r.mainDriverName||'').trim(),ad=adOf(r),m=r.serviceMethod,w=r.waybillStatus,o=r.orderStatus,t0=(r.serviceCategory==='회수'||/회수/.test(m||''))?'col':'out',t=/^택배/.test(m||'')?t0:(DLV.has(String(m||'').replace(/\s+/g,''))?'out':'col');
- return{id:String(r.key??r.waybillId??r.rowNum),rn:+r.rowNum||0,c:r.centerName||'센터 미지정',t:t,m:m||'미지정',o:o,w:w,on:r.orderNumber,wn:!!r.waybillNumber,wb:r.waybillNumber==null?'':String(r.waybillNumber),at:r.waybillAttribute,d:mdn||r.driverName||'',mdn:mdn,ad:ad,cd:cdOf(r)||(r.workCompletedDate?String(r.driverName||'').trim():''),la:r.assignedToDriver==='ASSIGNED',rc:r.recipientName||'',k:/^택배/.test(m||''),inb:r.inboundStatus==null?'':String(r.inboundStatus),wt:wterm(m,t0,w),v:r.sellerName||(r.seller&&r.seller.name)||r.supplierName||'거래처 미지정',sid:String(r.sellerId??(r.seller&&r.seller.id)??r.supplierId??''),p:ptype(r),dt:d10(r.receiptDate||r.orderDate),ord:d10(r.orderDate),
+ return{id:String(r.key??r.waybillId??r.rowNum),rn:+r.rowNum||0,c:r.centerName||'센터 미지정',t:t,m:m||'미지정',o:o,w:w,on:r.orderNumber,wn:!!r.waybillNumber,wb:r.waybillNumber==null?'':String(r.waybillNumber),at:r.waybillAttribute,d:mdn||r.driverName||'',mdn:mdn,ad:ad,cd:cdOf(r)||(r.workCompletedDate?String(r.driverName||'').trim():''),rb:RBR.test(mdn)||RBR.test(String(r.driverName||''))||RBR.test(cdOf(r)),la:r.assignedToDriver==='ASSIGNED',rc:r.recipientName||'',k:/^택배/.test(m||''),inb:r.inboundStatus==null?'':String(r.inboundStatus),wt:wterm(m,t0,w),v:r.sellerName||(r.seller&&r.seller.name)||r.supplierName||'거래처 미지정',sid:String(r.sellerId??(r.seller&&r.seller.id)??r.supplierId??''),p:ptype(r),dt:d10(r.receiptDate||r.orderDate),ord:d10(r.orderDate),
  ap:d10(r.orderAppointedDate),rq:d10(r.orderRequestedDate),od:d10(r.driverOutboundCompletedDate),wd:d10(r.workCompletedDate),
  x:w==='CANCELLED'||o==='CANCELLED',s:r.scheduleConfirmStatus==='CONFIRMED',a:r.assignedToDriver==='ASSIGNED',
  g:!!r.driverOutboundCompletedDate||PAST_OUT.indexOf(w)>=0||CR.test(w),e:(o==='COMPLETED'&&(wterm(m,t,w)||!!r.workCompletedDate))||(m==='교체출고'&&w==='RETURN_COMPLETED')}}
@@ -222,12 +222,12 @@ function draw(){if(S.dead)return;
  for(const r of S.rows)if(r.c!=='센터 미지정')S.cens.add(r.c);if(S.center)S.cens.add(S.center);const cens=[...S.cens].sort((a,b)=>a.localeCompare(b,'ko'));if(S.op!=='tc')try{localStorage.setItem(LK('rcDashCens'),JSON.stringify(cens))}catch(e){}
  $('#cen').innerHTML='<option value="">전체</option>'+cens.map(c=>'<option'+(c===S.center?' selected':'')+'>'+esc(c)+'</option>').join('');
  const inP=r=>{const d=pk(r);return (!S.from||(d&&d>=S.from))&&(!S.to||(d&&d<=S.to))};
- const R0=S.rows.filter(r=>(!S.center||r.c===S.center)&&r.k===S.tk&&inP(r));
+ const RBX=r=>!!(r.rb&&r.e&&!r.x),R00=S.rows.filter(r=>(!S.center||r.c===S.center)&&r.k===S.tk&&inP(r)),R0=R00.filter(r=>!RBX(r)),RB0=R00.filter(RBX);
  if(S.prod&&!R0.some(r=>r.p===S.prod))S.prod='';
  const tire=x=>/타이어|TIRE/i.test(x),U=(S.prod?tire(S.prod):R0.length>0&&R0.every(r=>tire(r.p)))?'본':'건';
  const R=S.prod?R0.filter(r=>r.p===S.prod):R0,T=agg(R);
  const orders=new Set(R.map(r=>r.on)).size;
- const td=today(),flt=r=>(!S.center||r.c===S.center)&&r.k===S.tk&&(!S.prod||r.p===S.prod);
+ const td=today(),flt=r=>(!S.center||r.c===S.center)&&r.k===S.tk&&(!S.prod||r.p===S.prod)&&!RBX(r);
  const OLD=S.from?S.rows.filter(r=>flt(r)&&pk(r)&&pk(r)<S.from&&!r.x&&!r.e):[],W=R.concat(OLD);
  const stg=r=>r.g?'g':!r.a?'na':!r.s?'ns':'sc';
  const Q=issues(W,td);
@@ -255,7 +255,9 @@ function draw(){if(S.dead)return;
      else{const q=pick(okG);if(q){used.add(q);S.LK[r.id]={k:'출고 누락',p:q,since:String(q.od||r.ap).slice(0,10)};LKG.push(r)}}})}}}
  const lkAll=LKA.concat(LKG),lkc=lkAll.length?'up':'';
  const lkCard=S.tk?'':'<div class="kpi lkk" title="약속일 '+lkA.slice(5)+' ~ '+lkB.slice(5)+' · 판매처·수취인(차량번호)·약속일이 같은 교체출고·교체회수 중 한쪽만 기사배정 또는 출고된 건 · 연기로 반납중·반납완료된 기존 교체출고는 빼고 새 교체출고와 기존 교체회수를 묶음'+(S.lkRows?'':' · 서버에서 따로 받지 못해 지금 불러온 데이터 안에서만 찾음')+'"><div class="l">연계주문 누락</div><div class="v">'+N('kpi:lk','연계주문 누락',lkAll,{t:1,lk:1,cls:lkc})+'<small>\u0001</small></div><div class="d">배정 누락 '+N('lk:a','연계주문 누락 · 배정 누락',LKA,{t:1,lk:1,cls:LKA.length?'up':''})+' · 출고 누락 '+N('lk:g','연계주문 누락 · 출고 누락',LKG,{t:1,lk:1,cls:LKG.length?'up':''})+'</div></div>';
- h+='<div class="kpis">'+kpi('남은 물량','rem',rem,'취소·종결 제외',1,1)+kpi('기사 미배정','una',unasL,'남은 물량의 '+pct(unasL.length,rem.length)+'%',1,1)+kpi('종결','done',doneL,'진도율 '+pct(T.e,T.live)+'%',0,1)+kpi('전체 운송장','all',R,'주문 '+f(orders)+'건 · 취소 '+f(T.x),0,1)+kpi('배송','out',outL,ag(outL))+kpi('회수','col',colL,ag(colL))+lkCard+'</div>\u0002BAND\u0002';
+ const RB=S.prod?RB0.filter(r=>r.p===S.prod):RB0,RBO=F(RB,r=>r.t==='out'),RBC=F(RB,r=>r.t!=='out');
+ const rbCard='<div class="kpi rbk" title="기사명이 &#39;반출/폐기&#39;로 시작하는 배송(출고) 작업유형의 작업완료 건 = 거래처로 반송시킨 제품(실제 교체작업 완료가 아님). 종결·전체 운송장 등 다른 수치에서는 모두 뺌 · '+(S.from||S.to?PBL()+' '+esc(S.from||'처음')+' ~ '+esc(S.to||'현재'):'전체 기간')+'"><div class="l">거래처 반송</div><div class="v">'+N('kpi:rb','거래처 반송',RBO,{t:1})+'<small>\u0001</small></div><div class="d">기사명 반출/폐기 · 작업완료'+(RBC.length?' · 그 밖 작업유형 '+N('rb:c','거래처 반송 · 배송 외 작업유형',RBC,{t:1}):'')+'</div></div>';
+ h+='<div class="kpis">'+kpi('남은 물량','rem',rem,'취소·종결 제외',1,1)+kpi('기사 미배정','una',unasL,'남은 물량의 '+pct(unasL.length,rem.length)+'%',1,1)+kpi('종결','done',doneL,'진도율 '+pct(T.e,T.live)+'%',0,1)+kpi('전체 운송장','all',R,'주문 '+f(orders)+'건 · 취소 '+f(T.x),0,1)+kpi('배송','out',outL,ag(outL))+kpi('회수','col',colL,ag(colL))+lkCard+rbCard+'</div>\u0002BAND\u0002';
  {const src=(S.tdRows||S.rows).filter(flt).filter(sfx('td')),exact=!!S.tdRows||!(S.from||S.to),yd=addD(td,-1),KS=['n','na','a','s','g','ng','e','u','x'],KL={n:'약속 건수',na:'미배정',a:'배정',s:'일정 확정',g:'출고',ng:'미출고',e:'완료',u:'미완료',x:'취소'},hot=new Date().getHours()>=10;
   const mkb=()=>{const o={};for(const k of KS)o[k]={c:0,r:[]};return o},ad=(b,L,n)=>{b.c+=n;for(const r of L)b.r.push(r)};
   const st=rows=>{const o=mkb();for(const r of rows){const one=[r];if(r.x){ad(o.x,one,1);continue}ad(o.n,one,1);if(r.a||r.g||r.e)ad(o.a,one,1);else ad(o.na,one,1);if(r.s||r.g||r.e)ad(o.s,one,1);if(r.g||r.e)ad(o.g,one,1);else ad(o.ng,one,1);if(r.e)ad(o.e,one,1);else ad(o.u,one,1)}return o};
