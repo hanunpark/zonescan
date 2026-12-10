@@ -242,6 +242,9 @@ table.gt .n{text-align:right;white-space:nowrap}table.gt .nm{font-weight:600}tab
 .tsp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:10px}.tsp i{font-style:normal;font-size:11.5px;text-align:center;padding:4px 0;border-radius:5px;background:var(--fill);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tsp i.d{background:var(--tr);color:#fff}.rt .tsp i.d{background:var(--rt)}.tsp i.n{background:var(--trbg);color:var(--trink);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--tr)}.rt .tsp i.n{background:var(--rtbg);color:var(--rtink);box-shadow:inset 0 0 0 1.5px var(--rt)}
 .trl{margin-top:10px;border-top:1px solid var(--line)}.trl>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:start}.trl small{display:block;color:var(--mute);font-size:12px}.trl .q{font-weight:700;white-space:nowrap}
 .lk1{font-size:10.5px;font-weight:800;border-radius:4px;padding:1px 5px;white-space:nowrap;margin-top:2px}.lk1.p{background:var(--soft);color:var(--acc)}.lk1.m{background:var(--trbg);color:var(--trink)}
+.pane .trc{border-left:0!important}.trp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.trp>div{background:var(--fill);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.5;min-width:0}.trp small{display:block;color:var(--mute);font-size:11.5px;font-weight:700}.trp b{font-size:14px}.trp a{color:var(--acc);text-decoration:none;font-weight:600}.trp .ad{color:var(--ink2);word-break:keep-all}.trp .no{color:var(--warn)}
+.trf .trs{border:1px solid var(--line2);border-radius:12px;padding:4px 12px 12px;margin-top:12px}.trf .trs h4{margin:8px 0 0;font-size:14px;display:flex;align-items:center;gap:6px}.trf .trs h4 small{font-weight:400;color:var(--mute);font-size:12px}.trf .trs.to{border-color:var(--tr)}.trf .trs .af{font-size:11.5px;color:var(--good);font-weight:600}
+.gt .tsm{font-size:12px;color:var(--mute);margin-top:2px}.gt td.trr b{font-size:14px}.gt td.trr i{font-style:normal;color:var(--mute);margin:0 4px}
 .trw{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:7px 10px;font-size:13px;margin-top:8px}.trw.g{background:var(--goodbg);color:var(--good)}
 .trf .seg{height:40px;margin-top:2px}.trf .ln2{display:grid;grid-template-columns:minmax(0,1fr) 64px 70px 30px;gap:6px;align-items:center;margin-top:6px}.trf .ln2 input,.trf .ln2 select{height:40px!important;min-width:0}.trf .lnp{display:grid;grid-template-columns:auto minmax(0,1fr) 30px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.trf .lnp small{display:block;color:var(--mute);font-size:12px}
 .trf .adds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.trf .adds .b{flex:1 1 auto}
@@ -253,7 +256,7 @@ table.gt .n{text-align:right;white-space:nowrap}table.gt .nm{font-weight:600}tab
 </style>
 </head>
 <body>
-<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.39 · 2026-12-03</small></div><button id="ctr" title="거점 바꾸기"></button><button id="isB" hidden title="확인 안 한 일"></button><button id="whoB"></button></div>
+<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.42 · 2026-12-10</small></div><button id="ctr" title="거점 바꾸기"></button><button id="isB" hidden title="확인 안 한 일"></button><button id="whoB"></button></div>
 <div class="tabs"><button data-tab="list">지시서 목록</button><button data-tab="out">출고 관리</button><button data-tab="ib">입고예정</button><button data-tab="tr">이송요청</button><button data-tab="ntc" class="tr">공지</button></div></header>
 <div id="flt" hidden><div class="f1"><label>거점</label><select id="fc"></select></div><div class="fb"><label>기준</label><div class="seg"><button data-by="iss">등록일</button><button data-by="due">약속일</button></div></div><div class="f2"><label>날짜</label><button class="b nv" data-dd="-1" title="하루 앞">‹</button><input type="date" id="ff"><button class="b nv nvi" data-de="f1" title="시작일 하루 뒤">›</button><span id="fsep">~</span><button class="b nv nvi" data-de="t-1" title="종료일 하루 앞">‹</button><input type="date" id="ft"><button class="b nv" data-dd="1" title="하루 뒤">›</button><button class="b rg" id="frg" title="여러 날을 한꺼번에 보기">기간</button></div><div class="f3"><button class="b p" id="fg">조회</button><button class="b" data-q="0">오늘</button><button class="b" data-q="1">내일</button><button class="b" id="f7">최근 7일</button><button class="b" id="fr">새로고침</button></div><div id="fst"></div></div>
 <main id="m"><div class="msg">여는 중…</div></main><div id="busy" hidden>최신 내용 확인 중…</div>
@@ -277,7 +280,7 @@ const T0=ymd(new Date()),F={from:T0,to:T0,center:ls('center')||'',by:ls('by')||'
 /* 고른 기간은 같은 날 같은 탭 안에서만 유지 (지시서를 열었다 돌아와도 그대로) */
 try{const r=JSON.parse(sessionStorage.getItem('wh_range')||'null');if(r&&r.day===T0){F.from=r.from;F.to=r.to;F.rng=r.from!==r.to}}catch(e){}
 function keepRange(){try{sessionStorage.setItem('wh_range',JSON.stringify({day:T0,from:F.from,to:F.to}))}catch(e){}}
-const PV='v2.41';
+const PV='v2.42';
 /* 새 판이 올라왔는데 브라우저가 예전 판을 보여 주면 자동으로 새로 읽는다 (GitHub Pages 캐시 대비) */
 let VC=0;function verCheck(){if(Date.now()-VC<600000)return;VC=Date.now();fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const PV='([^']+)'/);if(m&&m[1]!==PV&&!sessionStorage.getItem('wh_upd_'+m[1])){sessionStorage.setItem('wh_upd_'+m[1],'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})}
 let FADJ=false,ST='',SHOWCX=false,SHOWCXS=false,D={srv:[],trk:[],ntc:[],role:'',ib:[],tr:[]},LOADED=false,PEND=0,SEQ=0,FOCUS='',WIDE=false;
@@ -295,7 +298,7 @@ function fkey(){return F.from+'|'+F.to+(IBBY==='iss'?'|ir':'')}
 let BB=null;function busyBtn(b){if(BB){BB.classList.remove('bz');BB.disabled=false;BB.removeAttribute('aria-busy');BB=null}if(b){BB=b;b.classList.add('bz');b.disabled=true;b.setAttribute('aria-busy','true')}}
 /* 오늘·내일은 미리 받아 두어 누르면 바로 보이게 */
 let PF=false;function prefetch(){if(PF)return;PF=true;const t=ymd(new Date());[[t,t],[addD(t,1),addD(t,1)]].forEach(([a,b])=>{const k=a+'|'+b+(IBBY==='iss'?'|ir':'');if(MC[k]||k===fkey())return;const sv=[F.from,F.to];F.from=a;F.to=b;fetchAll().then(n=>{MC[n.k]=n}).catch(()=>{});F.from=sv[0];F.to=sv[1]})}
-function fetchAll(quiet){const k=fkey(),t=quiet?1:3;const ibP=IBOFF&&TAB!=='ib'?Promise.resolve({ib:[],unsup:1,s:true}):getR('a=ib_list&from='+(IBBY==='iss'?addD(F.from,-120)+'&to='+addD(F.to,180):F.from+'&to='+F.to),t).then(([j,s])=>{IBOFF=false;return {ib:(j.items||[]).map(ibNorm),s}},e=>/unknown action/.test(e.message)?(IBOFF=true,{ib:[],unsup:1,s:true}):{ib:((MC[k]||{}).ib)||[],err:e.message,s:false});const trP0=TROFF&&TAB!=='tr'?Promise.resolve({tr:[],unsup:1,s:true}):getR('a=tr_list&from='+F.from+'&to='+F.to,t).then(([j,s])=>{TROFF=false;return {tr:j.items||[],s}},e=>/unknown action/.test(e.message)?(TROFF=true,{tr:[],unsup:1,s:true}):{tr:((MC[k]||{}).tr)||[],err:e.message,s:false});/* v2.30 이송요청 (서버 v2.15부터) */
+function fetchAll(quiet){const k=fkey(),t=quiet?1:3;const ibP=IBOFF&&TAB!=='ib'?Promise.resolve({ib:[],unsup:1,s:true}):getR('a=ib_list&from='+(IBBY==='iss'?addD(F.from,-120)+'&to='+addD(F.to,180):F.from+'&to='+F.to),t).then(([j,s])=>{IBOFF=false;return {ib:(j.items||[]).map(ibNorm),s}},e=>/unknown action/.test(e.message)?(IBOFF=true,{ib:[],unsup:1,s:true}):{ib:((MC[k]||{}).ib)||[],err:e.message,s:false});const trP0=TROFF&&TAB!=='tr'?Promise.resolve({tr:[],unsup:1,s:true}):getR('a=tr_list&from='+F.from+'&to='+F.to,t).then(([j,s])=>{TROFF=false;TR18='book' in j;if(j.book){TRBOOK=j.book;ls('trbook',j.book)}return {tr:j.items||[],book:j.book,s}},e=>/unknown action/.test(e.message)?(TROFF=true,{tr:[],unsup:1,s:true}):{tr:((MC[k]||{}).tr)||[],err:e.message,s:false});/* v2.30 이송요청 (서버 v2.15부터) */
  return Promise.all([ibP,trP0,getR('a=list&from='+addD(F.from,-7)+'&to='+addD(F.to,7)+'&ifrom='+F.from+'&ito='+F.to,t),getR('a=trk_list&from='+addD(F.from,-10)+'&to='+addD(F.to,10),t)]).then(([I,R,[l,s1],[tr,s2]])=>({k,srv:l.items.filter(x=>x.M),trk:tr.items,ntc:l.ntc||[],role:l.role||'',ib:I.ib,ibUnsup:!!I.unsup,ibErr:I.err||'',tr:R.tr,trUnsup:!!R.unsup,same:s1&&s2&&I.s&&R.s}))}
 const MC={};
 let LOADING=0,FAILS=0,SKIP=0,WSEQ=0,IBOFF=false,TROFF=false;
@@ -352,7 +355,7 @@ const hm=s=>{const a=at(s);return a.slice(6)||a};
 function flHtml(r,i){return FL.map(([k,l])=>{const f=(r.fl||{})[k];return `<span class="pr"><button class="pb" data-a="prt" data-i="${i}" data-k="${k}">${l} ${f?'다시 인쇄':'인쇄'}<small>${f?esc(at(f.at)+' · '+(f.by||'이름 없음'))+(f.n>1?' · <b>'+f.n+'회</b>':''):'아직 안 함'}</small></button><button class="ck${f?' on':''}" data-a="fl" data-i="${i}" data-k="${k}" title="${f?esc('출력함 · '+at(f.at)+' '+(f.by||''))+' — 누르면 해제':'출력했으면 눌러 표시'}">${f?'✓':''}</button></span>`}).join('')}
 /* 목록은 접어서 요약만, [상세보기]로 펼침 (펼친 상태는 이 탭에서 유지) */
 /* ── 넓은 화면(PC): 표 + 오른쪽 상세 패널. 상세 패널은 기존 카드를 펼친 채로 재사용 ── */
-const WD=()=>innerWidth>=900;let FORCE=false;const SEL={list:'',trk:'',drv:'',ib:''};
+const WD=()=>innerWidth>=900;let FORCE=false;const SEL={list:'',trk:'',drv:'',ib:'',tr:''};
 function setMode(){const h=document.documentElement;h.classList.toggle('wide',WD());h.classList.toggle('pc',!!BR||(WD()&&matchMedia('(pointer:fine)').matches))}
 const inPane=f=>{FORCE=true;try{return f()}finally{FORCE=false}};
 function pickSel(g,keys){if(FOCUS&&keys.indexOf(FOCUS)>=0)SEL[g]=FOCUS;if(keys.indexOf(SEL[g])<0)SEL[g]=keys[0]||'';return SEL[g]}
@@ -680,7 +683,12 @@ function chkForm(x){const c=(x.log||{}).chk||{},who0=c.who||ls('ibckwho')||WHO||
  * 한 건 = 같은 차로 같은 곳에 가는 묶음. 줄: 피킹 줄(루티 주문 → 존코드에서 꺼냄) · 수기 줄(주문에 없는 물건, 참조번호).
  * 단계: 요청 → 피킹(수기만이면 준비) → 출고(이동 중) → 도착 확인 / 인계 완료 → 루티 반영 체크 = 완료.
  * 출고하면 받는 거점 입고예정에 「이송 · 보내는 거점」이 생기고, 그쪽에서 [입고 확인]해도 도착 확인된다(서버). */
-let SHOWTRX=false,TRDIR='';
+let SHOWTRX=false,TRDIR='',TRBOOK=null,TR18=true;
+/* v2.42 보내는 쪽·받는 쪽 담당자·연락처·주소(서버 v2.18 snd·rcv). 장소별 최근 값(book)으로 등록 창을 채움 */
+const trBook=()=>TRBOOK||ls('trbook')||{};
+const telA=t=>t?`<a href="tel:${esc(String(t).replace(/[^\d+]/g,''))}">${esc(t)}</a>`:'';
+function trWho(x){const v=x.kind==='vendor',b=(lb,pl,o)=>{o=o||{};const has=o.name||o.tel||o.addr;return `<div><small>${lb}</small><b>${esc(pl)}</b>${has?`<br>${esc(o.name||'')}${o.name&&o.tel?' · ':''}${telA(o.tel)}${o.addr?`<div class="ad">${esc(o.addr)}</div>`:''}`:'<br><span class="no">담당자·연락처 없음</span>'}</div>`};
+ return `<div class="trp">${b('보내는 쪽',x.from,x.snd)}${b(v?'받는 거래처':'받는 쪽',x.to,x.rcv)}</div>`}
 const TRS={req:'요청',ship:'이동 중',arr:'도착 · 루티 반영 대기',done:'완료',cx:'취소'};
 const TRW={center:['재고 재배치','거점 재고 보충','보관품 이관','기타'],vendor:['불량 반송','오배송 반송','보관 종료 반환','과입고 반송','기타']};
 const TRH={trk:'용차',parcel:'택배',self:'직접 운반',drv:'기사 차량'};
@@ -694,7 +702,7 @@ function trRef(l){return (l.ref||[]).map(r=>({wb:'운송장 ',on:'주문 ',veh:'
 function trSteps(x){const v=x.kind==='vendor',p=trP(x).length,ck=trCk(x),n=(x.lines||[]).length,st=x.st;
  const S=[['요청',1],[(p?'피킹':'준비')+(st==='req'&&ck?' '+ck+'/'+n:''),st!=='req'||(n&&ck>=n)],['출고',st==='arr'||st==='done'||st==='ship'],[v?'인계':'도착',st==='arr'||st==='done']];
  const cur=st==='req'?(ck?1:0):st==='ship'?3:st==='arr'?3:-1;return `<div class="tsp">${S.map((s,i)=>`<i class="${s[1]&&i!==cur?'d':''}${i===cur?' n':''}">${esc(s[0])}</i>`).join('')}</div>`}
-function trInfo(x){const s=x.ship||{},a=[];if(s.how)a.push(TRH[s.how]||s.how);if(s.veh)a.push(esc(s.veh));if(s.tel)a.push(esc(s.tel));if(s.wb)a.push('운송장 '+esc(s.wb));if(s.ra)a.push('반송 승인 '+esc(s.ra));if(s.eta)a.push('도착 예정 '+esc(s.eta.slice(5).replace('-','/'))+(s.etime?' '+esc(s.etime):''));return a.join(' · ')}
+function trInfo(x){const s=x.ship||{},a=[];if(s.eta&&x.st==='req')a.push('도착 희망 '+esc(s.eta.slice(5).replace('-','/'))+(s.etime?' '+esc(s.etime):''));if(s.how)a.push(TRH[s.how]||s.how);if(s.veh)a.push(esc(s.veh));if(s.tel)a.push(esc(s.tel));if(s.wb)a.push('운송장 '+esc(s.wb));if(s.ra)a.push('반송 승인 '+esc(s.ra));if(s.eta&&x.st!=='req')a.push('도착 예정 '+esc(s.eta.slice(5).replace('-','/'))+(s.etime?' '+esc(s.etime):''));return a.join(' · ')}
 function trNote(x){const L=x.log||{},A=L.arr,h=[];
  if(L.ship)h.push(`<div class="trm">출고 ${esc(at(L.ship.at))} · ${esc(L.ship.by||'')}${L.ship.ck<L.ship.n?' · <b style="color:var(--crit)">체크 '+L.ship.ck+'/'+L.ship.n+'로 출고</b>':''}</div>`);
  if(A){const dq=(A.diff||[]).map(d=>{const l=(x.lines||[]).find(y=>y.id===d.id)||{};return `${esc(l.t==='p'?(size(l.pn)||l.w):l.txt)} ${l.q}→${d.got}${d.why?' ('+esc(d.why)+')':''}`});
@@ -715,17 +723,33 @@ function trCard(x){const v=x.kind==='vendor',dir=trDir(x),st=x.st;
  return `<div class="c trc${v?' rt':''}${st==='done'?' dn':''}${st==='cx'?' cx':''}" data-tr="${esc(x.no)}" data-f="${esc(x.no)}">
  <div class="trh"><span class="no">${esc(x.no)}</span><span class="bd ${v?'rk':'tk'}">${v?'거래처 반송':'거점 이송'}</span>${dir?`<span class="bd io">${dir==='out'?'보냄':'받음'}</span>`:''}<span class="bd">${esc(trComp(x))}</span><span class="bd ${st==='done'?'g':st==='cx'?'o':st==='arr'?'w':''}">${esc(TRS[st]||st)}</span>${x.old?'<span class="bd w">지난 날짜</span>':''}</div>
  <div class="trto">${esc(x.from)}<span>→</span>${esc(x.to)}</div>
+ ${trWho(x)}
  <div class="trm">출고 예정 ${esc(x.date.slice(5).replace('-','/'))} (${dow(x.date)}) · ${esc(x.why||'사유 없음')} · 등록 ${esc(at(x.at))} ${esc(x.by||'')}${cfmTr(x)}</div>
  ${info?`<div class="trm">${info}</div>`:''}${x.memo?`<div class="ibmm" style="margin-top:8px;background:var(--fill);border-radius:10px;padding:8px 10px;font-size:13.5px;white-space:pre-wrap">${esc(x.memo)}</div>`:''}
  ${st!=='cx'?trSteps(x):''}${trLinesHtml(x,6)}${trNote(x)}
  <div class="act">${act}</div></div>`}
+/* v2.42 넓은 화면: 다른 메뉴처럼 표 + 오른쪽 상세 창 */
+function wideTr(L){const keys=L.map(x=>x.no),sel=pickSel('tr',keys);let h=`<thead><tr><th>출고 예정</th><th>이송 번호</th><th>보내는 곳 → 받는 곳</th><th>담당자</th><th>물건</th><th>운송</th><th>진행</th></tr></thead><tbody>`,pane='',pd='';
+ L.forEach(x=>{const d=x.old?'old':x.date;if(d!==pd){h+=`<tr class="gh"><td colspan="7">${x.old?'지난 날짜 · 아직 끝나지 않은 이송':'출고 예정 '+d+' ('+dow(d)+')'} · ${L.filter(y=>(y.old?'old':y.date)===d).length}건</td></tr>`;pd=d}
+  const v=x.kind==='vendor',dir=trDir(x),st=x.st,s=x.ship||{},n=(x.lines||[]).length,ck=trCk(x),sn=x.snd||{},rc=x.rcv||{};
+  const stb=`<span class="bd ${st==='done'?'g':st==='cx'?'o':st==='arr'?'w':''}">${esc(TRS[st]||st)}</span>`+(st==='req'&&ck?`<div class="tsm">${trP(x).length?'피킹':'준비'} ${ck}/${n}</div>`:'');
+  h+=`<tr class="rw${x.no===sel?' on':''}${st==='cx'?' cx':''}" data-a="sel" data-g="tr" data-k="${esc(x.no)}" data-f="${esc(x.no)}"><td class="nw">${esc(x.date.slice(5).replace('-','/'))} (${dow(x.date)})${s.eta?'<div class="tsm">도착 '+esc(s.eta.slice(5).replace('-','/'))+(s.etime?' '+esc(s.etime):'')+'</div>':''}</td>
+  <td><span class="nm">${esc(x.no)}</span><div class="tsm"><span class="bd ${v?'rk':'tk'}" style="margin:0">${v?'거래처 반송':'거점 이송'}</span>${dir?' <span class="bd io" style="margin:0">'+(dir==='out'?'보냄':'받음')+'</span>':''}</div></td>
+  <td class="trr"><b>${esc(x.from)}</b><i>→</i><b>${esc(x.to)}</b><div class="tsm">${esc(x.why||'')}</div></td>
+  <td><div class="tsm" style="margin:0">보냄 ${esc(sn.name||'-')} ${esc(sn.tel||'')}</div><div class="tsm">받음 ${esc(rc.name||'-')} ${esc(rc.tel||'')}</div></td>
+  <td>${esc(trComp(x))}</td><td>${esc(TRH[s.how]||'-')}<div class="tsm">${esc(s.veh||s.wb||'')}</div></td>
+  <td>${stb}${trSt2(x)}</td></tr>`;
+  if(x.no===sel)pane=inPane(()=>trCard(x))});
+ return split(h+'</tbody>',pane)}
+function trSt2(x){const A=(x.log||{}).arr;return A&&(A.diff||[]).length?'<div class="tsm" style="color:var(--warn)">수량 차이 '+A.diff.length+'줄</div>':''}
 function trView(){if(D.trUnsup)return '<div class="msg">이송요청은 공유 저장소(Apps Script)를 v2.15로 업데이트한 뒤 사용할 수 있습니다.</div>';
  const A=trOf(),ncx=A.filter(x=>x.st==='cx').length,io=x=>!TRDIR||trDir(x)===TRDIR,L=(SHOWTRX?A:A.filter(x=>x.st!=='cx')).filter(io).sort((a,b)=>kc(a.date+a.no,b.date+b.no));
  const nOut=A.filter(x=>x.st!=='cx'&&trDir(x)==='out').length,nIn=A.filter(x=>x.st!=='cx'&&trDir(x)==='in').length,nDf=A.filter(x=>((x.log||{}).arr||{}).diff&&x.log.arr.diff.length).length;
  let h=`<div class="chips">${F.center?`<button data-a="trd" data-k="out" class="${TRDIR==='out'?'on':''}">보냄 ${nOut}</button><button data-a="trd" data-k="in" class="${TRDIR==='in'?'on':''}">받음 ${nIn}</button>`:`<span>이송 <b>${A.length-ncx}</b></span>`}<span>이동 중 <b>${A.filter(x=>x.st==='ship').length}</b></span>${nDf?`<span style="color:var(--warn)">도착 차이 <b>${nDf}</b></span>`:''}${ncx?`<button data-a="trxs" class="${SHOWTRX?'on':''}">${SHOWTRX?'취소 '+ncx+'건 숨기기':'취소 '+ncx+'건 보기'}</button>`:''}<button class="b p ibnew" data-a="trnew" style="margin-left:auto">+ 이송요청 등록</button></div>`;
  if(!L.length)return h+`<div class="msg">이 조건에 이송요청이 없습니다.<br><small>다른 거점으로 옮기거나 거래처로 돌려보낼 물건은 [+ 이송요청 등록]으로 올리세요.</small></div>`;
+ if(WD())return h+wideTr(L);
  let pd='';L.forEach(x=>{const d=x.old?'old':x.date;if(d!==pd){h+=`<div class="dh">${x.old?'지난 날짜 · 아직 끝나지 않은 이송':'출고 예정 '+d+' ('+dow(d)+')'} <small>${L.filter(y=>(y.old?'old':y.date)===d).length}건</small></div>`;pd=d}h+=trCard(x)});
- return WD()?h.replace(/<div class="c trc/g,'<div style="display:inline-block;vertical-align:top;width:calc(50% - 6px);margin-right:6px" class="c trc'):h}
+ return h}
 /* 등록·수정 */
 const TOK={wb:/\b\d{4}-\d{4}-\d{4}\b/g,on:/\b[A-Z]{1,3}\d{6}-\d{4,8}\b/g,veh:/\d{2,3}\s?[가-힣]\s?\d{4}/g};
 function trParse(txt){const T=[],seen={};for(const k of ['wb','on','veh'])for(const m of String(txt).matchAll(TOK[k])){const v=m[0].replace(/\s/g,'');if(seen[v])continue;seen[v]=1;T.push({k,v})}
@@ -733,24 +757,38 @@ function trParse(txt){const T=[],seen={};for(const k of ['wb','on','veh'])for(co
  return {T,rest}}
 const qOf=s=>{const m=String(s).match(/(\d+)\s*(본|개|박스|팔레트|세트)/);return m?{q:+m[1],u:m[2]}:{q:1,u:'본'}};
 function trRq(m){return new Promise((ok,no)=>{if(!BR){no(new Error('루티 연결 없음'));return}const id='r'+Date.now()+Math.random().toString(36).slice(2,5);BR.pend[id]={tr:1,ok,no};BR.win.postMessage(Object.assign({t:'tc-tr',id},m),'*');setTimeout(()=>{if(BR.pend[id]){delete BR.pend[id];no(new Error('루티 창 응답이 없습니다'))}},120000)})}
-function trForm(x){if(!needWho(()=>trForm(x)))return;x=JSON.parse(JSON.stringify(x||{}));const ed=!!x.no;const I={kind:x.kind||'center',from:x.from||F.center||'',to:x.to||'',date:x.date||ymd(new Date()),why:x.why||'',memo:x.memo||'',ship:x.ship||{},lines:(x.lines||[]).slice()};let nid=I.lines.length+1;
+function trForm(x){if(!needWho(()=>trForm(x)))return;x=JSON.parse(JSON.stringify(x||{}));const ed=!!x.no;const I={kind:x.kind||'center',from:x.from||F.center||'',to:x.to||'',date:x.date||ymd(new Date()),why:x.why||'',memo:x.memo||'',ship:x.ship||{},snd:x.snd||{},rcv:x.rcv||{},lines:(x.lines||[]).slice()};let nid=I.lines.length+1;
  const cs=[...new Set((ls('centers')||[]).concat(ls('rcens')||[]).concat(F.center?[F.center]:[]))].sort(kc),vl=[...new Set((D.tr||[]).filter(y=>y.kind==='vendor').map(y=>y.to).concat(ls('trvl')||[]))].sort(kc);
  dlg(`<h3>${ed?'이송요청 수정 — '+esc(x.no):'이송요청 등록'}</h3><div class="ibf trf"><div class="mu"><b class="req">*</b>만 꼭 넣으세요. 같은 차로 같은 곳에 가는 물건을 한 건으로 묶습니다.</div>
  <label>종류 <b class="req">*</b></label><div class="seg" id="tr_k"><button type="button" data-k="center">거점 이송</button><button type="button" data-k="vendor">거래처 반송</button></div>
- <div class="ib2"><div><label>보내는 거점 <b class="req">*</b></label><input id="tr_from" list="tr_cs" value="${esc(I.from)}" placeholder="예: 일산FDC"></div><div><label id="tr_tol">받는 곳 <b class="req">*</b></label><input id="tr_to" list="tr_cs" value="${esc(I.to)}"></div></div><datalist id="tr_cs">${cs.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><datalist id="tr_vl">${vl.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+ ${TR18?'':'<div class="trw">공유 저장소(Apps Script)가 v2.18 전이라 담당자·연락처·주소는 저장되지 않습니다.</div>'}
+ <div class="trs"><h4>📤 보내는 쪽 <span class="af" id="tr_saf"></span></h4>
+ <div class="ib2"><div><label>보내는 거점 <b class="req">*</b></label><input id="tr_from" list="tr_cs" value="${esc(I.from)}" placeholder="예: 일산FDC"></div><div><label>담당자</label><input id="tr_sn" value="${esc(I.snd.name||'')}" placeholder="이름 (직함)"></div></div>
+ <label>연락처</label><input type="tel" id="tr_st" value="${esc(I.snd.tel||'')}" placeholder="010-0000-0000">
+ <label>주소</label><input id="tr_sa" value="${esc(I.snd.addr||'')}" placeholder="출고지 주소 (동·호·도크까지)"></div>
+ <div class="trs to"><h4>📥 <span id="tr_toh">받는 쪽</span> <span class="af" id="tr_raf"></span></h4>
+ <div class="ib2"><div><label id="tr_tol">받는 곳 <b class="req">*</b></label><input id="tr_to" list="tr_cs" value="${esc(I.to)}"></div><div><label>담당자</label><input id="tr_rn" value="${esc(I.rcv.name||'')}" placeholder="받는 분 이름"></div></div>
+ <label>연락처 <b class="req">*</b></label><input type="tel" id="tr_rt" value="${esc(I.rcv.tel||'')}" placeholder="010-0000-0000">
+ <label>주소 <b class="req">*</b></label><input id="tr_rad" value="${esc(I.rcv.addr||'')}" placeholder="하차지 주소 (동·호·하차장까지)"></div><datalist id="tr_cs">${cs.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><datalist id="tr_vl">${vl.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
  <div class="ib2"><div><label>출고 예정일 <b class="req">*</b></label><input type="date" id="tr_date" value="${esc(I.date)}"></div><div><label>사유 <b class="req" id="tr_wr">*</b></label><select id="tr_why"></select></div></div>
+ <div class="ib2"><div><label>도착 희망일</label><input type="date" id="tr_eta" value="${esc(I.ship.eta||'')}"></div><div><label>도착 희망 시간</label><input type="time" id="tr_etm" value="${esc(I.ship.etime||'')}"></div></div>
  <label>담을 물건 <b class="req">*</b> <small class="mu" id="tr_sum"></small></label><div id="tr_ls"></div>
  <div class="adds">${BR?'<button class="b" type="button" id="tr_sel">+ 루티에서 체크한 주문</button>':''}<button class="b" type="button" id="tr_man">+ 수기 줄</button></div>
  <label>번호·메모 붙여넣기 <small class="mu">${BR?'운송장·주문·차량번호는 루티에서 찾아 피킹 줄로 바꿉니다':'운송장·주문·차량번호를 찾아 참조로 남깁니다 (루티 조회는 PC 도구에서)'}</small></label><textarea id="tr_paste" rows="3" placeholder="예: 2001-1234-5678, 2001-1234-5690 두 건과 34나5678 차량 윈터 4본, 휠 너트 2박스"></textarea><div class="chz" id="tr_chz"></div><button class="b s" type="button" id="tr_go" style="margin-top:6px">인식해서 줄에 넣기</button>
- <label>운송 방법</label><select id="tr_how"><option value="">미정</option>${Object.keys(TRH).map(k=>`<option value="${k}">${TRH[k]}</option>`).join('')}</select>
+ <label style="margin-top:14px">운송 방법</label><select id="tr_how"><option value="">미정</option>${Object.keys(TRH).map(k=>`<option value="${k}">${TRH[k]}</option>`).join('')}</select>
  <div class="ib2"><div><label>차량번호·기사</label><input id="tr_veh" value="${esc(I.ship.veh||'')}"></div><div><label>연락처</label><input type="tel" id="tr_tel" value="${esc(I.ship.tel||'')}"></div></div>
  <div class="ib2"><div><label>택배 운송장</label><input id="tr_wb" value="${esc(I.ship.wb||'')}"></div><div><label>반송 승인번호</label><input id="tr_ra" value="${esc(I.ship.ra||'')}" placeholder="거래처가 준 번호"></div></div>
  <label>메모</label><textarea id="tr_memo" rows="2">${esc(I.memo)}</textarea>
  <div class="er" id="tr_e"></div></div><div class="act" style="justify-content:flex-end"><button class="b" data-x>닫기</button><button class="b p" id="tr_ok">${ed?'수정 저장':'이송요청 등록'}</button></div>`);
  $('#tr_how').value=I.ship.how||'';
- const kind=()=>{document.querySelectorAll('#tr_k button').forEach(b=>b.classList.toggle('on',b.dataset.k===I.kind));const v=I.kind==='vendor';$('#tr_tol').innerHTML=(v?'받는 거래처':'받는 거점')+' <b class="req">*</b>';$('#tr_to').setAttribute('list',v?'tr_vl':'tr_cs');$('#tr_to').placeholder=v?'예: ○○타이어 평택센터':'예: 청주FDC(B2B)';
+ const kind=()=>{document.querySelectorAll('#tr_k button').forEach(b=>b.classList.toggle('on',b.dataset.k===I.kind));const v=I.kind==='vendor';$('#tr_tol').innerHTML=(v?'받는 거래처':'받는 거점')+' <b class="req">*</b>';$('#tr_toh').textContent=v?'받는 거래처':'받는 쪽';$('#tr_to').setAttribute('list',v?'tr_vl':'tr_cs');$('#tr_to').placeholder=v?'예: ○○타이어 평택센터':'예: 청주FDC(B2B)';
   const cur=$('#tr_why').value||I.why;$('#tr_why').innerHTML='<option value="">'+(v?'골라 주세요':'선택 안 함')+'</option>'+TRW[I.kind].map(w=>`<option${w===cur?' selected':''}>${esc(w)}</option>`).join('');$('#tr_wr').hidden=!v};
  $('#tr_k').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;I.kind=b.dataset.k;kind()};kind();
+ /* v2.42 장소를 넣으면 그 장소의 최근 담당자·연락처·주소로 빈칸(또는 자동으로 채운 칸)을 채움. 손으로 고친 칸은 그대로 */
+ const WF={s:['tr_from','tr_sn','tr_st','tr_sa','tr_saf'],r:['tr_to','tr_rn','tr_rt','tr_rad','tr_raf']};
+ const fill=k=>{const f=WF[k],B=trBook()[$('#'+f[0]).value.trim()];let n=0;[['name',f[1]],['tel',f[2]],['addr',f[3]]].forEach(([q,id])=>{const e=$('#'+id);if(!e.value||e.dataset.auto==='1'){const v=(B||{})[q]||'';if(e.value!==v){e.value=v;if(v)n++}e.dataset.auto=v?'1':''}});$('#'+f[4]).textContent=B&&[f[1],f[2],f[3]].some(id=>$('#'+id).dataset.auto==='1')?'최근 정보로 채움':''};
+ ['s','r'].forEach(k=>{const f=WF[k];$('#'+f[0]).addEventListener('change',()=>fill(k));$('#'+f[0]).addEventListener('input',()=>{if(trBook()[$('#'+f[0]).value.trim()])fill(k)});[f[1],f[2],f[3]].forEach(id=>$('#'+id).addEventListener('input',e=>{e.target.dataset.auto='';$('#'+f[4]).textContent=''}))});
+ if(!ed){fill('s');if(I.to)fill('r')}
  const rd=()=>{const p=I.lines.filter(l=>l.t==='p').sort(zsort),m=I.lines.filter(l=>l.t==='m');
   $('#tr_ls').innerHTML=(p.length?p.map(l=>`<div class="lnp" data-id="${esc(l.id)}"><span class="lk1 p">피킹</span><div><b>${esc(l.zone||'존 없음')}</b> ${esc(size(l.pn)||l.pn||'')}<small>${esc(l.w)}${l.veh?' · '+esc(l.veh):''}${l.ws?' · '+esc(l.ws):''}</small></div><button class="b s" type="button" data-rm>×</button></div>`).join(''):'')
    +m.map(l=>`<div class="ln2" data-id="${esc(l.id)}"><input class="tx" value="${esc(l.txt)}" placeholder="내역 (예: 윈터 보관품 팔레트)"><input class="qq" type="number" min="1" inputmode="numeric" value="${esc(l.q)}"><select class="uu">${['본','개','박스','팔레트','세트'].map(u=>`<option${u===(l.u||'본')?' selected':''}>${u}</option>`).join('')}</select><button class="b s" type="button" data-rm>×</button></div>${(l.ref||[]).length?`<div class="mu" style="font-size:12px;margin:2px 0 0 2px">참조: ${esc(trRef(l))}</div>`:''}`).join('')
@@ -778,13 +816,14 @@ function trForm(x){if(!needWho(()=>trForm(x)))return;x=JSON.parse(JSON.stringify
   rd();$('#tr_paste').value='';$('#tr_chz').innerHTML='';er.textContent=`피킹 줄 ${a.n}개${a.dup?' (중복 '+a.dup+' 건너뜀)':''} · 수기 줄 ${mm}개 추가${msg?' · '+msg:''}`};
  rd();
  $('#tr_ok').onclick=async()=>{sync();const g=id=>$('#'+id).value.trim(),er=$('#tr_e');
-  const J={no:x.no||'',rev:x.rev||'',kind:I.kind,from:g('tr_from'),to:g('tr_to'),date:g('tr_date'),why:g('tr_why'),memo:g('tr_memo'),ship:{how:g('tr_how'),veh:g('tr_veh'),tel:g('tr_tel'),wb:g('tr_wb'),ra:g('tr_ra')},lines:I.lines.filter(l=>l.t==='p'||l.txt)};
-  const miss=[!J.from&&'보내는 거점',!J.to&&'받는 곳',!J.date&&'출고 예정일',J.kind==='vendor'&&!J.why&&'사유',!J.lines.length&&'담을 물건'].filter(Boolean);
+  const J={no:x.no||'',rev:x.rev||'',kind:I.kind,from:g('tr_from'),to:g('tr_to'),date:g('tr_date'),why:g('tr_why'),memo:g('tr_memo'),ship:{how:g('tr_how'),veh:g('tr_veh'),tel:g('tr_tel'),wb:g('tr_wb'),ra:g('tr_ra'),eta:g('tr_eta'),etime:g('tr_etm')},snd:{name:g('tr_sn'),tel:g('tr_st'),addr:g('tr_sa')},rcv:{name:g('tr_rn'),tel:g('tr_rt'),addr:g('tr_rad')},lines:I.lines.filter(l=>l.t==='p'||l.txt)};
+  const miss=[!J.from&&'보내는 거점',!J.to&&'받는 곳',!J.rcv.tel&&'받는 쪽 연락처',!J.rcv.addr&&'받는 쪽 주소',!J.date&&'출고 예정일',J.kind==='vendor'&&!J.why&&'사유',!J.lines.length&&'담을 물건'].filter(Boolean);
   if(miss.length){er.textContent=miss.join(' · ')+'을(를) 넣어 주세요.';return}
   if(J.lines.some(l=>l.t==='m'&&!(l.q>0))){er.textContent='수기 줄 수량을 넣어 주세요.';return}
   const b=$('#tr_ok');b.disabled=true;b.textContent='저장 중…';er.textContent='';
   const send=async force=>{const j=await post({a:'tr_save',I:J,by:WHO,cc:F.center,force:force?1:0});
    if(j.conflict){const L=j.conflict.map(c=>`· ${c.w} — ${c.k==='pk'?'피킹 지시서 ':'이송 '}${c.no}`).join('\n');if(!confirm('이미 다른 곳에 들어 있는 운송장이 있습니다.\n'+L+'\n\n그래도 등록할까요? (취소하면 돌아가서 줄을 뺄 수 있습니다)')){b.disabled=false;b.textContent=ed?'수정 저장':'이송요청 등록';er.textContent='겹치는 운송장: '+j.conflict.map(c=>c.w).join(', ');return}return send(true)}
+   {const B=Object.assign({},trBook());[[J.from,J.snd],[J.to,J.rcv]].forEach(([pl,o])=>{if(pl&&(o.name||o.tel||o.addr))B[pl]=Object.fromEntries(Object.entries(o).filter(e=>e[1]))});TRBOOK=B;ls('trbook',B)}
    if(J.kind==='vendor'){const L=ls('trvl')||[];if(L.indexOf(J.to)<0){L.unshift(J.to);ls('trvl',L.slice(0,30))}}
    close();toast((ed?'수정했습니다 · ':'등록했습니다 · ')+j.no);FOCUS=j.no;if(F.center&&!inC(J.from)&&!inC(J.to)){F.center='';ls('center','')}if(!inR(J.date)){setDay(J.date,J.date);return}LOADED=true;load()};
   try{await send(false)}catch(e){b.disabled=false;b.textContent=ed?'수정 저장':'이송요청 등록';er.textContent='저장하지 못했습니다 — '+e.message+(/unknown|잘못된/.test(e.message)?' (Apps Script를 v2.15로 갱신해야 합니다)':'')}};
@@ -819,26 +858,34 @@ function trArr(x){if(!needWho(()=>trArr(x)))return;const v=x.kind==='vendor',L=t
   if(diff.length&&!confirm('수량이 다른 줄 '+diff.length+'개를 기록합니다. 계속할까요?'))return;const b=$('#ta_ok');b.disabled=true;b.textContent='저장 중…';
   try{await post({a:'tr_set',no:x.no,op:'arr',diff,note:$('#ta_note').value.trim(),who:v?$('#ta_who').value.trim():'',by:WHO});close();toast((v?'인계 완료':'도착 확인')+(diff.length?' · 차이 '+diff.length+'줄 기록':''));LR={};LOADED=true;load()}catch(e){b.disabled=false;b.textContent=v?'인계 완료':'도착 확인';$('#ta_e').textContent='저장하지 못했습니다 — '+e.message}}}
 /* A4 이송 전표: 번호 크게, 피킹 줄은 존코드 순, 출고·도착 확인칸, 서명칸 3개 */
-function trDoc(x,bar){const v=x.kind==='vendor',p=trP(x).slice().sort(zsort),m=trM(x),all=p.concat(m),s=x.ship||{};
- const css=`@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font:12px/1.45 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#000;margin:0}h1{font-size:22px;margin:0}.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2.5px solid #000;padding-bottom:6px}.no{text-align:right;font-size:20px;font-weight:800;border:2px solid #000;padding:4px 10px;border-radius:4px}
- .kv{display:grid;grid-template-columns:repeat(2,1fr);border:1.5px solid #000;border-top:0}.kv>div{padding:6px 8px;border-top:1px solid #000}.kv>div:nth-child(odd){border-right:1px solid #000}.kv small{display:block;color:#444;font-size:10.5px}.kv b{font-size:15px}
- table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #000;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}td.n{text-align:center;font-weight:800;font-size:14px}td.z{font-weight:800;font-size:13px;white-space:nowrap}.wb{font:11px ui-monospace,Menlo,Consolas,monospace}
- .sum{margin-top:6px;font-weight:800;font-size:13px}.memo{border:2px solid #000;margin-top:10px;padding:6px 8px;white-space:pre-wrap}.sg{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid #000;margin-top:12px}.sg>div{height:70px;padding:5px 7px;border-left:1px solid #000}.sg>div:first-child{border-left:0}.sg small{font-weight:700}.ft{display:flex;justify-content:space-between;color:#444;font-size:10.5px;margin-top:8px}`;
- return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(x.no)} 이송 전표</title><style>${css}@media screen{body{background:#eef1f5}.pg{background:#fff;max-width:210mm;margin:10px auto;padding:12mm}}</style></head><body><div class="pg">
- <div class="top"><div><h1>${v?'거래처 반송 전표':'거점 이송 전표'}</h1><div>타이어케어 · ${esc(x.why||'')}</div></div><div class="no">${bar||''}${esc(x.no)}</div></div>
- <div class="kv"><div><small>보내는 거점</small><b>${esc(x.from)}</b></div><div><small>${v?'받는 거래처':'받는 거점'}</small><b>${esc(x.to)}</b></div>
- <div><small>출고 예정일</small><b>${esc(x.date)} (${dow(x.date)})</b></div><div><small>운송</small><b>${esc(TRH[s.how]||'미정')}</b> ${esc(s.veh||'')} ${esc(s.tel||'')}</div>
- ${s.wb||s.ra?`<div><small>택배 운송장</small><b>${esc(s.wb||'-')}</b></div><div><small>반송 승인번호</small><b>${esc(s.ra||'-')}</b></div>`:''}</div>
- <table><thead><tr><th style="width:26px">No</th><th style="width:40px">구분</th><th style="width:70px">존</th><th>내역</th><th>운송장 · 참조</th><th style="width:44px">수량</th><th style="width:40px">출고<br>확인</th><th style="width:40px">도착<br>확인</th></tr></thead><tbody>
+function trDoc(x,bar,one){const v=x.kind==='vendor',p=trP(x).slice().sort(zsort),m=trM(x),all=p.concat(m),s=x.ship||{},sn=x.snd||{},rc=x.rcv||{};
+ /* v2.42 보내는 쪽·받는 쪽(담당자·연락처·주소)·운송·도착 희망, 단위별 합계, 서명칸(이름·일시), 2부(보내는 곳 보관용·받는 곳 전달용) */
+ const css=`@page{size:A4;margin:11mm}*{box-sizing:border-box}body{font:12px/1.45 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#000;margin:0}h1{font-size:22px;margin:0}.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2.5px solid #000;padding-bottom:6px}.no{text-align:right;font-size:20px;font-weight:800;border:2px solid #000;padding:4px 10px;border-radius:4px}.cp{font-size:11px;font-weight:700;border:1.5px solid #000;border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:4px}
+ .pt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.pt>div{border:2px solid #000;border-radius:4px;padding:6px 9px}.pt h2{margin:0 0 3px;font-size:11px;letter-spacing:.05em;display:flex;justify-content:space-between}.pt .pl{font-size:17px;font-weight:800}.pt table{margin:3px 0 0;width:100%;border-collapse:collapse}.pt td{border:0;padding:1px 0;vertical-align:top;font-size:12.5px}.pt td:first-child{width:46px;color:#444;font-size:11px;padding-top:2px}.pt .bl{display:inline-block;min-width:60%;border-bottom:1px solid #999;height:15px}
+ .kv{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid #000;margin-top:8px}.kv>div{padding:5px 8px;border-left:1px solid #000}.kv>div:first-child{border-left:0}.kv small{display:block;color:#444;font-size:10.5px}.kv b{font-size:13.5px}.kv2{border-top:0;margin-top:0;grid-template-columns:1fr 1fr 2fr}
+ table.it{width:100%;border-collapse:collapse;margin-top:10px}.it th,.it td{border:1px solid #000;padding:4px 6px;text-align:left;vertical-align:top}.it th{background:#eee;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.it td.n{text-align:center;font-weight:800;font-size:14px}.it td.z{font-weight:800;font-size:13px;white-space:nowrap}.wb{font:11px ui-monospace,Menlo,Consolas,monospace}
+ .sum{margin-top:6px;font-weight:800;font-size:13px;display:flex;gap:18px;flex-wrap:wrap}.memo{border:2px solid #000;margin-top:10px;padding:6px 8px;white-space:pre-wrap}.sg{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid #000;margin-top:12px}.sg>div{height:86px;padding:5px 7px;border-left:1px solid #000;display:flex;flex-direction:column}.sg>div:first-child{border-left:0}.sg small{font-weight:700}.sg .ln{margin-top:auto;font-size:10.5px;color:#444;line-height:1.9}.ft{display:flex;justify-content:space-between;color:#444;font-size:10.5px;margin-top:8px}.pg+.pg{page-break-before:always;break-before:page}`;
+ const pv=(h,pl,o,ah)=>`<div><h2><span>${h}</span>${ah?'<span>'+ah+'</span>':''}</h2><div class="pl">${esc(pl)}</div><table><tr><td>담당자</td><td>${o.name?'<b>'+esc(o.name)+'</b>':'<span class="bl"></span>'}</td></tr><tr><td>연락처</td><td>${o.tel?'<b>'+esc(o.tel)+'</b>':'<span class="bl"></span>'}</td></tr><tr><td>주소</td><td>${o.addr?esc(o.addr):'<span class="bl"></span>'}</td></tr></table></div>`;
+ const U={};all.forEach(l=>{const u=l.u||'본';U[u]=(U[u]||0)+(+l.q||0)});const tot=Object.keys(U).map(u=>U[u]+u).join(' · ');
+ const eta=s.eta?esc(s.eta)+' ('+dow(s.eta)+')'+(s.etime?' '+esc(s.etime):''):'-';
+ const page=cp=>`<div class="pg">
+ <div class="top"><div><h1>${v?'거래처 반송 전표':'거점 이송 전표'}<span class="cp">${cp}</span></h1><div>타이어케어 · ${esc(x.why||'사유 없음')}</div></div><div class="no">${bar||''}${esc(x.no)}</div></div>
+ <div class="pt">${pv('보내는 곳 (출고)',x.from,sn)}${pv(v?'받는 거래처 (인수)':'받는 곳 (인수)',x.to,rc)}</div>
+ <div class="kv"><div><small>출고 예정일</small><b>${esc(x.date)} (${dow(x.date)})</b></div><div><small>${x.st==='req'?'도착 희망':'도착 예정'}</small><b>${eta}</b></div><div><small>운송 방법</small><b>${esc(TRH[s.how]||'미정')}</b></div><div><small>차량 · 기사 · 연락처</small><b>${esc(s.veh||'-')}</b> ${esc(s.tel||'')}</div></div>
+ ${s.wb||s.ra||v?`<div class="kv kv2"><div><small>택배 운송장</small><b>${esc(s.wb||'-')}</b></div><div><small>반송 승인번호</small><b>${esc(s.ra||'-')}</b></div><div><small>등록</small>${esc(at(x.at))} ${esc(x.by||'')}</div></div>`:''}
+ <table class="it"><thead><tr><th style="width:26px">No</th><th style="width:40px">구분</th><th style="width:70px">존</th><th>내역</th><th>운송장 · 참조</th><th style="width:48px">수량</th><th style="width:40px">출고<br>확인</th><th style="width:40px">인수<br>확인</th></tr></thead><tbody>
  ${all.map((l,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${l.t==='p'?'피킹':'수기'}</td><td class="z">${l.t==='p'?esc(l.zone||'-'):''}</td><td>${l.t==='p'?'<b>'+esc(size(l.pn)||'')+'</b> '+esc(String(l.pn||'').replace(size(l.pn),'').slice(0,40))+(l.sup?'<br><small>'+esc(l.sup)+'</small>':''):'<b>'+esc(l.txt)+'</b>'}</td><td class="wb">${l.t==='p'?esc(l.w)+(l.veh?'<br>'+esc(l.veh):''):esc(trRef(l))}</td><td class="n">${l.q}<small style="font-weight:400">${l.u&&l.u!=='본'?esc(l.u):''}</small></td><td></td><td></td></tr>`).join('')}</tbody></table>
- <div class="sum">${[p.length?'피킹 '+trQ(p)+'본':'',m.length?'수기 '+m.length+'줄 (수량 '+trQ(m)+')':''].filter(Boolean).join(' · ')} · 합계 ${all.length}줄</div>
+ <div class="sum"><span>합계 ${all.length}줄 · ${tot}</span><span>수량 이상 없음 □</span><span>차이 있음 □ (아래 메모에 적기)</span></div>
  ${x.memo?`<div class="memo"><b>메모</b> ${esc(x.memo)}</div>`:''}
- <div class="sg"><div><small>출고 (${esc(x.from)})</small></div><div><small>운송 (기사)</small></div><div><small>인수 (${esc(x.to)})</small></div></div>
- <div class="ft"><span>출력 ${esc(now())} ${esc(WHO)}</span><span>등록 ${esc(at(x.at))} ${esc(x.by||'')}</span></div></div><script>setTimeout(function(){print()},300)<\/script></body></html>`}
-async function trPrint(x){if(!needWho())return;const pw=window.open('','tctr');if(!pw){alert('팝업이 막혔습니다. 브라우저에서 이 사이트의 팝업을 허용해 주세요.');return}pw.document.write('<p style="font:15px sans-serif;padding:20px">전표를 준비하는 중…</p>');
+ <div class="sg"><div><small>출고 확인 — 보내는 곳</small><div class="ln">이름 ${esc(sn.name||'')}<br>서명 · 일시</div></div><div><small>인수 — 운송자</small><div class="ln">이름 ${esc(String(s.veh||'').replace(/^\S*\d{4}\s*/,''))}<br>서명 · 일시</div></div><div><small>인수 확인 — ${esc(x.to)}</small><div class="ln">이름 ${esc(rc.name||'')}<br>서명 · 일시</div></div></div>
+ <div class="ft"><span>출력 ${esc(now())} ${esc(WHO)}</span><span>${cp} · 등록 ${esc(at(x.at))} ${esc(x.by||'')}</span></div></div>`;
+ return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(x.no)} 이송 전표</title><style>${css}@media screen{body{background:#eef1f5}.pg{background:#fff;max-width:210mm;margin:10px auto;padding:12mm}}</style></head><body>${page('보내는 곳 보관용')}${one?'':page(v?'거래처 전달용':'받는 곳 전달용')}<script>setTimeout(function(){print()},300)<\/script></body></html>`}
+/* v2.42 전표는 기본 2부(보내는 곳 보관용·받는 곳 전달용), 1부만 고를 수 있음 */
+function trPrintAsk(x){if(!needWho())return;dlg(`<h3>🖨 이송 전표 — ${esc(x.no)}</h3><div class="mu">기본은 2부입니다 — 보내는 곳 보관용 1장 + ${x.kind==='vendor'?'거래처':'받는 곳'} 전달용 1장.</div><div class="act" style="justify-content:flex-end;margin-top:14px"><button class="b" data-x>닫기</button><button class="b" id="tpp1">1부만 출력</button><button class="b p" id="tpp2">2부 출력</button></div>`);$('#tpp2').onclick=()=>{close();trPrint(x,false)};$('#tpp1').onclick=()=>{close();trPrint(x,true)}}
+async function trPrint(x,one){if(!needWho())return;const pw=window.open('','tctr');if(!pw){alert('팝업이 막혔습니다. 브라우저에서 이 사이트의 팝업을 허용해 주세요.');return}pw.document.write('<p style="font:15px sans-serif;padding:20px">전표를 준비하는 중…</p>');
  /* 이송번호에 한글(거점)이 있어 바코드는 넣지 않음 — 번호를 크게 */
- pw.document.open();pw.document.write(trDoc(x,''));pw.document.close();post({a:'tr_set',no:x.no,op:'print',by:WHO},true).catch(()=>{})}
-function trAct(a,x){if(a==='trpk'){trPick(x);return}if(a==='trprt'){trPrint(x);return}if(!needWho(()=>trAct(a,x)))return;
+ pw.document.open();pw.document.write(trDoc(x,'',one));pw.document.close();post({a:'tr_set',no:x.no,op:'print',by:WHO},true).catch(()=>{})}
+function trAct(a,x){if(a==='trpk'){trPick(x);return}if(a==='trprt'){trPrintAsk(x);return}if(!needWho(()=>trAct(a,x)))return;
  if(a==='tredit'){trForm(x);return}if(a==='trship'){trShip(x);return}if(a==='trarr'){trArr(x);return}
  const op={trunship:'unship',trunarr:'unarr',trrooty:'rooty',trunrooty:'unrooty',trcx:'cx',trrs:'restore'}[a];if(!op)return;
  let why='';if(op==='cx'){why=prompt(x.no+' 이송요청을 취소합니다. 사유를 적어 주세요 (비워도 됩니다).','');if(why===null)return}
