@@ -1,4 +1,4 @@
-/* 루티 상세보기 일괄 수정 v0.2 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
+/* 루티 상세보기 일괄 수정 v0.3 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
 /*
  * 관리자 화면(admin.flowfix.co.kr) 탭 안에서 실행한다.
  * 시트(엑셀·구글시트)에서 복사한 '운송장번호 + 수정할 칸' 표를 붙여 넣으면
@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var VER = 'v0.2 (2026-12-14)';
+  var VER = 'v0.3 (2026-12-14)';
   var GAP = 500, MAX = 200;   // 저장 간격(ms), 한 번에 처리할 최대 줄 수
   var API = 'https://api-prod.flowfix.co.kr/api/v1/';
   var ETC = '기타';
@@ -363,6 +363,14 @@
       });
     });
   }
+  /* 비고 등은 주문(orderId)에 하나뿐: 같은 주문의 다른 운송장 줄은 한 번만 저장한다.
+     앞 줄과 바꿀 값이 같으면 merged(함께 반영), 다르면 conflict(둘 다 막음). */
+  function sameOrder(prev, r) {
+    var lead = prev.filter(function (p) { return !p.error && p.orderId === r.orderId; })[0];
+    if (!lead) return null;
+    var sig = function (x) { return x.row.changes.map(function (c) { return c.name + '=' + c.value; }).sort().join('\n'); };
+    return sig(lead) === sig(r) ? { merged: lead } : { conflict: lead };
+  }
   function diffPaths(a, b, pre, out) {
     out = out || []; pre = pre || '';
     var ka = a && typeof a === 'object' ? Object.keys(a) : [], kb = b && typeof b === 'object' ? Object.keys(b) : [];
@@ -411,10 +419,16 @@
         p.then(function (r) {
           r.tr = tr;
           var problems = r.errors.map(function (e) { return '화면 검증 막힘: ' + e; }).concat(r.extra.length ? ['요청한 칸 말고도 바뀌는 곳: ' + r.extra.join(', ')] : []);
-          r.ready = r.todo > 0 && !problems.length; results.push(r);
+          var so = sameOrder(results, r);
+          if (so && so.conflict) {
+            problems.push('같은 주문인 ' + so.conflict.row.line + '번째 줄과 바꿀 값이 다릅니다(비고는 주문에 하나뿐). 한 줄로 맞춰 주세요');
+            if (so.conflict.ready) { so.conflict.ready = false; so.conflict.tr.cells[4].innerHTML = '<span class="bad">같은 주문인 ' + row.line + '번째 줄과 바꿀 값이 다릅니다</span>'; }
+          }
+          r.ready = r.todo > 0 && !problems.length && !(so && so.merged); results.push(r);
+          if (so && so.merged) r.mergedInto = so.merged.row.line;
           tr.innerHTML = '<td>' + row.line + '</td><td>' + esc(row.waybill) + '</td><td>' + esc(r.status) + '</td><td>' +
             r.items.map(function (x) { return '<div><b>' + esc(x.name) + '</b>: <span class="dim">' + (esc(x.from) || '(빈 값)') + '</span> → ' + (esc(x.to) || '(빈 값)') + (x.same ? ' <span class="dim">(같음)</span>' : '') + '</div>'; }).join('') + '</td><td>' +
-            (problems.length ? '<span class="bad">' + problems.map(esc).join('<br>') + '</span>' : r.todo ? '<span class="ok">저장 가능</span>' : '<span class="dim">바뀌는 값 없음</span>') + '</td><td><details><summary>PUT ' + esc(r.url) + '</summary><pre>' + esc(JSON.stringify(r.body, null, 1)) + '</pre></details></td>';
+            (problems.length ? '<span class="bad">' + problems.map(esc).join('<br>') + '</span>' : r.mergedInto ? '<span class="ok">같은 주문 — ' + r.mergedInto + '번째 줄 저장 때 함께 반영</span>' : r.todo ? '<span class="ok">저장 가능</span>' : '<span class="dim">바뀌는 값 없음</span>') + '</td><td><details><summary>PUT ' + esc(r.url) + '</summary><pre>' + esc(JSON.stringify(r.body, null, 1)) + '</pre></details></td>';
         }, function (e) {
           results.push({ row: row, error: e.message, tr: tr });
           tr.innerHTML = '<td>' + row.line + '</td><td>' + esc(row.waybill) + '</td><td></td><td></td><td class="bad">' + esc(e.message) + '</td><td></td>';
@@ -449,13 +463,13 @@
       var rows = [['줄', '운송장번호', '칸', '현재 값', '새 값', '판정']];
       results.forEach(function (r) {
         if (r.error) rows.push([r.row.line, r.row.waybill, '', '', '', r.error]);
-        else r.items.forEach(function (x) { rows.push([r.row.line, r.row.waybill, x.name, x.from, x.to, x.same ? '같음' : r.saved ? r.saved.msg : r.ready ? '저장 가능(저장 안 함)' : (r.errors.concat(r.extra)).join(' / ')]); });
+        else r.items.forEach(function (x) { rows.push([r.row.line, r.row.waybill, x.name, x.from, x.to, x.same ? '같음' : r.mergedInto ? r.mergedInto + '번째 줄과 같은 주문(그 줄 저장 때 함께 반영)' : r.saved ? r.saved.msg : r.ready ? '저장 가능(저장 안 함)' : (r.errors.concat(r.extra)).join(' / ')]); });
       });
       download('루티_일괄수정_결과_' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.csv', csv(rows));
     };
   }
 
-  var api = { VER: VER, FIELDS: FIELDS, detailToForm: detailToForm, stripForm: stripForm, validate: validate, updateToRequest: updateToRequest, emptyToNull: emptyToNull, buildRequest: buildRequest, readSheet: readSheet, parseTable: parseTable, diffPaths: diffPaths, previewRow: previewRow, saveRow: saveRow, open: open };
+  var api = { VER: VER, FIELDS: FIELDS, detailToForm: detailToForm, stripForm: stripForm, validate: validate, updateToRequest: updateToRequest, emptyToNull: emptyToNull, buildRequest: buildRequest, readSheet: readSheet, parseTable: parseTable, diffPaths: diffPaths, previewRow: previewRow, saveRow: saveRow, sameOrder: sameOrder, open: open };
   root.rtBulkEdit = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else if (typeof document !== 'undefined' && /flowfix\.co\.kr$/.test(location.hostname)) open();
