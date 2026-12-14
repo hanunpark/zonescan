@@ -1,4 +1,4 @@
-/* 루티 상세보기 일괄 수정 v0.7 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
+/* 루티 상세보기 일괄 수정 v0.8 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
 /*
  * 관리자 화면(admin.flowfix.co.kr) 탭 안에서 실행한다.
  * 시트(엑셀·구글시트)에서 복사한 '운송장번호 + 수정할 칸' 표를 붙여 넣으면
@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var VER = 'v0.7 (2026-12-14)';
+  var VER = 'v0.8 (2026-12-14)';
   var GAP = 500, MAX = 200;   // 저장 간격(ms), 한 번에 처리할 최대 줄 수
   var API = 'https://api-prod.flowfix.co.kr/api/v1/';
   var ETC = '기타';
@@ -20,8 +20,15 @@
     '비고5': ['remarkInfo', 'remark5'], '비고6': ['remarkInfo', 'remark6'],
     '비고7': ['remarkInfo', 'remark7'], '비고8': ['remarkInfo', 'remark8'],
     '고객요청사항': ['otherInfo', 'customerRequests'],
-    '특이사항': ['otherInfo', 'specialRequirements']
+    '특이사항': ['otherInfo', 'specialRequirements'],
+    // [폼 구역, 폼 칸, 저장 본문에서의 위치, 값 종류]
+    '판매지점': ['basicOrderInfo', 'salesBranch', 'sales.salesBranch'],
+    '주문번호(외부)': ['basicOrderInfo', 'externalOrderNumber', 'externalOrderNumber'],
+    '누적주행거리': ['vehicleInfo', 'mileage', 'mileage', 'int']
   };
+  var ALIAS = { '외부주문번호': '주문번호(외부)', '주행거리': '누적주행거리' };
+  function reqPath(path) { return path[2] || (path[0] === 'remarkInfo' ? 'remarks.' + path[1] : path[1]); }
+  function toFormValue(path, v) { return path[3] === 'int' ? (v === '' || v == null ? null : Number(v)) : v; }
   var CLEAR = '(삭제)';
   /* 운송장 상태 코드 → 루티 화면 이름 (관리자 화면 코드 2026-12-11 추출, 인계문서 4장) */
   var STATUS = {PENDING_RECEIPT:'접수대기',RECEIPT_COMPLETED:'접수완료',RECEIPT_CONFIRMED:'접수확정',RECEPTION_HOLD:'접수보류',RECEPTION_CANCELLED:'접수취소',DIRECT_RECEIPT:'직송대기',RECEIPT_FINALIZED:'직송확정',PENDING_PURCHASE_ORDER:'발주대기',PURCHASE_ORDER_CONFIRMED:'발주확정',CANCELLATION_REQUESTED:'취소요청',CANCELLED:'취소완료',CANCELLED_AFTER_COMPLETION:'완료 후 취소',GATHERING_WAITING:'집하대기',GATHERING_COMPLETED:'집하완료',GATHERING_CONFIRMED:'집하확정',GATHERING_INBOUND_COMPLETED:'집하입고완료',PENDING_TRUNK_OUTBOUND:'간선출고대기',TRUNK_PICKING_IN_PROGRESS:'피킹중',TRUNK_PICKING_COMPLETED:'피킹완료',PACKING_COMPLETED:'패킹완료',CENTER_OUTBOUND_COMPLETED:'간선출고중',INBOUND_COMPLETED:'입고완료',UNASSIGNED:'미배정',DRIVER_ASSIGNED:'기사배정',UNCONFIRMED:'일정미확정',CONFIRMED:'일정확정',SCHEDULE_CONFIRMED:'일정확정',RESCHEDULED:'재약속',DRIVER_OUTBOUND_WAITING:'기사출고대기',DRIVER_OUTBOUND_COMPLETED:'기사출고',REDISPATCH_WAITING:'재출고대기',WORK_IN_PROGRESS:'작업중',WORK_COMPLETED:'작업완료',COMPLETED:'완료',DELIVERY_COMPLETED:'택배사완료',PICKUP_OUTBOUND_WAITING:'픽업대기',PICKUP_IN_PROGRESS:'픽업중',PICKUP_COMPLETED:'픽업완료',COLLECTING:'회수중',COLLECTION_COMPLETED:'회수완료',RETURNING:'반납중',RETURN_COMPLETED:'반납완료',VENDOR_RETURN_OUTBOUND:'반품출고',VENDOR_RETURN_COMPLETED:'반품완료'};
@@ -242,7 +249,7 @@
   /* 상세 응답 + 바꿀 칸 → 저장 요청 본문 (화면과 같은 순서) */
   function buildRequest(detail, changes) {
     var form = detailToForm(detail);
-    (changes || []).forEach(function (c) { form[c.path[0]][c.path[1]] = c.value; });
+    (changes || []).forEach(function (c) { form[c.path[0]][c.path[1]] = toFormValue(c.path, c.value); });
     var errs = validate(form);
     var parsed = stripForm(form);
     var n = updateToRequest(parsed, detail.orderDetailItemId);
@@ -264,7 +271,7 @@
     if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
     return rows.filter(function (r) { return r.some(function (c) { return c.trim() !== ''; }); });
   }
-  function normHead(h) { return String(h || '').replace(/\s+/g, '').replace(/^비고(\d)$/, '비고$1'); }
+  function normHead(h) { h = String(h || '').replace(/\s+/g, ''); return ALIAS[h] || h; }
   function readSheet(text) {
     var t = parseTable(text), out = { rows: [], errors: [], cols: [] };
     if (!t.length) { out.errors.push('붙여 넣은 내용이 없습니다.'); return out; }
@@ -278,13 +285,19 @@
     var seen = {};
     t.slice(1).forEach(function (r, k) {
       var wb = (r[wi] || '').trim(); if (!wb) return;
-      var ch = [];
+      var ch = [], bad = [];
       out.cols.forEach(function (c) {
         var v = r[c.i] == null ? '' : String(r[c.i]);
         if (v.trim() === '') return;                      // 빈 칸 = 바꾸지 않음
-        ch.push({ name: c.name, path: c.path, value: v.trim() === CLEAR ? '' : v });
+        var val = v.trim() === CLEAR ? '' : v;
+        if (c.path[3] === 'int' && val !== '') {
+          val = val.replace(/[,\s]/g, '').replace(/km$/i, '');
+          if (!/^\d+$/.test(val) || Number(val) > 999999) { bad.push(c.name + ' 값 "' + v + '"은(는) 0~999,999 정수가 아닙니다'); return; }
+          val = String(Number(val));
+        }
+        ch.push({ name: c.name, path: c.path, value: val });
       });
-      out.rows.push({ line: k + 2, waybill: wb, changes: ch, dup: !!seen[wb] });
+      out.rows.push({ line: k + 2, waybill: wb, changes: ch, dup: !!seen[wb], bad: bad });
       seen[wb] = 1;
     });
     return out;
@@ -370,7 +383,7 @@
         var todo = items.filter(function (x) { return !x.same; });
         var before = buildRequest(detail, []), after = buildRequest(detail, todo.map(function (x) { return { path: x.path, value: x.to }; }));
         var diff = diffPaths(before.body, after.body);
-        var allowed = todo.map(function (x) { return x.path[0] === 'remarkInfo' ? 'remarks.' + x.path[1] : x.path[1]; });
+        var allowed = todo.map(function (x) { return reqPath(x.path); });
         var extra = diff.filter(function (p) { return allowed.indexOf(p) < 0; });
         return {
           row: row, orderId: lr.orderId, odi: lr.orderDetailItemId, status: lr.waybillStatus, items: items, todo: todo.length,
@@ -432,7 +445,7 @@
         }
         var row = sh.rows[i++]; st.textContent = '조회 중 ' + i + ' / ' + sh.rows.length;
         var tr = tb.insertRow(); tr.innerHTML = '<td>' + row.line + '</td><td>' + esc(row.waybill) + '</td><td colspan=4 class="dim">조회 중…</td>';
-        var p = row.dup ? Promise.reject(new Error('위쪽 줄과 운송장번호가 겹칩니다')) : !row.changes.length ? Promise.reject(new Error('바꿀 값이 없습니다')) : previewRow(row);
+        var p = row.bad && row.bad.length ? Promise.reject(new Error(row.bad.join(' / '))) : row.dup ? Promise.reject(new Error('위쪽 줄과 운송장번호가 겹칩니다')) : !row.changes.length ? Promise.reject(new Error('바꿀 값이 없습니다')) : previewRow(row);
         p.then(function (r) {
           r.tr = tr;
           var problems = r.errors.map(function (e) { return '화면 검증 막힘: ' + e; }).concat(r.extra.length ? ['요청한 칸 말고도 바뀌는 곳: ' + r.extra.join(', ')] : []);
