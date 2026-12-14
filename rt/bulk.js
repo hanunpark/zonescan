@@ -1,4 +1,4 @@
-/* 루티 상세보기 일괄 수정 v0.6 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
+/* 루티 상세보기 일괄 수정 v0.7 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
 /*
  * 관리자 화면(admin.flowfix.co.kr) 탭 안에서 실행한다.
  * 시트(엑셀·구글시트)에서 복사한 '운송장번호 + 수정할 칸' 표를 붙여 넣으면
@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var VER = 'v0.6 (2026-12-14)';
+  var VER = 'v0.7 (2026-12-14)';
   var GAP = 500, MAX = 200;   // 저장 간격(ms), 한 번에 처리할 최대 줄 수
   var API = 'https://api-prod.flowfix.co.kr/api/v1/';
   var ETC = '기타';
@@ -295,8 +295,16 @@
     var m = document.cookie.split('; ').find(function (c) { return c.indexOf('flowfix-admin-access-token=') === 0; });
     return m ? m.split('=')[1] : null;
   }
+  var TIMEOUT = 20000;   // 응답이 이 시간(ms) 안에 안 오면 실패로 본다
+  function tfetch(url, opt) {
+    var ac = typeof AbortController !== 'undefined' ? new AbortController() : null, t;
+    if (ac) { opt.signal = ac.signal; t = setTimeout(function () { ac.abort(); }, TIMEOUT); }
+    return fetch(url, opt).then(function (r) { clearTimeout(t); return r; }, function (e) {
+      clearTimeout(t); throw new Error(e && e.name === 'AbortError' ? '응답 시간 초과(' + TIMEOUT / 1000 + '초)' : '통신 실패');
+    });
+  }
   function get(path) {
-    return fetch(API + path, { method: 'GET', headers: { Authorization: 'Bearer ' + token() }, credentials: 'include' })
+    return tfetch(API + path, { method: 'GET', headers: { Authorization: 'Bearer ' + token() }, credentials: 'include' })
       .then(function (r) { if (!r.ok) throw new Error('조회 실패 ' + r.status); return r.json(); })
       .then(function (j) { return j.data; });
   }
@@ -313,7 +321,7 @@
 
   /* ---------- 저장 (루티에 쓰는 유일한 곳) ---------- */
   function put(path, body) {
-    return fetch(API + path, {
+    return tfetch(API + path, {
       method: 'PUT', headers: { Authorization: 'Bearer ' + token(), 'Content-Type': 'application/json' },
       credentials: 'include', body: JSON.stringify(body)
     }).then(function (r) {
@@ -333,13 +341,19 @@
       var req = buildRequest(d0, changes);
       if (req.errors.length) return { ok: false, msg: '화면 검증 막힘: ' + req.errors.join(', ') };
       var expect = req.body;
-      return put('admin/orders/order-manage/edit/' + pv.orderId, expect).then(function () {
-        return sleep(300).then(function () { return get('admin/orders/' + odi); });
-      }).then(function (d1) {
-        var got = buildRequest(d1, []).body, diff = diffPaths(expect, got);
-        if (diff.length) return { ok: false, saved: true, stop: true, msg: '저장 후 확인 불일치: ' + diff.join(', ') };
-        return { ok: true, saved: true, msg: '저장·확인 완료' };
-      }, function (e) { return { ok: false, saved: true, stop: true, msg: '저장은 됐을 수 있으나 다시 읽지 못함: ' + e.message }; });
+      var check = function (note) {   // 다시 읽어 보낸 본문과 같은지
+        return sleep(300).then(function () { return get('admin/orders/' + odi); }).then(function (d1) {
+          var diff = diffPaths(expect, buildRequest(d1, []).body);
+          if (!diff.length) return { ok: true, msg: '저장·확인 완료' + (note || '') };
+          if (note && diffPaths(req0, buildRequest(d1, []).body).length === 0) return { ok: false, stop: true, msg: '저장 응답이 없었고 다시 읽어 보니 저장 안 됨' };
+          return { ok: false, stop: true, msg: '저장 후 확인 불일치: ' + diff.join(', ') };
+        }, function (e) { return { ok: false, stop: true, msg: '저장했지만 다시 읽지 못해 확인 못 함(' + e.message + '). 루티에서 확인해 주세요' }; });
+      };
+      var req0 = buildRequest(d0, []).body;
+      return put('admin/orders/order-manage/edit/' + pv.orderId, expect).then(function () { return check(''); }, function (e) {
+        if (/^저장 실패/.test(e.message)) return { ok: false, stop: /^저장 실패 5/.test(e.message), msg: e.message };
+        return check(' (저장 응답 없음 → 다시 읽어 확인)');   // 시간 초과·통신 실패: 실제 저장 여부를 다시 읽어 판단
+      });
     }).catch(function (e) { return { ok: false, stop: /^저장 실패 5|Failed to fetch/.test(e.message), msg: e.message }; });
   }
 
@@ -459,7 +473,7 @@
           });
           if (res.stop) { st.textContent = '이상이 있어 멈췄습니다: 성공 ' + okN + '건, 남은 ' + (todo.length - k) + '건은 저장하지 않음'; $('[data-a=go]').disabled = false; return; }
           sleep(GAP).then(next);
-        });
+        }).catch(function (e) { cell.innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; st.textContent = '오류로 멈췄습니다: ' + e.message; $('[data-a=go]').disabled = false; });
       })();
     };
     $('[data-a=bk]').onclick = function () {
