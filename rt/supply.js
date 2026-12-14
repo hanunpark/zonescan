@@ -1,5 +1,5 @@
-/* 루티 재고 공급 현황 대시보드 v2.5 · 2026-11-27 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
-/* 루티 재고 공급 현황 대시보드 v2.5 (2026-11-27)
+/* 루티 재고 공급 현황 대시보드 v2.6 · 2026-12-14 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 루티 재고 공급 현황 대시보드 v2.6 (2026-12-14)
    admin.flowfix.co.kr 에 로그인한 탭에서 로더 북마크를 누르면 새 탭에 열린다(루티 화면은 그대로 둔다). 조회(GET)만 하며 데이터를 바꾸지 않는다.
    주문 조회 + 직송입고 + 발주입고 + 간선입고 + 반납/회수 메뉴를 각각 조회해 운송장 단위로 묶는다.
    서버 배포: build.js가 zonescan 저장소 rt/supply.js(최신)와 rt/supply-버전.js(고정)를 쓴다. 로더가 누를 때마다 rt/supply.js를 받아 실행한다.
@@ -11,7 +11,7 @@
    그래서 루티 탭을 닫거나 다른 화면으로 옮겨도 대시보드 탭은 계속 동작한다. */
 function supDash() {
   'use strict';
-  var VER = 'v2.5 (2026-11-27)';
+  var VER = 'v2.6 (2026-12-14)';
   /* 화면 안 보라색 버튼에 담기는 로더 북마크. build.js가 loader.js 내용으로 바꿔 넣는다 */
   var BOOKMARK = "javascript:(async%20function()%7Bif(!%2F(%5E%7C%5C.)flowfix%5C.co%5C.kr%24%2F.test(location.hostname))%7Balert('%EB%A3%A8%ED%8B%B0%20%EA%B4%80%EB%A6%AC%EC%9E%90%20%ED%99%94%EB%A9%B4(admin.flowfix.co.kr)%EC%97%90%20%EB%A1%9C%EA%B7%B8%EC%9D%B8%ED%95%9C%20%ED%83%AD%EC%97%90%EC%84%9C%20%EB%88%8C%EB%9F%AC%20%EC%A3%BC%EC%84%B8%EC%9A%94.')%3Breturn%7D%0Avar%20w%3Dwindow.open(''%2C'supDash')%3Bif(!w)%7Balert('%ED%8C%9D%EC%97%85%EC%9D%B4%20%EC%B0%A8%EB%8B%A8%EB%90%98%EC%97%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%20%EC%A3%BC%EC%86%8C%EC%B0%BD%20%EC%98%A4%EB%A5%B8%EC%AA%BD%EC%9D%98%20%ED%8C%9D%EC%97%85%20%EC%B0%A8%EB%8B%A8%20%EC%95%84%EC%9D%B4%EC%BD%98%EC%97%90%EC%84%9C%20%EC%9D%B4%20%EC%82%AC%EC%9D%B4%ED%8A%B8%EB%A5%BC%20%ED%97%88%EC%9A%A9%ED%95%9C%20%EB%92%A4%20%EB%8B%A4%EC%8B%9C%20%EB%88%8C%EB%9F%AC%20%EC%A3%BC%EC%84%B8%EC%9A%94.')%3Breturn%7D%0Atry%7Bw.document.open()%3Bw.document.write('%3C!doctype%20html%3E%3Cmeta%20charset%3D%22utf-8%22%3E%3Ctitle%3E%EC%9E%85%EA%B3%A0%ED%98%84%ED%99%A9%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%3C%2Ftitle%3E%3Cp%20style%3D%22font%3A15px%20-apple-system%2Csans-serif%3Bpadding%3A60px%3Btext-align%3Acenter%3Bcolor%3A%2355526b%22%3E%EC%B5%9C%EC%8B%A0%20%EC%9E%AC%EA%B3%A0%20%EA%B3%B5%EA%B8%89%20%ED%98%84%ED%99%A9%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EB%B0%9B%EB%8A%94%20%EC%A4%91%EC%9E%85%EB%8B%88%EB%8B%A4%E2%80%A6%3C%2Fp%3E')%3Bw.document.close()%7Dcatch(e)%7B%7D%0Avar%20c%3Dnull%2Ck%3D'supDashLauncher'%3Btry%7Bvar%20r%3Dawait%20fetch('https%3A%2F%2Fhanunpark.github.io%2Fzonescan%2Frt%2Fsupply.js%3Ft%3D'%2BDate.now()%2C%7Bcache%3A'no-store'%7D)%3Bif(r.ok)%7Bc%3Dawait%20r.text()%3Bif(c.indexOf('%EB%A3%A8%ED%8B%B0%20%EC%9E%AC%EA%B3%A0%20%EA%B3%B5%EA%B8%89%20%ED%98%84%ED%99%A9%20%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C')%3C0)c%3Dnull%3Belse%20try%7BlocalStorage.setItem(k%2Cc)%7Dcatch(e)%7B%7D%7D%7Dcatch(e)%7B%7D%0Awindow.__SDC%3D0%3Bif(!c)%7Btry%7Bc%3DlocalStorage.getItem(k)%7Dcatch(e)%7B%7Dwindow.__SDC%3D1%7D%0Aif(!c)%7Bw.close()%3Balert('%EB%8C%80%EC%8B%9C%EB%B3%B4%EB%93%9C%EB%A5%BC%20%EB%B0%9B%EC%A7%80%20%EB%AA%BB%ED%96%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%20%EC%9D%B8%ED%84%B0%EB%84%B7%20%EC%97%B0%EA%B2%B0%EC%9D%84%20%ED%99%95%EC%9D%B8%ED%95%98%EA%B3%A0%20%EC%9E%A0%EC%8B%9C%20%EB%92%A4%20%EB%8B%A4%EC%8B%9C%20%EB%88%8C%EB%9F%AC%20%EC%A3%BC%EC%84%B8%EC%9A%94.')%3Breturn%7D%0Awindow.__SD_W%3Dw%3B(new%20Function(c))()%7D)()";
   var ID = 'supDash';
@@ -432,7 +432,7 @@ function supDash() {
     '.c.on{outline:2px solid #2f6fed;outline-offset:-2px}.kpi.on,.st.on,.is.on,.nb.on{outline:2px solid #2f6fed;outline-offset:-2px}' +
     '.pane{position:fixed;left:0;right:0;bottom:0;height:46vh;z-index:2147483001;background:#fff;border-top:2px solid #6a4df0;box-shadow:0 -10px 30px rgba(20,24,50,.16);display:flex;flex-direction:column;font:14px/1.5 -apple-system,"Apple SD Gothic Neo",Pretendard,"Noto Sans KR","Segoe UI",sans-serif;color:#17152b}.pane.big{height:86vh}' +
     '.pane .ph{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 20px;border-bottom:1px solid #e3e1ee}.pane .ph b{font-size:15px}.pane .act{margin:8px 20px 0;background:#ece8ff;border-radius:8px;padding:7px 12px;font-size:13px}.pane .pb{flex:1;overflow:auto;padding:0 20px 14px}' +
-    '.pane table{border-spacing:0}.pane th{position:sticky;top:0;background:#fff;z-index:1;text-align:left;padding:8px 8px 6px;border-bottom:1px solid #e3e1ee;cursor:pointer;user-select:none}.pane th:hover{color:#4a31c4}.pane td{padding:5px 8px;text-align:left;border-bottom:1px solid #efedf6;font-weight:400}.pane td.late{color:#9b1c1c;font-weight:700}.pane .note{margin:8px 0 0}' +
+    '.pane table{border-spacing:0}.pane th{position:sticky;top:0;background:#fff;z-index:1;text-align:left;padding:8px 8px 6px;border-bottom:1px solid #e3e1ee;cursor:pointer;user-select:none}.pane th:hover{color:#4a31c4}.pane th .si{font-style:normal;margin-left:3px;font-size:10px;color:#b4b1c6}.pane th.son{color:#4a31c4}.pane th.son .si{color:#4a31c4}.pane td{padding:5px 8px;text-align:left;border-bottom:1px solid #efedf6;font-weight:400}.pane td.late{color:#9b1c1c;font-weight:700}.pane .note{margin:8px 0 0}' +
     '.r.pon main{padding-bottom:calc(46vh + 24px)}.r.pbig main{padding-bottom:calc(86vh + 24px)}' +
     /* v2.5 별도 확인 대상 */
     '.tag.x{background:#dfe9ff;color:#1b4fb8}.card h3.chk{margin:14px 0 6px;font-size:13px;color:#1b4fb8}.is.zz{opacity:.55;cursor:default}.is.zz:hover{border-color:transparent}';
@@ -781,8 +781,14 @@ function supDash() {
   function rowAct(x) { if (x.g === 'none') return ACT.none; if (x.g === 'need') return x.stage === 'part' ? ACT.part : ACT[x.type + '_' + x.stage] || ''; if (x.g === 'pick') return ACT['pick_' + x.stage] || ''; if (x.g === 'ret') return ACT.ret_ret; if (x.g === 'col') return ACT.col_col; if (x.g === 'cx') return ACT.cx; return ACT[x.g] || ''; }
   function pane(cur, today, U) {
     var list = cur.items.slice();
-    if (S.sort) { var gi = S.sort.i === DCOL ? function (x) { return x.due || ''; } : LCOLS[S.sort.i][1], dir = S.sort.d; list.sort(function (a, b) { var va = gi(a), vb = gi(b); if (!va && vb) return 1; if (va && !vb) return -1; return dir * String(va).localeCompare(String(vb), 'ko'); }); }
-    else list.sort(function (a, b) { return (a.due || '9999').localeCompare(b.due || '9999') || (a.eta || '9999').localeCompare(b.eta || '9999') || String(a.o.orderNumber).localeCompare(String(b.o.orderNumber)); });
+    /* 기본 순서(약속일 → 입고예정일 → 주문번호)를 먼저 잡고, 열 정렬은 그 위에 얹는다: 빈 값은 늘 맨 아래, 같은 값은 기본 순서 유지, 숫자는 숫자 크기대로 */
+    list.sort(function (a, b) { return (a.due || '9999').localeCompare(b.due || '9999') || (a.eta || '9999').localeCompare(b.eta || '9999') || String(a.o.orderNumber).localeCompare(String(b.o.orderNumber)); });
+    if (S.sort && LCOLS[S.sort.i]) {
+      var gi = S.sort.i === DCOL ? function (x) { return x.due || ''; } : LCOLS[S.sort.i][1], dir = S.sort.d;
+      list = list.map(function (x, j) { var v = gi(x); return [v == null ? '' : String(v).trim(), j, x]; })
+        .sort(function (a, b) { return (!a[0]) - (!b[0]) || dir * a[0].localeCompare(b[0], 'ko', { numeric: true }) || a[1] - b[1]; })
+        .map(function (r) { return r[2]; });
+    }
     var acts = uniq(list.map(rowAct));
     var show = LCOLS.map(function (c, i) { if (i === ACOL) return acts.length > 1 || (acts.length === 1 && acts[0] !== cur.act); return i === 0 || i === 11 || list.some(function (x) { return c[1](x); }); });
     var MAX = 500, tb = h('tbody');
@@ -815,7 +821,8 @@ function supDash() {
       cur.act ? h('div', { class: 'act' }, '다음 조치: ' + cur.act) : null,
       h('div', { class: 'pb' }, h('table', null, h('thead', null, h('tr', null, LCOLS.map(function (c, i) {
         if (!show[i]) return null; var on = S.sort && S.sort.i === i;
-        return h('th', { title: '눌러서 정렬', onclick: function () { S.sort = { i: i, d: on && S.sort.d === 1 ? -1 : 1 }; render(); } }, c[0] + (on ? (S.sort.d === 1 ? ' ▲' : ' ▼') : ''));
+        /* 누를 때마다 오름차순 ▲ → 내림차순 ▼ → 기본 순서 */
+        return h('th', { class: on ? 'son' : '', 'data-ps': i, title: '눌러서 정렬: 오름차순 → 내림차순 → 기본 순서', onclick: function () { S.sort = !on ? { i: i, d: 1 } : S.sort.d === 1 ? { i: i, d: -1 } : null; render(); } }, c[0], h('i', { class: 'si' }, on ? (S.sort.d === 1 ? '▲' : '▼') : '↕'));
       }))), tb), list.length > MAX ? h('p', { class: 'note' }, '화면에는 ' + MAX + '줄까지만 보입니다. 전체는 CSV로 저장해 확인하세요.') : null));
     return p;
   }
