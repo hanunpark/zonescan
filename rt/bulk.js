@@ -1,4 +1,4 @@
-/* 루티 상세보기 일괄 수정 v0.5 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
+/* 루티 상세보기 일괄 수정 v0.6 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
 /*
  * 관리자 화면(admin.flowfix.co.kr) 탭 안에서 실행한다.
  * 시트(엑셀·구글시트)에서 복사한 '운송장번호 + 수정할 칸' 표를 붙여 넣으면
@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var VER = 'v0.5 (2026-12-14)';
+  var VER = 'v0.6 (2026-12-14)';
   var GAP = 500, MAX = 200;   // 저장 간격(ms), 한 번에 처리할 최대 줄 수
   var API = 'https://api-prod.flowfix.co.kr/api/v1/';
   var ETC = '기타';
@@ -452,6 +452,11 @@
         saveRow(r).then(function (res) {
           r.saved = res; if (res.ok) okN++; else failN++;
           cell.innerHTML = res.ok ? '<span class="ok">' + esc(res.msg) + '</span>' : '<span class="bad">' + esc(res.msg) + '</span>';
+          results.forEach(function (m) {   // 같은 주문으로 묶인 줄에도 결과 표시
+            if (m.mergedInto !== r.row.line) return;
+            m.saved = { ok: res.ok, msg: r.row.line + '번째 줄과 함께 ' + (res.ok ? '저장됨' : '실패: ' + res.msg) };
+            m.tr.cells[4].innerHTML = '<span class="' + (res.ok ? 'ok' : 'bad') + '">' + esc(m.saved.msg) + '</span>';
+          });
           if (res.stop) { st.textContent = '이상이 있어 멈췄습니다: 성공 ' + okN + '건, 남은 ' + (todo.length - k) + '건은 저장하지 않음'; $('[data-a=go]').disabled = false; return; }
           sleep(GAP).then(next);
         });
@@ -466,7 +471,7 @@
       var rows = [['줄', '운송장번호', '상태', '칸', '현재 값', '새 값', '판정']];
       results.forEach(function (r) {
         if (r.error) rows.push([r.row.line, r.row.waybill, '', '', '', '', r.error]);
-        else r.items.forEach(function (x) { rows.push([r.row.line, r.row.waybill, statusName(r.status), x.name, x.from, x.to, x.same ? '같음' : r.mergedInto ? r.mergedInto + '번째 줄과 같은 주문(그 줄 저장 때 함께 반영)' : r.saved ? r.saved.msg : r.ready ? '저장 가능(저장 안 함)' : (r.errors.concat(r.extra)).join(' / ')]); });
+        else r.items.forEach(function (x) { rows.push([r.row.line, r.row.waybill, statusName(r.status), x.name, x.from, x.to, x.same ? '같음' : r.saved ? r.saved.msg : r.mergedInto ? r.mergedInto + '번째 줄과 같은 주문(그 줄 저장 때 함께 반영)' : r.ready ? '저장 가능(저장 안 함)' : (r.errors.concat(r.extra)).join(' / ')]); });
       });
       download('루티_일괄수정_결과_' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.csv', csv(rows));
     };
