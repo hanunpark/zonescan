@@ -1,4 +1,4 @@
-/* 루티 상세보기 일괄 수정 v0.4 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
+/* 루티 상세보기 일괄 수정 v0.5 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
 /*
  * 관리자 화면(admin.flowfix.co.kr) 탭 안에서 실행한다.
  * 시트(엑셀·구글시트)에서 복사한 '운송장번호 + 수정할 칸' 표를 붙여 넣으면
@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var VER = 'v0.4 (2026-12-14)';
+  var VER = 'v0.5 (2026-12-14)';
   var GAP = 500, MAX = 200;   // 저장 간격(ms), 한 번에 처리할 최대 줄 수
   var API = 'https://api-prod.flowfix.co.kr/api/v1/';
   var ETC = '기타';
@@ -23,6 +23,9 @@
     '특이사항': ['otherInfo', 'specialRequirements']
   };
   var CLEAR = '(삭제)';
+  /* 운송장 상태 코드 → 루티 화면 이름 (관리자 화면 코드 2026-12-11 추출, 인계문서 4장) */
+  var STATUS = {PENDING_RECEIPT:'접수대기',RECEIPT_COMPLETED:'접수완료',RECEIPT_CONFIRMED:'접수확정',RECEPTION_HOLD:'접수보류',RECEPTION_CANCELLED:'접수취소',DIRECT_RECEIPT:'직송대기',RECEIPT_FINALIZED:'직송확정',PENDING_PURCHASE_ORDER:'발주대기',PURCHASE_ORDER_CONFIRMED:'발주확정',CANCELLATION_REQUESTED:'취소요청',CANCELLED:'취소완료',CANCELLED_AFTER_COMPLETION:'완료 후 취소',GATHERING_WAITING:'집하대기',GATHERING_COMPLETED:'집하완료',GATHERING_CONFIRMED:'집하확정',GATHERING_INBOUND_COMPLETED:'집하입고완료',PENDING_TRUNK_OUTBOUND:'간선출고대기',TRUNK_PICKING_IN_PROGRESS:'피킹중',TRUNK_PICKING_COMPLETED:'피킹완료',PACKING_COMPLETED:'패킹완료',CENTER_OUTBOUND_COMPLETED:'간선출고중',INBOUND_COMPLETED:'입고완료',UNASSIGNED:'미배정',DRIVER_ASSIGNED:'기사배정',UNCONFIRMED:'일정미확정',CONFIRMED:'일정확정',SCHEDULE_CONFIRMED:'일정확정',RESCHEDULED:'재약속',DRIVER_OUTBOUND_WAITING:'기사출고대기',DRIVER_OUTBOUND_COMPLETED:'기사출고',REDISPATCH_WAITING:'재출고대기',WORK_IN_PROGRESS:'작업중',WORK_COMPLETED:'작업완료',COMPLETED:'완료',DELIVERY_COMPLETED:'택배사완료',PICKUP_OUTBOUND_WAITING:'픽업대기',PICKUP_IN_PROGRESS:'픽업중',PICKUP_COMPLETED:'픽업완료',COLLECTING:'회수중',COLLECTION_COMPLETED:'회수완료',RETURNING:'반납중',RETURN_COMPLETED:'반납완료',VENDOR_RETURN_OUTBOUND:'반품출고',VENDOR_RETURN_COMPLETED:'반품완료'};
+  function statusName(c) { return STATUS[c] || c || ''; }
 
   /* ---------- 날짜: dayjs(x).toDate() / format('YYYY-MM-DD') 와 같게 ---------- */
   function toDate(s) {
@@ -426,7 +429,7 @@
           }
           r.ready = r.todo > 0 && !problems.length && !(so && so.merged); results.push(r);
           if (so && so.merged) r.mergedInto = so.merged.row.line;
-          tr.innerHTML = '<td>' + row.line + '</td><td>' + esc(row.waybill) + '</td><td>' + esc(r.status) + '</td><td>' +
+          tr.innerHTML = '<td>' + row.line + '</td><td>' + esc(row.waybill) + '</td><td>' + esc(statusName(r.status)) + '</td><td>' +
             r.items.map(function (x) { return '<div><b>' + esc(x.name) + '</b>: <span class="dim">' + (esc(x.from) || '(빈 값)') + '</span> → ' + (esc(x.to) || '(빈 값)') + (x.same ? ' <span class="dim">(같음)</span>' : '') + '</div>'; }).join('') + '</td><td>' +
             (problems.length ? '<span class="bad">' + problems.map(esc).join('<br>') + '</span>' : r.mergedInto ? '<span class="ok">같은 주문 — ' + r.mergedInto + '번째 줄 저장 때 함께 반영</span>' : r.todo ? '<span class="ok">저장 가능</span>' : '<span class="dim">바뀌는 값 없음</span>') + '</td><td><details><summary>PUT ' + esc(r.url) + '</summary><pre>' + esc(JSON.stringify(r.body, null, 1)) + '</pre></details></td>';
         }, function (e) {
@@ -460,16 +463,16 @@
       download('루티_일괄수정_백업_' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.csv', csv(rows));
     };
     $('[data-a=rs]').onclick = function () {
-      var rows = [['줄', '운송장번호', '칸', '현재 값', '새 값', '판정']];
+      var rows = [['줄', '운송장번호', '상태', '칸', '현재 값', '새 값', '판정']];
       results.forEach(function (r) {
-        if (r.error) rows.push([r.row.line, r.row.waybill, '', '', '', r.error]);
-        else r.items.forEach(function (x) { rows.push([r.row.line, r.row.waybill, x.name, x.from, x.to, x.same ? '같음' : r.mergedInto ? r.mergedInto + '번째 줄과 같은 주문(그 줄 저장 때 함께 반영)' : r.saved ? r.saved.msg : r.ready ? '저장 가능(저장 안 함)' : (r.errors.concat(r.extra)).join(' / ')]); });
+        if (r.error) rows.push([r.row.line, r.row.waybill, '', '', '', '', r.error]);
+        else r.items.forEach(function (x) { rows.push([r.row.line, r.row.waybill, statusName(r.status), x.name, x.from, x.to, x.same ? '같음' : r.mergedInto ? r.mergedInto + '번째 줄과 같은 주문(그 줄 저장 때 함께 반영)' : r.saved ? r.saved.msg : r.ready ? '저장 가능(저장 안 함)' : (r.errors.concat(r.extra)).join(' / ')]); });
       });
       download('루티_일괄수정_결과_' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.csv', csv(rows));
     };
   }
 
-  var api = { VER: VER, FIELDS: FIELDS, detailToForm: detailToForm, stripForm: stripForm, validate: validate, updateToRequest: updateToRequest, emptyToNull: emptyToNull, buildRequest: buildRequest, readSheet: readSheet, parseTable: parseTable, diffPaths: diffPaths, previewRow: previewRow, saveRow: saveRow, sameOrder: sameOrder, open: open };
+  var api = { VER: VER, FIELDS: FIELDS, detailToForm: detailToForm, stripForm: stripForm, validate: validate, updateToRequest: updateToRequest, emptyToNull: emptyToNull, buildRequest: buildRequest, readSheet: readSheet, parseTable: parseTable, diffPaths: diffPaths, previewRow: previewRow, saveRow: saveRow, sameOrder: sameOrder, statusName: statusName, open: open };
   root.rtBulkEdit = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else if (typeof document !== 'undefined' && /flowfix\.co\.kr$/.test(location.hostname)) open();
