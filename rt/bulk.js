@@ -1,4 +1,4 @@
-/* 루티 상세보기 일괄 수정 v0.3 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
+/* 루티 상세보기 일괄 수정 v0.4 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
 /*
  * 관리자 화면(admin.flowfix.co.kr) 탭 안에서 실행한다.
  * 시트(엑셀·구글시트)에서 복사한 '운송장번호 + 수정할 칸' 표를 붙여 넣으면
@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var VER = 'v0.3 (2026-12-14)';
+  var VER = 'v0.4 (2026-12-14)';
   var GAP = 500, MAX = 200;   // 저장 간격(ms), 한 번에 처리할 최대 줄 수
   var API = 'https://api-prod.flowfix.co.kr/api/v1/';
   var ETC = '기타';
@@ -387,7 +387,7 @@
   function open() {
     var old = document.getElementById('rt-bulk'); if (old) old.remove();
     var box = document.createElement('div'); box.id = 'rt-bulk';
-    box.innerHTML = '<style>#rt-bulk{position:fixed;inset:24px;z-index:99999;background:#fff;border:1px solid #888;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;font:13px/1.5 sans-serif;color:#222}#rt-bulk header{padding:10px 14px;border-bottom:1px solid #ddd;display:flex;gap:10px;align-items:center}#rt-bulk header b{font-size:15px}#rt-bulk .tag{background:#fde68a;border-radius:4px;padding:1px 6px}#rt-bulk main{flex:1;overflow:auto;padding:12px 14px}#rt-bulk textarea{width:100%;height:120px;font:12px monospace}#rt-bulk table{border-collapse:collapse;width:100%;margin-top:8px}#rt-bulk td,#rt-bulk th{border:1px solid #ddd;padding:4px 6px;vertical-align:top;text-align:left}#rt-bulk th{background:#f5f5f5}#rt-bulk .ok{color:#15803d}#rt-bulk .bad{color:#b91c1c}#rt-bulk .dim{color:#888}#rt-bulk button{padding:5px 12px;border:1px solid #777;border-radius:6px;background:#fff;cursor:pointer}#rt-bulk button.p{background:#6d5dfc;color:#fff;border-color:#6d5dfc}#rt-bulk pre{max-height:240px;overflow:auto;background:#f8f8f8;padding:6px;font-size:11px}</style>' +
+    box.innerHTML = '<style>#rt-bulk{position:fixed;inset:24px;z-index:99999;background:#fff;border:1px solid #888;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;font:13px/1.5 sans-serif;color:#222}#rt-bulk header{padding:10px 14px;border-bottom:1px solid #ddd;display:flex;gap:10px;align-items:center}#rt-bulk header b{font-size:15px}#rt-bulk .tag{background:#fde68a;border-radius:4px;padding:1px 6px}#rt-bulk main{flex:1;overflow:auto;padding:12px 14px}#rt-bulk textarea{width:100%;height:120px;font:12px monospace}#rt-bulk table{border-collapse:collapse;width:100%;margin-top:8px}#rt-bulk td,#rt-bulk th{border:1px solid #ddd;padding:4px 6px;vertical-align:top;text-align:left}#rt-bulk th{background:#f5f5f5}#rt-bulk .ok{color:#15803d}#rt-bulk .bad{color:#b91c1c}#rt-bulk .dim{color:#888}#rt-bulk button{padding:5px 12px;border:1px solid #777;border-radius:6px;background:#fff;cursor:pointer}#rt-bulk button.p{background:#6d5dfc;color:#fff;border-color:#6d5dfc}#rt-bulk button:disabled{background:#e5e5e5!important;color:#999!important;border-color:#ccc!important;cursor:not-allowed}#rt-bulk .st{font-weight:700;color:#6d5dfc}#rt-bulk pre{max-height:240px;overflow:auto;background:#f8f8f8;padding:6px;font-size:11px}</style>' +
       '<header><b>상세보기 일괄 수정</b><span class="tag">미리보기 → 확인 후 저장</span><span class="dim">' + VER + '</span><span style="flex:1"></span><button data-a="x">닫기</button></header>' +
       '<main><div>엑셀·구글시트에서 <b>머리글 줄까지</b> 복사해 붙여 넣으세요. 열: <b>운송장번호</b> + ' + Object.keys(FIELDS).join(', ') + '. 빈 칸은 바꾸지 않고, 값을 지우려면 <b>' + CLEAR + '</b>라고 적습니다.</div>' +
       '<textarea placeholder="운송장번호\t비고8&#10;2007-0005-0555\t입력테스트2"></textarea>' +
