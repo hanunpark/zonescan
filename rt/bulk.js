@@ -1,4 +1,4 @@
-/* 루티 상세보기 일괄 수정 v0.8 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
+/* 루티 상세보기 일괄 수정 v0.9 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
 /*
  * 관리자 화면(admin.flowfix.co.kr) 탭 안에서 실행한다.
  * 시트(엑셀·구글시트)에서 복사한 '운송장번호 + 수정할 칸' 표를 붙여 넣으면
@@ -8,7 +8,7 @@
  */
 (function (root) {
   'use strict';
-  var VER = 'v0.8 (2026-12-14)';
+  var VER = 'v0.9 (2026-12-14)';
   var GAP = 500, MAX = 200;   // 저장 간격(ms), 한 번에 처리할 최대 줄 수
   var API = 'https://api-prod.flowfix.co.kr/api/v1/';
   var ETC = '기타';
@@ -24,11 +24,33 @@
     // [폼 구역, 폼 칸, 저장 본문에서의 위치, 값 종류]
     '판매지점': ['basicOrderInfo', 'salesBranch', 'sales.salesBranch'],
     '주문번호(외부)': ['basicOrderInfo', 'externalOrderNumber', 'externalOrderNumber'],
-    '누적주행거리': ['vehicleInfo', 'mileage', 'mileage', 'int']
+    '누적주행거리': ['vehicleInfo', 'mileage', 'mileage', 'int'],
+    // 지정일: 날짜만 바꾸면 시간은 그대로. 비우면 화면처럼 지정 시간도 함께 비운다.
+    '지정일': ['scheduledInfo', 'requestedDate', 'scheduled.requestedDate', 'date']
   };
   var ALIAS = { '외부주문번호': '주문번호(외부)', '주행거리': '누적주행거리' };
   function reqPath(path) { return path[2] || (path[0] === 'remarkInfo' ? 'remarks.' + path[1] : path[1]); }
-  function toFormValue(path, v) { return path[3] === 'int' ? (v === '' || v == null ? null : Number(v)) : v; }
+  function toFormValue(path, v) {
+    if (path[3] === 'int') return v === '' || v == null ? null : Number(v);
+    if (path[3] === 'date') return v === '' || v == null ? null : toDate(v);
+    return v;
+  }
+  function formText(path, v) { return path[3] === 'date' ? (ymd(v) || '') : v == null ? '' : String(v); }
+  // 이 칸을 바꿀 때 저장 본문에서 달라져도 되는 위치
+  function allowedPaths(path, v) {
+    var a = [reqPath(path)];
+    if (path[1] === 'requestedDate' && v === '') a.push('scheduled.requestedTime');
+    return a;
+  }
+  // 시트 날짜 → YYYY-MM-DD. 2026-12-20, 2026.12.20, 2026/12/20, 20261220, 2026-12-20(토) 허용
+  function parseYmd(v) {
+    var t = String(v).trim().replace(/\s*\([^)]*\)$/, '').replace(/\.$/, '');
+    var m = /^(\d{4})[-./\s]+(\d{1,2})[-./\s]+(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3], dt = new Date(y, mo - 1, d);
+    if (y < 2000 || y > 2100 || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return ymd(dt);
+  }
   var CLEAR = '(삭제)';
   /* 운송장 상태 코드 → 루티 화면 이름 (관리자 화면 코드 2026-12-11 추출, 인계문서 4장) */
   var STATUS = {PENDING_RECEIPT:'접수대기',RECEIPT_COMPLETED:'접수완료',RECEIPT_CONFIRMED:'접수확정',RECEPTION_HOLD:'접수보류',RECEPTION_CANCELLED:'접수취소',DIRECT_RECEIPT:'직송대기',RECEIPT_FINALIZED:'직송확정',PENDING_PURCHASE_ORDER:'발주대기',PURCHASE_ORDER_CONFIRMED:'발주확정',CANCELLATION_REQUESTED:'취소요청',CANCELLED:'취소완료',CANCELLED_AFTER_COMPLETION:'완료 후 취소',GATHERING_WAITING:'집하대기',GATHERING_COMPLETED:'집하완료',GATHERING_CONFIRMED:'집하확정',GATHERING_INBOUND_COMPLETED:'집하입고완료',PENDING_TRUNK_OUTBOUND:'간선출고대기',TRUNK_PICKING_IN_PROGRESS:'피킹중',TRUNK_PICKING_COMPLETED:'피킹완료',PACKING_COMPLETED:'패킹완료',CENTER_OUTBOUND_COMPLETED:'간선출고중',INBOUND_COMPLETED:'입고완료',UNASSIGNED:'미배정',DRIVER_ASSIGNED:'기사배정',UNCONFIRMED:'일정미확정',CONFIRMED:'일정확정',SCHEDULE_CONFIRMED:'일정확정',RESCHEDULED:'재약속',DRIVER_OUTBOUND_WAITING:'기사출고대기',DRIVER_OUTBOUND_COMPLETED:'기사출고',REDISPATCH_WAITING:'재출고대기',WORK_IN_PROGRESS:'작업중',WORK_COMPLETED:'작업완료',COMPLETED:'완료',DELIVERY_COMPLETED:'택배사완료',PICKUP_OUTBOUND_WAITING:'픽업대기',PICKUP_IN_PROGRESS:'픽업중',PICKUP_COMPLETED:'픽업완료',COLLECTING:'회수중',COLLECTION_COMPLETED:'회수완료',RETURNING:'반납중',RETURN_COMPLETED:'반납완료',VENDOR_RETURN_OUTBOUND:'반품출고',VENDOR_RETURN_COMPLETED:'반품완료'};
@@ -249,7 +271,10 @@
   /* 상세 응답 + 바꿀 칸 → 저장 요청 본문 (화면과 같은 순서) */
   function buildRequest(detail, changes) {
     var form = detailToForm(detail);
-    (changes || []).forEach(function (c) { form[c.path[0]][c.path[1]] = toFormValue(c.path, c.value); });
+    (changes || []).forEach(function (c) {
+      form[c.path[0]][c.path[1]] = toFormValue(c.path, c.value);
+      if (c.path[1] === 'requestedDate' && !form.scheduledInfo.requestedDate) form.scheduledInfo.requestedTime = '';   // 화면: 지정일이 비면 시간도 비움
+    });
     var errs = validate(form);
     var parsed = stripForm(form);
     var n = updateToRequest(parsed, detail.orderDetailItemId);
@@ -294,6 +319,11 @@
           val = val.replace(/[,\s]/g, '').replace(/km$/i, '');
           if (!/^\d+$/.test(val) || Number(val) > 999999) { bad.push(c.name + ' 값 "' + v + '"은(는) 0~999,999 정수가 아닙니다'); return; }
           val = String(Number(val));
+        }
+        if (c.path[3] === 'date' && val !== '') {
+          var d = parseYmd(val);
+          if (!d) { bad.push(c.name + ' 값 "' + v + '"은(는) 날짜(예: 2026-12-20)가 아닙니다'); return; }
+          val = d;
         }
         ch.push({ name: c.name, path: c.path, value: val });
       });
@@ -349,7 +379,7 @@
     return get('admin/orders/' + odi).then(function (d0) {
       if (d0.orderId !== pv.orderId) return { ok: false, msg: '상세 조회 결과가 다른 주문입니다', stop: true };
       var f0 = detailToForm(d0);
-      var moved = pv.items.filter(function (x) { var c = f0[x.path[0]][x.path[1]]; return (c == null ? '' : String(c)) !== x.from; });
+      var moved = pv.items.filter(function (x) { return formText(x.path, f0[x.path[0]][x.path[1]]) !== x.from; });
       if (moved.length) return { ok: false, msg: '미리보기 뒤에 값이 바뀌어 건너뜀: ' + moved.map(function (x) { return x.name; }).join(', ') };
       var req = buildRequest(d0, changes);
       if (req.errors.length) return { ok: false, msg: '화면 검증 막힘: ' + req.errors.join(', ') };
@@ -377,13 +407,13 @@
         if (detail.orderDetailItemId !== lr.orderDetailItemId || detail.orderId !== lr.orderId) throw new Error('상세 조회 결과가 다른 주문입니다');
         var form0 = detailToForm(detail);
         var items = row.changes.map(function (c) {
-          var cur = form0[c.path[0]][c.path[1]]; cur = cur == null ? '' : String(cur);
+          var cur = formText(c.path, form0[c.path[0]][c.path[1]]);
           return { name: c.name, path: c.path, from: cur, to: c.value, same: cur === c.value };
         });
         var todo = items.filter(function (x) { return !x.same; });
         var before = buildRequest(detail, []), after = buildRequest(detail, todo.map(function (x) { return { path: x.path, value: x.to }; }));
         var diff = diffPaths(before.body, after.body);
-        var allowed = todo.map(function (x) { return reqPath(x.path); });
+        var allowed = [].concat.apply([], todo.map(function (x) { return allowedPaths(x.path, x.to); }));
         var extra = diff.filter(function (p) { return allowed.indexOf(p) < 0; });
         return {
           row: row, orderId: lr.orderId, odi: lr.orderDetailItemId, status: lr.waybillStatus, items: items, todo: todo.length,
@@ -504,7 +534,7 @@
     };
   }
 
-  var api = { VER: VER, FIELDS: FIELDS, detailToForm: detailToForm, stripForm: stripForm, validate: validate, updateToRequest: updateToRequest, emptyToNull: emptyToNull, buildRequest: buildRequest, readSheet: readSheet, parseTable: parseTable, diffPaths: diffPaths, previewRow: previewRow, saveRow: saveRow, sameOrder: sameOrder, statusName: statusName, open: open };
+  var api = { VER: VER, FIELDS: FIELDS, detailToForm: detailToForm, stripForm: stripForm, validate: validate, updateToRequest: updateToRequest, emptyToNull: emptyToNull, buildRequest: buildRequest, readSheet: readSheet, parseTable: parseTable, diffPaths: diffPaths, previewRow: previewRow, saveRow: saveRow, sameOrder: sameOrder, statusName: statusName, parseYmd: parseYmd, open: open };
   root.rtBulkEdit = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else if (typeof document !== 'undefined' && /flowfix\.co\.kr$/.test(location.hostname)) open();
