@@ -442,10 +442,10 @@
             if (so.conflict.ready) { so.conflict.ready = false; so.conflict.tr.cells[4].innerHTML = '<span class="bad">같은 주문인 ' + row.line + '번째 줄과 바꿀 값이 다릅니다</span>'; }
           }
           r.ready = r.todo > 0 && !problems.length && !(so && so.merged); results.push(r);
-          if (so && so.merged) r.mergedInto = so.merged.row.line;
+          if (so && so.merged && r.todo) r.mergedInto = so.merged.row.line;
           tr.innerHTML = '<td>' + row.line + '</td><td>' + esc(row.waybill) + '</td><td>' + esc(statusName(r.status)) + '</td><td>' +
             r.items.map(function (x) { return '<div><b>' + esc(x.name) + '</b>: <span class="dim">' + (esc(x.from) || '(빈 값)') + '</span> → ' + (esc(x.to) || '(빈 값)') + (x.same ? ' <span class="dim">(같음)</span>' : '') + '</div>'; }).join('') + '</td><td>' +
-            (problems.length ? '<span class="bad">' + problems.map(esc).join('<br>') + '</span>' : r.mergedInto ? '<span class="ok">같은 주문 — ' + r.mergedInto + '번째 줄 저장 때 함께 반영</span>' : r.todo ? '<span class="ok">저장 가능</span>' : '<span class="dim">바뀌는 값 없음</span>') + '</td><td><details><summary>PUT ' + esc(r.url) + '</summary><pre>' + esc(JSON.stringify(r.body, null, 1)) + '</pre></details></td>';
+            (problems.length ? '<span class="bad">' + problems.map(esc).join('<br>') + '</span>' : !r.todo ? '<span class="dim">바뀌는 값 없음</span>' : r.mergedInto ? '<span class="ok">같은 주문 — ' + r.mergedInto + '번째 줄 저장 때 함께 반영</span>' : '<span class="ok">저장 가능</span>') + '</td><td><details><summary>PUT ' + esc(r.url) + '</summary><pre>' + esc(JSON.stringify(r.body, null, 1)) + '</pre></details></td>';
         }, function (e) {
           results.push({ row: row, error: e.message, tr: tr });
           tr.innerHTML = '<td>' + row.line + '</td><td>' + esc(row.waybill) + '</td><td></td><td></td><td class="bad">' + esc(e.message) + '</td><td></td>';
