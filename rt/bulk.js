@@ -1,4 +1,4 @@
-/* 루티 상세보기 일괄 수정 v0.9 (2026-12-14) — 미리보기 후 확인하면 1건씩 저장 */
+/* 루티 상세보기 일괄 수정 v0.10 (2026-12-15) — 미리보기 후 확인하면 1건씩 저장 */
 /*
  * 관리자 화면(admin.flowfix.co.kr) 탭 안에서 실행한다.
  * 시트(엑셀·구글시트)에서 복사한 '운송장번호 + 수정할 칸' 표를 붙여 넣으면
@@ -8,8 +8,8 @@
  */
 (function (root) {
   'use strict';
-  var VER = 'v0.9 (2026-12-14)';
-  var GAP = 500, MAX = 200;   // 저장 간격(ms), 한 번에 처리할 최대 줄 수
+  var VER = 'v0.10 (2026-12-15)';
+  var GAP = 500, MAX = 3000;   // 저장 간격(ms), 한 번에 처리할 최대 줄 수
   var API = 'https://api-prod.flowfix.co.kr/api/v1/';
   var ETC = '기타';
 
@@ -338,6 +338,17 @@
     var m = document.cookie.split('; ').find(function (c) { return c.indexOf('flowfix-admin-access-token=') === 0; });
     return m ? m.split('=')[1] : null;
   }
+  // 로그인 만료: 토큰이 없거나 서버가 401/403 을 주면 그 자리에서 멈춘다
+  function isAuthErr(msg) { return !token() || /실패 40[13]/.test(String(msg || '')); }
+  function tokenLeft() {   // 토큰 남은 시간(분). 읽을 수 없으면 null
+    try { var t = decodeURIComponent(token() || '').split('.')[1]; if (!t) return null; t = t.replace(/-/g, '+').replace(/_/g, '/');
+      var j = JSON.parse(decodeURIComponent(escape(atob(t)))); return j.exp ? Math.floor((j.exp * 1000 - Date.now()) / 60000) : null; } catch (e) { return null; }
+  }
+  function eta(t0, done, total) {   // 남은 예상 시간 글
+    if (done < 3) return ''; var ms = (Date.now() - t0) / done * (total - done), m = Math.round(ms / 60000);
+    return ' · 남은 시간 약 ' + (m < 1 ? '1분 미만' : m < 60 ? m + '분' : Math.floor(m / 60) + '시간 ' + (m % 60) + '분');
+  }
+  var AUTH_MSG = '루티 로그인이 풀려 멈췄습니다. 루티에 다시 로그인한 뒤 같은 시트(또는 「못 한 줄 CSV」)로 미리보기 → 저장하면 이미 바뀐 줄은 건너뛰고 남은 줄만 저장됩니다.';
   var TIMEOUT = 20000;   // 응답이 이 시간(ms) 안에 안 오면 실패로 본다
   function tfetch(url, opt) {
     var ac = typeof AbortController !== 'undefined' ? new AbortController() : null, t;
@@ -394,10 +405,11 @@
       };
       var req0 = buildRequest(d0, []).body;
       return put('admin/orders/order-manage/edit/' + pv.orderId, expect).then(function () { return check(''); }, function (e) {
-        if (/^저장 실패/.test(e.message)) return { ok: false, stop: /^저장 실패 5/.test(e.message), msg: e.message };
+        if (/^저장 실패/.test(e.message)) return { ok: false, stop: /^저장 실패 5/.test(e.message) || isAuthErr(e.message), msg: e.message };
         return check(' (저장 응답 없음 → 다시 읽어 확인)');   // 시간 초과·통신 실패: 실제 저장 여부를 다시 읽어 판단
       });
-    }).catch(function (e) { return { ok: false, stop: /^저장 실패 5|Failed to fetch/.test(e.message), msg: e.message }; });
+    }).then(function (res) { if (!res.ok && isAuthErr(res.msg)) { res.stop = true; res.auth = true; } return res; },
+      function (e) { return { ok: false, stop: /^저장 실패 5|Failed to fetch/.test(e.message) || isAuthErr(e.message), auth: isAuthErr(e.message), msg: e.message }; });
   }
 
   /* 한 줄 미리보기: 찾기 → 상세 → 현재값/새값 → 저장 본문(바꾸기 전·후 비교) */
@@ -439,6 +451,18 @@
     return out;
   }
 
+  /* 저장되지 않은(또는 문제로 막힌) 줄: 조회 실패, 검증 막힘, 저장 실패, (저장을 시작했다면) 멈춰서 못 한 줄.
+     바뀌는 값 없음·저장 성공·묶여 저장된 줄은 제외 */
+  function failedRows(results, saveStarted) {
+    return results.filter(function (r) {
+      if (r.error) return true;
+      if (r.saved) return !r.saved.ok;
+      if (!r.todo) return false;
+      if (r.ready) return !!saveStarted;
+      return !r.mergedInto;
+    }).map(function (r) { return r.row; }).filter(function (row) { return row && row.waybill; });
+  }
+
   /* ---------- 화면 ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function csv(rows) { return '﻿' + rows.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\n'); }
@@ -447,33 +471,46 @@
   function open() {
     var old = document.getElementById('rt-bulk'); if (old) old.remove();
     var box = document.createElement('div'); box.id = 'rt-bulk';
-    box.innerHTML = '<style>#rt-bulk{position:fixed;inset:24px;z-index:99999;background:#fff;border:1px solid #888;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;font:13px/1.5 sans-serif;color:#222}#rt-bulk header{padding:10px 14px;border-bottom:1px solid #ddd;display:flex;gap:10px;align-items:center}#rt-bulk header b{font-size:15px}#rt-bulk .tag{background:#fde68a;border-radius:4px;padding:1px 6px}#rt-bulk main{flex:1;overflow:auto;padding:12px 14px}#rt-bulk textarea{width:100%;height:120px;font:12px monospace}#rt-bulk table{border-collapse:collapse;width:100%;margin-top:8px}#rt-bulk td,#rt-bulk th{border:1px solid #ddd;padding:4px 6px;vertical-align:top;text-align:left}#rt-bulk th{background:#f5f5f5}#rt-bulk .ok{color:#15803d}#rt-bulk .bad{color:#b91c1c}#rt-bulk .dim{color:#888}#rt-bulk button{padding:5px 12px;border:1px solid #777;border-radius:6px;background:#fff;cursor:pointer}#rt-bulk button.p{background:#6d5dfc;color:#fff;border-color:#6d5dfc}#rt-bulk button:disabled{background:#e5e5e5!important;color:#999!important;border-color:#ccc!important;cursor:not-allowed}#rt-bulk .st{font-weight:700;color:#6d5dfc}#rt-bulk pre{max-height:240px;overflow:auto;background:#f8f8f8;padding:6px;font-size:11px}</style>' +
+    box.innerHTML = '<style>#rt-bulk{position:fixed;inset:24px;z-index:99999;background:#fff;border:1px solid #888;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;font:13px/1.5 sans-serif;color:#222}#rt-bulk header{padding:10px 14px;border-bottom:1px solid #ddd;display:flex;gap:10px;align-items:center}#rt-bulk header b{font-size:15px}#rt-bulk .tag{background:#fde68a;border-radius:4px;padding:1px 6px}#rt-bulk main{flex:1;overflow:auto;padding:12px 14px}#rt-bulk textarea{width:100%;height:120px;font:12px monospace}#rt-bulk table{border-collapse:collapse;width:100%;margin-top:8px}#rt-bulk td,#rt-bulk th{border:1px solid #ddd;padding:4px 6px;vertical-align:top;text-align:left}#rt-bulk th{background:#f5f5f5}#rt-bulk .ok{color:#15803d}#rt-bulk .bad{color:#b91c1c}#rt-bulk .dim{color:#888}#rt-bulk button{padding:5px 12px;border:1px solid #777;border-radius:6px;background:#fff;cursor:pointer}#rt-bulk button.p{background:#6d5dfc;color:#fff;border-color:#6d5dfc}#rt-bulk button:disabled{background:#e5e5e5!important;color:#999!important;border-color:#ccc!important;cursor:not-allowed}#rt-bulk .st{font-weight:700;color:#6d5dfc}#rt-bulk pre{max-height:240px;overflow:auto;background:#f8f8f8;padding:6px;font-size:11px}#rt-bulk table.only-bad tr.r-ok{display:none}#rt-bulk label{user-select:none}</style>' +
       '<header><b>상세보기 일괄 수정</b><span class="tag">미리보기 → 확인 후 저장</span><span class="dim">' + VER + '</span><span style="flex:1"></span><button data-a="x">닫기</button></header>' +
       '<main><div>엑셀·구글시트에서 <b>머리글 줄까지</b> 복사해 붙여 넣으세요. 열: <b>운송장번호</b> + ' + Object.keys(FIELDS).join(', ') + '. 빈 칸은 바꾸지 않고, 값을 지우려면 <b>' + CLEAR + '</b>라고 적습니다.</div>' +
       '<textarea placeholder="운송장번호\t비고8&#10;2007-0005-0555\t입력테스트2"></textarea>' +
-      '<div style="margin-top:6px;display:flex;gap:8px"><button class="p" data-a="go">미리보기</button><button data-a="bk" disabled>현재 값 백업 CSV</button><button data-a="rs" disabled>결과 CSV</button><button class="p" data-a="sv" disabled>저장하기</button><button class="p" data-a="sv2" style="display:none;background:#b91c1c;border-color:#b91c1c">정말 저장</button><span class="st dim"></span></div><div class="out"></div></main>';
+      '<div style="margin-top:6px;display:flex;gap:8px"><button class="p" data-a="go">미리보기</button><button data-a="bk" disabled>현재 값 백업 CSV</button><button data-a="rs" disabled>결과 CSV</button><button class="p" data-a="sv" disabled>저장하기</button><button class="p" data-a="sv2" style="display:none;background:#b91c1c;border-color:#b91c1c">정말 저장</button><button data-a="fl" disabled>못 한 줄 CSV</button><label><input type="checkbox" data-a="ob"> 실패·문제만 보기</label><span class="st dim"></span></div><div class="out"></div></main>';
     document.body.appendChild(box);
     var $ = function (s) { return box.querySelector(s); }, results = [];
-    $('[data-a=x]').onclick = function () { box.remove(); };
+    var busy = false, guard = function (e) { if (busy) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', guard);   // 처리 중에 탭을 닫거나 새로고침하면 경고
+    var setBusy = function (b) { busy = b; };
+    var mark = function (tr, ok) { tr.className = ok ? 'r-ok' : 'r-bad'; };
+    $('[data-a=x]').onclick = function () { if (busy && !confirm('처리 중입니다. 닫으면 남은 줄은 처리되지 않습니다. 닫을까요?')) return; busy = false; window.removeEventListener('beforeunload', guard); box.remove(); };
+    $('[data-a=ob]').onchange = function () { var t = $('table'); if (t) t.classList.toggle('only-bad', this.checked); };
+    var cols = [];   // 못 한 줄 CSV 에 쓸 칸 이름(붙여 넣은 순서)
     $('[data-a=go]').onclick = function () {
       var sh = readSheet($('textarea').value), st = $('.st'), out = $('.out');
-      results = []; $('[data-a=bk]').disabled = $('[data-a=rs]').disabled = $('[data-a=sv]').disabled = true; $('[data-a=sv2]').style.display = 'none';
+      results = []; $('[data-a=bk]').disabled = $('[data-a=rs]').disabled = $('[data-a=sv]').disabled = $('[data-a=fl]').disabled = true; $('[data-a=sv2]').style.display = 'none';
+      cols = sh.cols ? sh.cols.map(function (c) { return c.name; }) : [];
       if (sh.rows.length > MAX) { out.innerHTML = '<div class="bad">한 번에 ' + MAX + '줄까지만 처리합니다. 나눠서 붙여 넣어 주세요.</div>'; return; }
       out.innerHTML = sh.errors.map(function (e) { return '<div class="bad">' + esc(e) + '</div>'; }).join('');
       if (!sh.rows.length) return;
       if (!token()) { out.innerHTML += '<div class="bad">루티 로그인이 필요합니다.</div>'; return; }
       var tb = document.createElement('table');
       tb.innerHTML = '<tr><th>줄</th><th>운송장번호</th><th>상태</th><th>바뀌는 칸 (현재 → 새 값)</th><th>판정</th><th>보낼 내용</th></tr>';
-      out.appendChild(tb);
-      var i = 0;
+      out.appendChild(tb); if ($('[data-a=ob]').checked) tb.classList.add('only-bad');
+      var i = 0, t0 = Date.now(), left = tokenLeft(); setBusy(true); $('[data-a=go]').disabled = true;
+      var finish = function () { setBusy(false); $('[data-a=go]').disabled = false; $('[data-a=bk]').disabled = $('[data-a=rs]').disabled = $('[data-a=fl]').disabled = false; };
       (function next() {
+        if (i < sh.rows.length && !token()) { finish(); $('[data-a=sv]').disabled = true; st.textContent = '루티 로그인이 풀려 미리보기를 멈췄습니다(' + i + ' / ' + sh.rows.length + '). 다시 로그인한 뒤 미리보기를 다시 눌러 주세요.'; return; }
         if (i >= sh.rows.length) {
+          finish();
           var nr = results.filter(function (r) { return r.ready; }).length;
           st.textContent = '미리보기 완료: ' + nr + '건 저장 가능 / 전체 ' + results.length + '건';
-          $('[data-a=bk]').disabled = $('[data-a=rs]').disabled = false; $('[data-a=sv]').disabled = !nr; $('[data-a=sv]').textContent = '저장하기 (' + nr + '건)';
+          $('[data-a=sv]').disabled = !nr; $('[data-a=sv]').textContent = '저장하기 (' + nr + '건)';
+          var need = Math.ceil(nr * 2.2 / 60), tl = tokenLeft();
+          if (nr > 50) st.textContent += ' · 저장 예상 약 ' + need + '분';
+          if (tl != null && tl < need + 5) st.textContent += ' · 루티 로그인 남은 시간이 약 ' + tl + '분이라 저장 중 풀릴 수 있습니다. 다시 로그인하고 미리보기를 한 번 더 하거나, 시트를 나눠 주세요';
           return;
         }
-        var row = sh.rows[i++]; st.textContent = '조회 중 ' + i + ' / ' + sh.rows.length;
+        var row = sh.rows[i++]; st.textContent = '조회 중 ' + i + ' / ' + sh.rows.length + eta(t0, i - 1, sh.rows.length);
         var tr = tb.insertRow(); tr.innerHTML = '<td>' + row.line + '</td><td>' + esc(row.waybill) + '</td><td colspan=4 class="dim">조회 중…</td>';
         var p = row.bad && row.bad.length ? Promise.reject(new Error(row.bad.join(' / '))) : row.dup ? Promise.reject(new Error('위쪽 줄과 운송장번호가 겹칩니다')) : !row.changes.length ? Promise.reject(new Error('바꿀 값이 없습니다')) : previewRow(row);
         p.then(function (r) {
@@ -488,11 +525,17 @@
           if (so && so.merged && r.todo) r.mergedInto = so.merged.row.line;
           tr.innerHTML = '<td>' + row.line + '</td><td>' + esc(row.waybill) + '</td><td>' + esc(statusName(r.status)) + '</td><td>' +
             r.items.map(function (x) { return '<div><b>' + esc(x.name) + '</b>: <span class="dim">' + (esc(x.from) || '(빈 값)') + '</span> → ' + (esc(x.to) || '(빈 값)') + (x.same ? ' <span class="dim">(같음)</span>' : '') + '</div>'; }).join('') + '</td><td>' +
-            (problems.length ? '<span class="bad">' + problems.map(esc).join('<br>') + '</span>' : !r.todo ? '<span class="dim">바뀌는 값 없음</span>' : r.mergedInto ? '<span class="ok">같은 주문 — ' + r.mergedInto + '번째 줄 저장 때 함께 반영</span>' : '<span class="ok">저장 가능</span>') + '</td><td><details><summary>PUT ' + esc(r.url) + '</summary><pre>' + esc(JSON.stringify(r.body, null, 1)) + '</pre></details></td>';
+            (problems.length ? '<span class="bad">' + problems.map(esc).join('<br>') + '</span>' : !r.todo ? '<span class="dim">바뀌는 값 없음</span>' : r.mergedInto ? '<span class="ok">같은 주문 — ' + r.mergedInto + '번째 줄 저장 때 함께 반영</span>' : '<span class="ok">저장 가능</span>') + '</td><td><details><summary>PUT ' + esc(r.url) + '</summary><pre></pre></details></td>';
+          var dt = tr.querySelector('details'); dt.ontoggle = function () { var pr = dt.querySelector('pre'); if (dt.open && !pr.textContent) pr.textContent = JSON.stringify(r.body, null, 1); };   // 3,000줄에서도 가볍게: 펼칠 때만 그림
+          mark(tr, !problems.length);
         }, function (e) {
+          if (isAuthErr(e.message)) { i = sh.rows.length + 1; }   // 로그인 만료: 아래에서 멈춤
           results.push({ row: row, error: e.message, tr: tr });
-          tr.innerHTML = '<td>' + row.line + '</td><td>' + esc(row.waybill) + '</td><td></td><td></td><td class="bad">' + esc(e.message) + '</td><td></td>';
-        }).then(function () { return sleep(300); }).then(next);
+          tr.innerHTML = '<td>' + row.line + '</td><td>' + esc(row.waybill) + '</td><td></td><td></td><td class="bad">' + esc(e.message) + '</td><td></td>'; mark(tr, false);
+        }).then(function () {
+          if (i > sh.rows.length) { finish(); $('[data-a=sv]').disabled = true; st.textContent = '루티 로그인이 풀려 미리보기를 멈췄습니다. 다시 로그인한 뒤 미리보기를 다시 눌러 주세요.'; return; }
+          return sleep(300).then(next);
+        });
       })();
     };
     $('[data-a=sv]').onclick = function () {
@@ -501,23 +544,34 @@
     };
     $('[data-a=sv2]').onclick = function () {
       var b2 = $('[data-a=sv2]'), st = $('.st'); b2.style.display = 'none'; $('[data-a=go]').disabled = true;
-      var todo = results.filter(function (r) { return r.ready; }), k = 0, okN = 0, failN = 0;
+      results.saveStarted = true;
+      var todo = results.filter(function (r) { return r.ready; }), k = 0, okN = 0, failN = 0, t0 = Date.now(); setBusy(true);
+      var end = function (msg) { st.textContent = msg; setBusy(false); $('[data-a=go]').disabled = false; };
       (function next() {
-        if (k >= todo.length) { st.textContent = '저장 끝: 성공 ' + okN + '건, 실패·건너뜀 ' + failN + '건'; $('[data-a=go]').disabled = false; return; }
-        var r = todo[k++]; st.textContent = '저장 중 ' + k + ' / ' + todo.length;
+        if (k >= todo.length) return end('저장 끝: 성공 ' + okN + '건, 실패·건너뜀 ' + failN + '건' + (failN ? ' — 「실패·문제만 보기」나 「못 한 줄 CSV」로 확인하세요' : ''));
+        if (!token()) return end(AUTH_MSG + ' (성공 ' + okN + '건, 남은 ' + (todo.length - k) + '건)');
+        var r = todo[k++]; st.textContent = '저장 중 ' + k + ' / ' + todo.length + ' (성공 ' + okN + ', 실패 ' + failN + ')' + eta(t0, k - 1, todo.length);
         var cell = r.tr.cells[4]; cell.innerHTML = '<span class="dim">저장 중…</span>';
         saveRow(r).then(function (res) {
           r.saved = res; if (res.ok) okN++; else failN++;
-          cell.innerHTML = res.ok ? '<span class="ok">' + esc(res.msg) + '</span>' : '<span class="bad">' + esc(res.msg) + '</span>';
+          cell.innerHTML = res.ok ? '<span class="ok">' + esc(res.msg) + '</span>' : '<span class="bad">' + esc(res.msg) + '</span>'; mark(r.tr, res.ok);
           results.forEach(function (m) {   // 같은 주문으로 묶인 줄에도 결과 표시
             if (m.mergedInto !== r.row.line) return;
             m.saved = { ok: res.ok, msg: r.row.line + '번째 줄과 함께 ' + (res.ok ? '저장됨' : '실패: ' + res.msg) };
-            m.tr.cells[4].innerHTML = '<span class="' + (res.ok ? 'ok' : 'bad') + '">' + esc(m.saved.msg) + '</span>';
+            m.tr.cells[4].innerHTML = '<span class="' + (res.ok ? 'ok' : 'bad') + '">' + esc(m.saved.msg) + '</span>'; mark(m.tr, res.ok);
           });
-          if (res.stop) { st.textContent = '이상이 있어 멈췄습니다: 성공 ' + okN + '건, 남은 ' + (todo.length - k) + '건은 저장하지 않음'; $('[data-a=go]').disabled = false; return; }
+          if (res.stop) return end((res.auth || isAuthErr(res.msg) ? AUTH_MSG + ' ' : '이상이 있어 멈췄습니다: ') + '성공 ' + okN + '건, 남은 ' + (todo.length - k) + '건은 저장하지 않음');
           sleep(GAP).then(next);
-        }).catch(function (e) { cell.innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; st.textContent = '오류로 멈췄습니다: ' + e.message; $('[data-a=go]').disabled = false; });
+        }).catch(function (e) { cell.innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; mark(r.tr, false); end('오류로 멈췄습니다: ' + e.message); });
       })();
+    };
+    $('[data-a=fl]').onclick = function () {   // 저장 안 된 줄을 붙여 넣던 모양(운송장번호 + 칸)으로 — 고쳐서 다시 붙여 넣기용
+      var rows = [['운송장번호'].concat(cols)];
+      failedRows(results, results.saveStarted).forEach(function (row) {
+        var v = {}; row.changes.forEach(function (c) { v[c.name] = c.value === '' ? CLEAR : c.value; });
+        rows.push([row.waybill].concat(cols.map(function (c) { return v[c] == null ? '' : v[c]; })));
+      });
+      download('루티_일괄수정_실패줄_' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.csv', csv(rows));
     };
     $('[data-a=bk]').onclick = function () {
       var rows = [['운송장번호', '칸', '현재 값']];
@@ -534,7 +588,7 @@
     };
   }
 
-  var api = { VER: VER, FIELDS: FIELDS, detailToForm: detailToForm, stripForm: stripForm, validate: validate, updateToRequest: updateToRequest, emptyToNull: emptyToNull, buildRequest: buildRequest, readSheet: readSheet, parseTable: parseTable, diffPaths: diffPaths, previewRow: previewRow, saveRow: saveRow, sameOrder: sameOrder, statusName: statusName, parseYmd: parseYmd, open: open };
+  var api = { VER: VER, FIELDS: FIELDS, detailToForm: detailToForm, stripForm: stripForm, validate: validate, updateToRequest: updateToRequest, emptyToNull: emptyToNull, buildRequest: buildRequest, readSheet: readSheet, parseTable: parseTable, diffPaths: diffPaths, previewRow: previewRow, saveRow: saveRow, sameOrder: sameOrder, statusName: statusName, parseYmd: parseYmd, failedRows: failedRows, isAuthErr: isAuthErr, open: open };
   root.rtBulkEdit = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else if (typeof document !== 'undefined' && /flowfix\.co\.kr$/.test(location.hostname)) open();
