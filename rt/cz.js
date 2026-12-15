@@ -1,8 +1,8 @@
-/* 컴퓨존 진도 대시보드 v19 · 2026-12-14 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 컴퓨존 진도 대시보드 v20 · 2026-12-15 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function czdash(){
 const RUN=Date.now()+Math.random();window.__czRun=RUN;if(window.__czT)clearInterval(window.__czT);const alive=()=>window.__czRun===RUN;
 // 컴퓨존 전용 진도 대시보드 — 접수일 기준, 준수기한 수도권(강서직영FDC) D+2 · 지방 D+3 (일요일·공휴일 제외 영업일)
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v19",VDATE="2026-12-14";
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v20",VDATE="2026-12-15";
 const MAXD=60,MAIN='강서직영FDC',SECOND='S-2-중앙';
 // v14(대표 2026-12-11): 기한 일수를 화면에서 고름(이 PC에 기억). 기본 수도권 D+2 · 지방 D+3
 let LIM_MAIN=2,LIM_LOCAL=3;const LIMS={m:[1,2,3],l:[2,3,4]};
@@ -51,6 +51,7 @@ const today=()=>ymd(new Date()),WK='일월화수목금토',wd=s=>s.slice(5)+' ('
 const off=s=>new Date(s+'T00:00:00').getDay()===0||S.hol.has(s);
 const BDC=new Map(),memo=(k,fn)=>{let v=BDC.get(k);if(v===undefined){v=fn();BDC.set(k,v)}return v};
 const addBD=(s,n)=>memo('a'+s+'|'+n,()=>{let t=s,k=0;while(k<n){t=addD(t,1);if(!off(t))k++}return t});
+const TR_LIM=2,trDue=x=>{const b=x.gd||x.rd;return b?addBD(b,TR_LIM):'9999'};
 const bdBetween=(a,b)=>memo('b'+a+'|'+b,()=>{let n=0,t=a;if(!a||!b||b<=a)return 0;while(t<b){t=addD(t,1);if(!off(t))n++;if(n>400)break}return n});
 const nextBD=s=>addBD(s,1);
 // 집하일: 월~금만(토·일·공휴일은 집하 없음, 사용자 2026-11-27). 배송 기한은 토요일 포함 그대로
@@ -222,7 +223,7 @@ function todoBar(ca,cu,ro,ov){const ch=(k,lab,rows,cls,tip)=>{S.DD[k]={l:lab,row
   mx='<div class="pbx"><h3>문제 건 — 지금 어디에 있나 <small>한 건은 한 칸에만 들어감 · 숫자를 누르면 그 건 목록</small></h3><table class="pbt"><thead><tr><th></th>'+COL.map(c=>'<th class="r">'+c[1]+'<br><small>'+c[2]+'</small></th>').join('')+'<th class="r">계</th></tr></thead><tbody>'+
    rows.map(r=>'<tr><td>'+r[1]+'</td>'+COL.map(c=>cell(r[0],c[0])).join('')+'<td class="r"><b>'+N('pb:'+r[0],r[1].replace(/<[^>]+>/g,''),PB.filter(x=>due(x)===r[0]))+'</b></td></tr>').join('')+
    '<tr class="tot"><td>계</td>'+COL.map(c=>'<td class="r">'+N('pb:*:'+c[0],COL.find(z=>z[0]===c[0])[1]+' · 문제 건',PB.filter(x=>stg(x)===c[0]))+'</td>').join('')+'<td class="r">'+N('pb:all','문제 건 전체',PB)+'</td></tr></tbody></table>'+
-   '<div class="pbl"><span><i class="sw pno"></i>빨간 바탕 = 기사출고 안 됨 '+N('td:no','기사출고 안 됨 (기한 도래) — 사전전화·기사출고 확인',S.noL||[])+'건</span><span><i class="sw ptr"></i>노란 테 = 간선 지연 '+N('td:tr','간선 지연 (간선출고중 하루 이상)',S.trL||[])+'건</span><span>사고 줄 = 사고 '+N('td:ov','사고 (기한초과 미완료)',ov)+'건</span></div></div>'}
+   '<div class="pbl"><span><i class="sw pno"></i>빨간 바탕 = 기사출고 안 됨 '+N('td:no','기사출고 안 됨 (기한 도래) — 사전전화·기사출고 확인',S.noL||[])+'건</span><span><i class="sw ptr"></i>노란 테 = 간선 지연(집하 D+'+TR_LIM+' 도래) '+N('td:tr','간선 지연 (간선출고중 · 집하일 D+'+TR_LIM+' 도래)',S.trL||[])+'건</span><span>사고 줄 = 사고 '+N('td:ov','사고 (기한초과 미완료)',ov)+'건</span></div></div>'}
  const uo=S.un?(S.un||[]).filter(u=>ust(u)==='open').length:0;
  return '<div class="todo"><span class="tl">지금 볼 것</span>'+ch('td:cx','집하 후 취소 조치 (배송 보류·반품)',ca,cu.length?'crit':'warn','컴퓨존이 취소했는데 이미 집하된 건'+(cu.length?' · 기사 출고·완료 뒤 '+cu.length+'건':''))+ch('td:pb','문제 건 (사고·기사출고 안 됨·간선 지연, 겹침 없이)',PB,'crit','사고·기사출고 안 됨·간선 지연을 합쳐 한 건씩 센 수 — 아래 표에서 어디에 있는지')+ch('td:m','집하누락',S.missL||[],'crit')+(uo?'<a class="chip warn" href="#un" data-uo="open" title="미등록 운송장 중 컴퓨존에 전달 안 한 것">미전달<b>'+f(uo)+'</b></a>':'<span class="chip ok">미전달 0</span>')+(ro.length?ch('td:rv','변심회수 기한초과',ro,'crit'):'')+'</div>'+mx}
 // v16(대표 2026-12-11, 제안 4): 보조 구역은 제목 + 요약 한 줄로 접어 둠(눌러 펼침, PC마다 기억)
@@ -282,7 +283,8 @@ function gatherSection(V){const now=new Date(),t0=today(),hr=now.getHours(),noG=
  const U=S.un||[],Uo=U.filter(u=>!u.reg&&!u.odd),Ux=U.filter(u=>u.odd);
  // v14(대표 2026-12-11): 기한일이 오늘이거나 지났는데 기사출고가 안 된 건 = 사전전화·기사출고 문제건(관리자 확인). 취소·반납·재출고(기한 없음)·완료는 뺌
  // v15(대표 2026-12-11): 집하 뒤 간선출고중(CENTER_OUTBOUND_COMPLETED)에 머문 건을 한눈에
- const TR=V.filter(x=>!x.x&&!x.done&&(x.w==='CENTER_OUTBOUND_COMPLETED'||x.ws==='CENTER_OUTBOUND_COMPLETED'));S.trL=TR.filter(x=>(x.gd||x.rd)<t0);S.trN=S.trL.length;
+ // v20(대표 2026-12-15): 간선 지연(문제 건에 넣는 간선출고중)은 집하일 기준 D+2(일요일·공휴일 빼고)가 도래한 건만 — 하루 지났다고 넣지 않음
+ const TR=V.filter(x=>!x.x&&!x.done&&(x.w==='CENTER_OUTBOUND_COMPLETED'||x.ws==='CENTER_OUTBOUND_COMPLETED'));S.trL=TR.filter(x=>trDue(x)<=t0);S.trN=S.trL.length;
  const NO=V.filter(x=>!x.x&&!x.done&&!x.nd&&x.due&&x.due<=t0&&!x.od&&!ST_OUT.includes(x.w)&&!ST_OUT.includes(x.ws)&&!isDone(x.w)&&!isDone(x.ws)),NOt=NO.filter(x=>x.due===t0);S.noOut=NO.length;S.noL=NO;
  {const P={},add=(L,w)=>{for(const x of L)P[x.c]=(P[x.c]||0)+w};add(V.filter(x=>!x.x&&!x.done&&x.st==='ov'),1000);add(V.filter(x=>!x.x&&!x.done&&x.st==='td'),1);add(NO,1);add(S.trL||[],1);add(miss,1);S.pbS=P}
  let h='<section style="border-top:0"><h2>집하 현황 <small>집하는 월~금(공휴일 제외) · 집하일 = 주문일(별도 칸 없음), 18:40 이후나 쉬는 날 접수분은 다음 집하일 · 접수승인된 건이 집하일 21시까지 집하입고완료가 안 되면 집하누락</small></h2>'+(S.exErr?'<div class="msg">'+esc(S.exErr)+'</div>':'');
@@ -291,7 +293,7 @@ function gatherSection(V){const now=new Date(),t0=today(),hr=now.getHours(),noG=
   '<div class="kpi"><div class="l">'+(noG?'다음 집하일 집하입고 완료':'오늘 집하입고 완료')+'</div><div class="v">'+N('gk:c','오늘 집하입고 완료',Tok.filter(x=>x.col))+'<small>건</small></div><div class="d">집하율 '+pct(Tok.filter(x=>x.col).length,Tok.length)+'%</div></div>'+
   '<div class="kpi warn"><div class="l">'+(noG?'다음 집하일 집하 대기':'오늘 아직 집하 안 됨')+'</div><div class="v">'+N('gk:w','오늘 아직 집하 안 됨',Tok.filter(x=>!x.col))+'<small>건</small></div><div class="d">'+(noG?wd(t)+' 21시까지':hr>=CUT_GATHER?'21시가 지나 누락으로 넘어감':'21시까지')+'</div></div>'+
   '<div class="kpi crit"><div class="l">집하누락</div><div class="v">'+N('gk:m','집하누락',miss)+'<small>건</small></div><div class="d">지난 집하일 포함</div></div>'+
-  '<div class="kpi warn"><div class="l">간선출고중 (거점 도착 전)</div><div class="v">'+N('gk:tr','간선출고중 — 집하 후 배송 거점으로 이동 중',TR)+'<small>건</small></div><div class="d">오늘 집하 '+N('gk:tr0','간선출고중 · 오늘 집하',TR.filter(x=>(x.gd||x.rd)>=t0))+' · 하루 이상 '+N('gk:tr1','간선출고중 · 하루 이상 지남',TR.filter(x=>(x.gd||x.rd)<t0),'up')+'</div></div>'+
+  '<div class="kpi warn"><div class="l">간선출고중 (거점 도착 전)</div><div class="v">'+N('gk:tr','간선출고중 — 집하 후 배송 거점으로 이동 중',TR)+'<small>건</small></div><div class="d">오늘 집하 '+N('gk:tr0','간선출고중 · 오늘 집하',TR.filter(x=>(x.gd||x.rd)>=t0))+' · 집하 D+'+TR_LIM+' 도래 '+N('gk:tr1','간선 지연 — 간선출고중 · 집하일 D+'+TR_LIM+' 도래',S.trL,'up')+'</div></div>'+
   '<div class="kpi crit"><div class="l">기한 도래 · 기사출고 안 됨</div><div class="v">'+N('gk:no','기한 도래 · 기사출고 안 됨 (사전전화·기사출고 확인)',NO)+'<small>건</small></div><div class="d">오늘 기한 '+N('gk:no0','오늘 기한 · 기사출고 안 됨',NOt)+' · 기한 지남 '+N('gk:no1','기한 지남 · 기사출고 안 됨',NO.filter(x=>x.due<t0))+'</div></div>'+
   '<div class="kpi warn"><div class="l">미등록 운송장 (컴퓨존 미전달)</div><div class="v">'+(S.un?N2('gk:u','미등록 운송장',U.filter(u=>ust(u)==='open').length):'-')+'<small>건</small></div><div class="d">'+(S.un?'최근 30일 '+f(U.length)+'건 · 전달완료 '+f(U.filter(u=>ust(u)==='sent').length)+' · 등록됨 '+f(U.filter(u=>ust(u)==='reg').length):'조회 안 됨')+'</div></div></div>';
  {const t2=nextGD(t),D2=R0.filter(x=>x.gd===t2),cs=[...new Set(T0.concat(D2).filter(x=>!x.x).map(x=>x.c))].sort(cenOrder);
