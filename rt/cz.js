@@ -1,8 +1,10 @@
-/* 컴퓨존 진도 대시보드 v21 · 2026-12-15 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 컴퓨존 진도 대시보드 v22 · 2026-12-16 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function czdash(){
+// v21(대표 2026-12-15): 루티 권한 없는 외부인용 — PUB = 수집 PC에서 불러온 뒤 서버로 게시, VIEW = 외부 화면(서버 자료만 보여 줌). 같은 코드 하나로 그림
+const VIEW=window.__CZ_VIEW||null,PUB=window.__CZ_PUB||null;
 const RUN=Date.now()+Math.random();window.__czRun=RUN;if(window.__czT)clearInterval(window.__czT);const alive=()=>window.__czRun===RUN;
 // 컴퓨존 전용 진도 대시보드 — 접수일 기준, 준수기한 수도권(강서직영FDC) D+2 · 지방 D+3 (일요일·공휴일 제외 영업일)
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v21",VDATE="2026-12-15";
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v22",VDATE="2026-12-16";
 const MAXD=60,MAIN='강서직영FDC',SECOND='S-2-중앙';
 // v14(대표 2026-12-11): 기한 일수를 화면에서 고름(이 PC에 기억). 기본 수도권 D+2 · 지방 D+3
 let LIM_MAIN=2,LIM_LOCAL=3;const LIMS={m:[1,2,3],l:[2,3,4]};
@@ -37,12 +39,15 @@ const HOL0=['2026-01-01','2026-02-16','2026-02-17','2026-02-18','2026-03-02','20
 // v8: 토요일에 겹친 공휴일(현충일·광복절·개천절·설날·한글날·성탄절)을 추가. 예전에 저장한 목록에도 한 번 합쳐 넣음
 const REASONS=['재고 미도착','집하 지연','고객 부재·연락두절','고객 일정 변경','기사 일정 부족','주소·연락처 오류','상품 문제(파손·오배송)','기타'];
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('cz_'+k)||'null');localStorage.setItem('cz_'+k,JSON.stringify(v))}catch(e){return null}};
-const S={exp:LS('exp')||{},draft:LS('draft')||{},usel:new Set(),rows:[],from:'',to:'',center:LS('center')||'',meth:'',busy:false,err:'',last:null,min:LS('min')||0,next:0,seller:null,sname:'',hol:new Set(LS('hol')||HOL0),rec:LS('rec')||{},gas:LS('gas')||'',gk:LS('gk')||'',gsv:LS('gsv')||'',urec:LS('urec')||{},unTab:'open',unDay:'',pn:null,pnBack:[],pnBig:false,vrDay:'',vrW:{},unMsg:'',who:LS('who')||'',DD:{},accF:'all',accLate:false,info:'',sheetMsg:''};
+const S={vg:LS('vg')||'',tk:LS('tk')||'',tasks:LS('tasks')||[],tlogs:{},tf:{st:'open',type:''},exp:LS('exp')||{},draft:LS('draft')||{},usel:new Set(),rows:[],from:'',to:'',center:LS('center')||'',meth:'',busy:false,err:'',last:null,min:LS('min')||0,next:0,seller:null,sname:'',hol:new Set(LS('hol')||HOL0),rec:LS('rec')||{},gas:LS('gas')||'',gk:LS('gk')||'',gsv:LS('gsv')||'',urec:LS('urec')||{},unTab:'open',unDay:'',pn:null,pnBack:[],pnBig:false,vrDay:'',vrW:{},unMsg:'',who:LS('who')||'',DD:{},accF:'all',accLate:false,info:'',sheetMsg:''};
 // 기본 연결(2026-11-25 사용자 지정): 설정을 비워 두면 이 값을 씀
+const VGAS0=(x=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(x)?x:'')("https://script.google.com/macros/s/AKfycbwKdvoHfCgODRhppqwZG_bfGjH1oD6e2I07-tRsY34C7G2Euinaq2NYQPID5dMjkAw0/exec");
 const GAS0='https://script.google.com/macros/s/AKfycbwW7pbZKLC5jq46r087j6iChm0J8_CdkaBoaATkbJeEfRSYOSnRVQXLtDctlBnxotgB/exec',GSV0='https://docs.google.com/spreadsheets/d/12HjWhUcrD_B9E4DQFgBAPaZ6SWOr_Pej2VYzpBMBfVY/edit';
 const gasOk=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||''),isSheetUrl=u=>/^https:\/\/docs\.google\.com\/spreadsheets\/d\//.test(u||'');
 {const hv=LS('holv')||1;if(hv<HOLV){if(LS('hol')){if(hv<2)for(const d of HOL0)S.hol.add(d);for(const d of LABOR)S.hol.delete(d);LS('hol',[...S.hol].sort())}LS('holv',HOLV)}}
+if(!S.vg)S.vg=VGAS0;
 {if(isSheetUrl(S.gas)){if(!S.gsv)S.gsv=S.gas;S.gas=''}if(!S.gas)S.gas=GAS0;if(!S.gsv)S.gsv=GSV0;LS('gas',S.gas);LS('gsv',S.gsv)}
+if(VIEW){S.gas='';S.gsv='';S.min=10}
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NF=new Intl.NumberFormat('ko-KR'),f=n=>NF.format(Number(n)),pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
 // 날짜·시각: 시간대 표시(Z, +09:00 등)가 있으면 한국시간으로 바꿔서 자름, 없으면 그대로
@@ -93,16 +98,18 @@ async function loadExtra(run,to,base,pf){const fr=addD(to,-29),o={fr:fr};
  const xf=addD(fr,-1),exQ=base&&pf>=xf?(S.totp++,pull(base+'&from='+xf+'&to='+pf+'&dateType=receiptDate',run,'미등록 대조').then(a=>a.map(r=>String(r.externalWaybillNumber||'').trim()).filter(Boolean))):Promise.resolve([]);exQ.catch(()=>{});
  const unP=(async()=>{const pg=p=>run(()=>getJ('unregistered-waybill-scans?scannedDateFrom='+fr+'&scannedDateTo='+to+'&page='+p+'&size=1000'));const d=await pg(1),tp=Math.min(d.totalPages||1,20),rest=[];for(let p=2;p<=tp;p++)rest.push(pg(p));return [d,...await Promise.all(rest)].flatMap(d=>d.items||[])})();
  const vrP=run(()=>getJ('vendor-returns/shipments?page=1&size=500'));unP.catch(()=>{});vrP.catch(()=>{});
- try{o.un=await unP}catch(e){o.unErr=e.message}try{o.ext=await exQ}catch(e){if(e.message==='LOGIN')throw e;o.ext=[];o.extErr=1}try{o.vr=(await vrP).items||[]}catch(e){o.vrErr=e.message}return o}
-function applyExtra(o){S.un=null;S.vr=null;S.exErr='';
+ // v22(대표 2026-12-15): 컴퓨존에 최종 반품한 건(운송장상태 반품완료) — 접수일과 상관없이 처음부터 전부
+ const vcP=base?(S.totp++,pull(base+'&from=2025-01-01&to='+today()+'&dateType=receiptDate&waybillStatuses=VENDOR_RETURN_COMPLETED',run,'반품완료')):Promise.resolve(null);vcP.catch(()=>{});
+ try{o.un=await unP}catch(e){o.unErr=e.message}try{o.ext=await exQ}catch(e){if(e.message==='LOGIN')throw e;o.ext=[];o.extErr=1}try{o.vr=(await vrP).items||[]}catch(e){o.vrErr=e.message}try{o.vc=await vcP}catch(e){if(e.message==='LOGIN')throw e;o.vcErr=e.message}return o}
+function applyExtra(o){S.un=null;S.vr=null;S.exErr='';S.vrc=o.vc?o.vc.map(r=>({ext:String(r.externalWaybillNumber||''),wb:r.waybillNumber||'',on:r.orderNumber||'',m:r.serviceMethod||'',c:String(r.centerName||'').trim(),pn:r.productName||r.orderDisplayName||'',rd:d10(r.receiptDate),at:kst(r.workCompletedDate||r.updatedAt||'').slice(0,16).replace('T',' '),tn:r.vendorReturnTransportNumber||'',dst:r.vendorReturnDestination||''})).sort((a,b)=>String(b.at).localeCompare(String(a.at))):null;if(o.vcErr)S.exErr+='반품완료 조회 실패('+o.vcErr+') ';
  if(o.un){const ext=new Set(S.rows.map(x=>x.ext).filter(Boolean).concat(o.ext||[])),M=new Map();if(o.extErr)S.exErr+='기간 앞쪽 접수분을 못 불러와 사후 등록 운송장이 미전달로 보일 수 있습니다. ';for(const u of o.un){const v=String(u.scanValue1||'').trim();if(!v)continue;const q=M.get(v)||{v:v,n:0,first:u.scannedAt,last:u.scannedAt,gp:u.gatheringPlaceName||'',by:u.scannedByName||''};q.n++;if(String(u.scannedAt)<String(q.first))q.first=u.scannedAt;if(String(u.scannedAt)>String(q.last))q.last=u.scannedAt;M.set(v,q)}
   for(const x of S.rows)if(x.x&&x.cs==='pre'&&x.ext&&M.has(x.ext)){x.cs='unk';x.act=true;x.scan=1}S.un=[...M.values()].map(q=>Object.assign(q,{reg:ext.has(q.v),odd:!/^\d{10}$/.test(q.v),d:d10(q.first)})).sort((a,b)=>String(b.first).localeCompare(String(a.first)));S.unFrom=o.fr}else S.exErr+='미등록 운송장 조회 실패('+o.unErr+') ';
  if(o.vr)S.vr=o.vr.map(x=>({id:x.shipmentId,t:x.outboundAt||'',d:d10(x.outboundAt),n:x.waybillCount||0,st:x.statusName||x.status||'',no:x.transportNumber||'',dst:x.destination||'',done:d10(x.completedAt)}));else S.exErr+='반품 조회 실패('+o.vrErr+')'}
 function hsh(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function sig(){return hsh(today()+(new Date().getHours()>=CUT_GATHER)+'|'+S.err+'|'+S.warn+'|'+S.exErr+'|'+S.sheetMsg+'|'+S.rows.map(x=>x.id+x.w+x.o+x.wd+x.c+x.g+x.ws+x.od+x.ib+x.drv+x.m+(x.cs||'')+x.ext).join()+'|'+JSON.stringify(S.un)+JSON.stringify(S.vr)+JSON.stringify(S.rec)+JSON.stringify(S.urec))}
-async function load(auto){if(!alive())return;if(S.busy){if(!auto)S.again=true;return}S.again=false;S.busy=true;const fr=S.from,to=S.to;S.err='';S.warn='';S.donep=0;S.totp=0;stamp();$('#re').disabled=true;
+function sig(){return hsh(today()+(new Date().getHours()>=CUT_GATHER)+'|'+S.err+'|'+S.warn+'|'+S.exErr+'|'+S.sheetMsg+'|'+S.rows.map(x=>x.id+x.w+x.o+x.wd+x.c+x.g+x.ws+x.od+x.ib+x.drv+x.m+(x.cs||'')+x.ext).join()+'|'+JSON.stringify(S.un)+JSON.stringify(S.vr)+JSON.stringify(S.vrc)+JSON.stringify(S.rec)+JSON.stringify(S.urec)+JSON.stringify(S.tasks))}
+async function load(auto){if(!alive())return;if(VIEW)return viewLoad(auto);if(S.busy){if(!auto)S.again=true;return}S.again=false;S.busy=true;const fr=S.from,to=S.to;S.err='';S.warn='';S.donep=0;S.totp=0;stamp();$('#re').disabled=true;
  if(S.rows.length){if(!auto)$('#app').classList.add('dim')}else $('#app').innerHTML='<div class="ldf"><div class="ldbig"></div><h3>컴퓨존 주문을 불러오는 중입니다</h3><p>접수일 '+esc(fr)+' ~ '+esc(to)+'</p></div>';
- const sheetP=sheetLoad();
+ const sheetP=sheetLoad(),taskP=tlistLoad();
  try{let cached=false;if(!S.seller){const c=LS('seller');if(c&&c.id){S.seller=c.id;S.sname=c.name;cached=true}else{await findSeller();LS('seller',{id:S.seller,name:S.sname})}}
   const base='?driverUnassignedOnly=false&sellerIds='+encodeURIComponent(S.seller),run=pool(POOL);S.totp=3+OPEN.length;
   const exP=loadExtra(run,to,base,addD(fr,-1)),q1=base+'&from='+fr+'&to='+to+'&dateType=receiptDate',pf=addD(fr,-1);
@@ -119,14 +126,34 @@ async function load(auto){if(!alive())return;if(S.busy){if(!auto)S.again=true;re
   {const seen=LS('col')||{},lim=addD(today(),-MAXD);for(const x of M.values()){if(!x.x&&(x.col||x.od||x.ib||isDone(x.w)))seen[x.id]=x.rd||today();else if(x.x&&x.cs==='pre'&&seen[x.id]){x.cs='unk';x.act=true;x.seen=1}}for(const k in seen)if(seen[k]<lim)delete seen[k];LS('col',seen)}
   const L=[...M.values()].filter(x=>!ranged||x.rd<=to);for(const x of L)x.pre=x.rd<fr;
   S.rows=ranged?L.filter(x=>!x.pre||(!x.done&&!x.x)||x.act):L.filter(x=>x.rd>=fr&&x.rd<=to||(x.rd<fr&&((!x.done&&!x.x)||x.act)));for(const x of S.rows)x.pre=x.rd<fr;S.jk='';
-  S.ranged=ranged;S.vrW={};applyExtra(await exP);S.last=new Date();await sheetP}
+  S.ranged=ranged;S.vrW={};applyExtra(await exP);S.last=new Date();await sheetP;await taskP}
  catch(e){S.err=e.message==='LOGIN'?'로그인이 필요합니다. 루티 관리자 화면에서 다시 로그인한 뒤 [새로고침]을 눌러주세요.':e.message==='NOSELLER'?'판매처 목록에 컴퓨존이 없습니다. 컴퓨존 운용사 아이디로 로그인한 루티 화면에서 열어주세요.':'불러오기 실패: '+e.message}
  if(!alive())return;S.busy=false;S.info='';$('#re').disabled=false;$('#app').classList.remove('dim');arm();
  const g=sig();if(auto&&g===S.sig&&$('.kpis'))stamp();else draw();S.sig=g;
+ if(PUB)pubPost();
  if(S.again)load()}
+// v21: 수집 PC → 서버 게시. 수취인은 보내지 않음, 사고건 기록은 '원처 공유' 표시한 건의 예정일·지연사유만, 미등록 스캔한 사람 이름은 뺌
+async function pubPost(){const R={at:new Date().toISOString()};
+ try{if(S.err||!S.last)throw new Error(S.err||'불러오기 전');
+  const rows=S.rows.map(x=>{const y=Object.assign({},x);delete y.rc;delete y.lim;return y});
+  const rec={};for(const k in S.rec){const r=S.rec[k];if(r&&(r.sh===true||r.sh==='Y'||r.sh==='TRUE'))rec[k]={on:r.on||k,eta:r.eta||'',rs:r.rs||'',sh:true}}
+  const urec={};for(const k in S.urec||{}){const r=S.urec[k];if(r&&r.st)urec[k]={v:k,st:r.st}}
+  const snap={ver:VER,at:S.last.toISOString(),from:S.from,to:S.to,ranged:S.ranged,rows,un:S.un?S.un.map(u=>{const y=Object.assign({},u);delete y.by;return y}):null,unFrom:S.unFrom||'',vr:S.vr||null,vrc:S.vrc||null,cxPre:S.cxPre||0,warn:S.warn||'',exErr:S.exErr||'',sname:S.sname||'',lim:{m:LIM_MAIN,l:LIM_LOCAL},hol:[...S.hol],rec,urec};
+  const r=await fetch(PUB.gas,{method:'POST',body:JSON.stringify({a:'put',k:PUB.key,snap})});const j=await r.json();Object.assign(R,j,{n:rows.length})}
+ catch(e){R.ok=false;R.err=e.message;R.login=/로그인/.test(e.message)}
+ window.__CZ_PUB_RES=R}
+// v21: 외부 화면 — 서버에 게시된 자료로 그림(루티 접속 없음). 기한 일수·공휴일도 게시한 PC 기준
+async function viewLoad(auto){if(S.busy)return;S.busy=true;S.err='';stamp();
+ if(!S.rows.length)$('#app').innerHTML='<div class="ldf"><div class="ldbig"></div><h3>자료를 불러오는 중입니다</h3></div>';
+ try{const r=await fetch(VIEW.gas,{method:'POST',body:JSON.stringify({a:'snap',t:VIEW.tok})});const j=await r.json();
+  if(!j.ok){if(j.auth){S.busy=false;if(VIEW.onAuth)VIEW.onAuth(j.err);return}throw new Error(j.err||'자료 없음')}
+  const s=j.snap;if(s.lim&&LIMS.m.includes(s.lim.m)&&LIMS.l.includes(s.lim.l)){LIM_MAIN=s.lim.m;LIM_LOCAL=s.lim.l}if(Array.isArray(s.hol)){S.hol=new Set(s.hol);BDC.clear()}
+  S.rows=s.rows||[];for(const x of S.rows)x.lim=x.metro?LIM_MAIN:LIM_LOCAL;S.from=s.from;S.to=s.to;S.ranged=s.ranged;S.un=s.un;S.unFrom=s.unFrom;S.vr=s.vr;S.vrc=s.vrc||null;S.cxPre=s.cxPre;S.warn=s.warn||'';S.exErr=s.exErr||'';S.sname=s.sname||'컴퓨존';S.rec=s.rec||{};S.urec=s.urec||{};S.tasks=(s.tasks||[]).map(tNorm);S.last=new Date(s.at);S.vrW={};S.jk=''}
+ catch(e){S.err='자료를 불러오지 못했습니다('+e.message+'). 잠시 뒤 다시 엽니다.'}
+ if(!alive())return;S.busy=false;arm();const g=sig();if(auto&&g===S.sig&&$('.kpis'))stamp();else draw();S.sig=g}
 function arm(){S.next=S.min?Date.now()+S.min*60000:0}
 function stamp(){if(!alive())return;const el=$('#stamp');if(!el)return;if(S.busy){el.className='busy';el.innerHTML='<span class="ldsp"></span>'+esc(S.info||'불러오는 중');return}
- if(!S.last){el.className='';el.textContent='';return}const m=Math.floor((Date.now()-S.last)/60000);el.className=m>=30?'old':'';el.innerHTML='<i></i>최종 갱신 <span class="lut">'+p2(S.last.getHours())+':'+p2(S.last.getMinutes())+'</span><span class="ago">'+(m?m+'분 전':'방금')+'</span>'}
+ if(!S.last){el.className='';el.textContent='';return}const m=Math.floor((Date.now()-S.last)/60000);el.className=m>=30?'old':'';el.innerHTML='<i></i>'+(VIEW?'자료 기준 ':'최종 갱신 ')+'<span class="lut">'+p2(S.last.getHours())+':'+p2(S.last.getMinutes())+'</span><span class="ago">'+(m?m+'분 전':'방금')+'</span>'}
 // ---------- 사고건 기록 (구글시트 또는 이 PC) ----------
 function lts2(v){const d=new Date(v||'');return isNaN(d)?String(v||''):new Date(d.getTime()+9*36e5).toISOString().slice(0,16).replace('T',' ')}
 function lts(v){if(!v)return '';const d=new Date(v);if(isNaN(d))return String(v).slice(5,16).replace('T',' ');const p=x=>String(x).padStart(2,'0');return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
@@ -135,6 +162,50 @@ function gsvOk(u){return /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]+/
 function sheetLink(){return gsvOk(S.gsv)?'<a class="sho" href="'+esc(S.gsv)+'" target="_blank" rel="noopener">시트 열기 ↗</a>':''}
 async function sheetLoad(){S.sheetMsg='';S.sheetOk=false;if(!S.gas)return;const uP=usheetLoad();try{const r=await fetch(S.gas+'?a=list&k='+encodeURIComponent(S.gk));const j=await r.json();if(!j.ok)throw new Error(j.error||'응답 오류');
   const seen=new Set();for(const x of j.rows||[]){x.on=String(x.on||'').trim();if(!x.on)continue;seen.add(x.on);x.eta=dOnly(x.eta);x.rd=dOnly(x.rd);x.due=dOnly(x.due);if(x.ts){const t=new Date(String(x.ts).replace(' ','T'));x.ts=isNaN(t)?String(x.ts):t.toISOString()}x.sh=x.sh===true||x.sh==='Y'||x.sh==='TRUE';const o=S.rec[x.on];if(!o||String(x.ts||'')>=String(o.ts||''))S.rec[x.on]=x}for(const k in S.rec)if(!seen.has(k)&&!S.rec[k].pend)delete S.rec[k];LS('rec',S.rec);S.sheetMsg='구글시트 연결됨 · 사고건 기록 '+(j.rows||[]).filter(x=>!/^U:/.test(x.on)).length+'건';S.sheetOk=true;const um=await uP;if(um){S.sheetMsg+=um;S.sheetOk=false}}catch(e){S.sheetMsg='구글시트를 읽지 못했습니다('+e.message+'). 이 PC에 저장된 기록만 보입니다.'}}
+// v22(대표 2026-12-15): 처리할 일 — 파손 회수·반품, 클레임 추적 등. 외부 공유 서버(s1.1)에 저장(대표 결정). 쓰기는 공유 서버 키(TASK_KEY, PC마다 설정)
+const tPost=async o=>{const r=await fetch(S.vg,{method:'POST',body:JSON.stringify(o)});const j=await r.json();if(!j.ok)throw new Error(j.err||j.error||'응답 오류');return j};
+const TTYPES=['파손 회수·반품','클레임','오배송','기타'],TSTS=['접수','진행 중','반품 대기','보류','완료'],TSC={'진행 중':'warn','반품 대기':'warn','완료':'ok'};
+const tNorm=x=>Object.assign(x,{id:String(x.id||'').trim(),at:dOnly(x.at)||String(x.at||'').slice(0,10),due:dOnly(x.due),done:dOnly(x.done),sh:x.sh===true||x.sh==='Y'||x.sh==='TRUE',st:x.st||'접수'});
+async function tlistLoad(){if(VIEW||!S.vg||!S.tk)return;S.tErr='';try{const j=await tPost({a:'tlist',k:S.tk});if(!j.rows)throw new Error('서버를 s1.1 로 바꿔야 합니다');
+ S.tasks=j.rows.map(tNorm).filter(x=>x.id);S.tlogs={};for(const l of j.logs||[]){(S.tlogs[l.id]=S.tlogs[l.id]||[]).push(l)}LS('tasks',S.tasks)}catch(e){S.tErr=e.message}}
+function taskSection(){if(!VIEW&&!S.vg)return '';const T=S.tasks||[],t0=today();if(VIEW&&!T.length)return '';const tf=S.tf;
+ const L=T.filter(x=>(tf.st==='open'?x.st!=='완료':tf.st==='all'||x.st===tf.st)&&(!tf.type||x.type===tf.type)).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||String(a.due||'9999').localeCompare(String(b.due||'9999'))||String(b.id).localeCompare(String(a.id),'ko',{numeric:true}));
+ const bt=(k,v,lab)=>'<button data-tf="'+k+'|'+esc(v)+'"'+(tf[k]===v?' class="on"':'')+'>'+lab+'</button>',cn=fn=>T.filter(fn).length;
+ return '<section id="tks"><h2>처리할 일 <small>'+(VIEW?'타이어케어가 공유한 할 일 · 읽기 전용':'파손 회수·반품, 클레임 추적 등 — 외부 공유 서버에 저장 · 상태를 바꾸거나 메모를 남기면 기록이 쌓임 · \'공유\' 표시한 것만 컴퓨존 화면에 보임')+'</small></h2>'+
+  (!VIEW&&!S.tk?'<div class="msg inf">처리할 일을 보고 저장하려면 맨 아래 [설정]에 <b>공유 서버 키</b>를 한 번 넣어 주세요.</div>':'')+(S.tErr?'<div class="msg inf">처리할 일을 읽지 못했습니다('+esc(S.tErr)+')</div>':'')+
+  '<div class="fbar" style="padding-top:0"><span>상태</span>'+bt('st','open','안 끝난 것 '+cn(x=>x.st!=='완료'))+TSTS.map(s=>bt('st',s,s+' '+cn(x=>x.st===s))).join('')+bt('st','all','전체')+'<span style="margin-left:14px">유형</span>'+bt('type','','전체')+TTYPES.map(s=>bt('type',s,s)).join('')+(VIEW||!S.tk?'':'<button class="tnew" data-tnew="1">+ 새 할 일</button>')+'</div>'+
+  (L.length?'<div class="tw"><table class="tkt"><thead><tr><th>번호</th><th>등록일</th><th>유형</th><th>운송장번호(외부)</th><th>주문번호</th><th>거점</th><th>상품</th><th>내용</th><th>상태</th>'+(VIEW?'':'<th>담당</th>')+'<th>기한</th><th>최근 기록</th>'+(VIEW?'':'<th>공유</th>')+'</tr></thead><tbody>'+
+   L.map(x=>'<tr'+(VIEW?'':' class="clk" data-tid="'+esc(x.id)+'"')+'><td><b>'+esc(x.id)+'</b></td><td>'+esc((x.at||'').slice(5))+'</td><td>'+esc(x.type||'-')+'</td><td><b>'+esc(x.ext||'-')+'</b></td><td>'+esc(x.on||'-')+'</td><td>'+esc(x.c||'-')+'</td><td>'+esc(x.pn||'-')+'</td><td class="tx">'+esc(x.body||'')+'</td><td><span class="pill '+(TSC[x.st]||'')+'">'+esc(x.st)+'</span></td>'+(VIEW?'':'<td>'+esc(x.who||'-')+'</td>')+
+    '<td>'+(x.due?esc(x.due.slice(5))+(x.st!=='완료'&&x.due<t0?' <b class="cr">지남</b>':x.st!=='완료'&&x.due===t0?' <b class="wn">오늘</b>':''):'-')+'</td><td class="tx">'+esc(x.last||'')+'</td>'+(VIEW?'':'<td>'+(x.sh?'<span class="pill acc" title="외부 화면(컴퓨존)에 보임">공유</span>':'')+'</td>')+'</tr>').join('')+'</tbody></table></div>':'<p class="note">'+(T.length?'고른 조건에 맞는 할 일이 없습니다.':'아직 등록된 할 일이 없습니다. [+ 새 할 일]로 등록합니다.')+'</p>')+'</section>'}
+// 할 일 창(새로 등록·상세): #app 밖에 띄워 자동 새로고침에도 입력이 남음
+function tFind(v){v=String(v||'').trim();if(!v)return null;return S.rows.find(x=>x.ext===v||x.on===v||x.wb===v)||(S.vrc||[]).find(x=>x.ext===v||x.on===v||x.wb===v)||null}
+function tModal(id){const o=id?Object.assign({},(S.tasks||[]).find(x=>x.id===id)||{}):{type:TTYPES[0],st:'접수',sh:false};const old=$('#tmd');if(old)old.remove();
+ const lg=id?(S.tlogs[id]||[]).slice().sort((a,b)=>String(b.ts).localeCompare(String(a.ts))):[];
+ const op=(L,v)=>L.map(s=>'<option'+(s===v?' selected':'')+'>'+esc(s)+'</option>').join('');
+ document.body.insertAdjacentHTML('beforeend','<div id="tmd"><form class="tbx"><h3>'+(id?esc(id)+' · '+esc(o.type||''):'새 할 일')+'</h3><div class="tg">'+
+  '<b>유형</b><div><select name="type">'+op(TTYPES,o.type)+'</select></div>'+
+  '<b>운송장번호(외부)</b><div><input name="ext" value="'+esc(o.ext||'')+'" placeholder="운송장번호(외부)·주문번호·운송장번호"> <span class="tl0" id="tlk"></span></div>'+
+  '<b>내용</b><div><textarea name="body" rows="3">'+esc(o.body||'')+'</textarea></div>'+
+  '<b>담당</b><div><input name="who" value="'+esc(o.who||'')+'" style="width:160px"></div><b>기한</b><div><input type="date" name="due" value="'+esc(o.due||'')+'"></div>'+
+  '<b>상태</b><div><select name="st">'+op(TSTS,o.st)+'</select></div>'+
+  '<b>컴퓨존 공유</b><div><label><input type="checkbox" name="sh"'+(o.sh?' checked':'')+'> 외부 화면(컴퓨존)에 보이기 <small class="ut">(담당·기록자 이름은 안 보임)</small></label></div>'+
+  '<b>이번 기록</b><div><input name="note" placeholder="예) 12-15 컴퓨존 CS에 사진 전달" style="width:100%"></div>'+
+  '<b>기록자</b><div><input name="by" value="'+esc(S.who||'')+'" style="width:160px" placeholder="이름"></div></div>'+
+  (lg.length?'<div class="tlg"><b>진행 기록</b>'+lg.map(l=>'<div><span class="ut">'+esc(lts(l.ts))+' · '+esc(l.by||'-')+'</span> <span class="pill '+(TSC[l.st]||'')+'">'+esc(l.st||'')+'</span> '+esc(l.note||'')+'</div>').join('')+'</div>':'')+
+  '<p class="tms" id="tms"></p><div class="tbt"><button type="button" data-tx="1">닫기</button> <button class="sv">저장</button></div></form></div>');
+ const F=$('#tmd form'),E=n=>F.elements[n];const lk=()=>{const x=tFind(E('ext').value);$('#tlk').innerHTML=x?'<span style="color:var(--good)">✓ '+esc(x.on)+' · '+esc(x.c)+' · '+esc(x.pn||'')+' · '+esc(WS[x.w]||x.w||(x.tn?'반품완료':''))+'</span>':E('ext').value.trim()?'<span class="ut">대시보드 기간 안에서 못 찾음(그대로 저장됨)</span>':''};lk();E('ext').oninput=lk;
+ $('#tmd [data-tx]').onclick=()=>$('#tmd').remove();
+ F.onsubmit=async e=>{e.preventDefault();const by=E('by').value.trim();if(!by){$('#tms').textContent='기록자 이름을 넣어 주세요';E('by').focus();return}S.who=by;LS('who',by);
+  const x=tFind(E('ext').value),t=Object.assign({},o,{type:E('type').value,ext:E('ext').value.trim(),body:E('body').value.trim(),who:E('who').value.trim(),due:E('due').value,st:E('st').value,sh:E('sh').checked});
+  if(x){if(x.ext&&t.ext!==x.ext&&(t.ext===x.on||t.ext===x.wb))t.ext=x.ext;t.on=x.on;t.c=x.c;t.pn=x.pn}if(!t.body&&!t.ext){$('#tms').textContent='내용이나 운송장번호를 넣어 주세요';return}
+  if(!id)t.by=by;t.done=t.st==='완료'?(o.done||today()):'';
+  const chg=[];if(!id)chg.push('등록');else{if(o.st!==t.st)chg.push(o.st+' → '+t.st);if((o.due||'')!==(t.due||''))chg.push('기한 '+(t.due||'없음'));if((o.who||'')!==(t.who||''))chg.push('담당 '+(t.who||'없음'))}
+  const note=[chg.join(', '),E('note').value.trim()].filter(Boolean).join(' · ');if(id&&!note&&JSON.stringify(o)===JSON.stringify(Object.assign({},o,t))){$('#tmd').remove();return}
+  const b=F.querySelector('.sv');b.disabled=true;$('#tms').textContent='저장 중…';
+  try{const j=await tPost({a:'tsave',k:S.tk,task:t,note:note||'수정',who:by});
+   t.id=j.id;t.ts=j.ts;if(j.last)t.last=j.last;if(!t.at)t.at=today();const i=S.tasks.findIndex(z=>z.id===t.id);if(i>=0)S.tasks[i]=t;else S.tasks.push(t);LS('tasks',S.tasks);(S.tlogs[t.id]=S.tlogs[t.id]||[]).push({id:t.id,ts:j.ts,by,st:t.st,note:note||'수정'});
+   $('#tmd').remove();draw()}catch(err){b.disabled=false;$('#tms').textContent='저장하지 못했습니다: '+err.message}};
+ (id?E('note'):E('ext')).focus()}
 async function usheetLoad(){if(!S.gas)return;try{const r=await fetch(S.gas+'?a=ulist&k='+encodeURIComponent(S.gk));const j=await r.json();if(!j.ok)throw new Error(j.error||'응답 오류');if(!j.rows)return ' · 미등록운송장 탭은 Apps Script v4로 바꿔야 시트에 저장됩니다';
   const seen=new Set();for(const x of j.rows){const v=String(x.v||'').trim();if(!v)continue;seen.add(v);if(x.ts){const t=new Date(String(x.ts).replace(' ','T'));x.ts=isNaN(t)?String(x.ts):t.toISOString()}const o=S.urec[v];if(!o||String(x.ts||'')>=String(o.ts||''))S.urec[v]=Object.assign(x,{v:v})}for(const k in S.urec)if(!seen.has(k)&&!S.urec[k].pend)delete S.urec[k];LS('urec',S.urec)}catch(e){}}
 async function uSave(items){for(const it of items){S.urec[it.v]=it}LS('urec',S.urec);if(!S.gas)return '이 PC에 저장됨(구글시트 미연결)';
@@ -192,11 +263,14 @@ body.pnbig #pane{height:86vh}body.pnon main{padding-bottom:calc(46vh + 24px)}bod
 .ubar .per{margin-left:4px}.ubar .ub{border-radius:6px}.ubar .ub.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.unt td{vertical-align:middle}
 .acct .sv{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.acct .by{font-size:11px;color:var(--mute);display:block}.acct .sm{font-size:11px;color:var(--good)}
 .cfg{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 12px;align-items:start;max-width:900px}.cfg label{font-weight:600;padding-top:4px}.cfg input{width:100%}.cfg textarea{width:100%;height:70px;font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#tmd{position:fixed;inset:0;z-index:60;background:rgba(10,12,30,.45);display:flex;align-items:center;justify-content:center;padding:20px}.tbx{background:var(--bg);border-radius:12px;padding:20px 24px;width:660px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}.tbx h3{margin:0 0 12px}.tg{display:grid;grid-template-columns:120px minmax(0,1fr);gap:9px 12px;align-items:center}.tg textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--bg);color:var(--ink)}.tbt{text-align:right;margin-top:10px}.tbt .sv{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}.tms{color:var(--crit);min-height:16px;margin:8px 0 0}.tlg{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:12.5px}.tlg div{padding:3px 0}.tkt td.tx{text-align:left;white-space:normal;min-width:160px;max-width:300px}.tkt tr.clk{cursor:pointer}.tkt tr.clk:hover td{background:var(--soft)}.fbar .tnew{margin-left:auto;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}b.cr{color:var(--crit)}b.wn{color:var(--warn)}
+body.czv header label:not(.cv),body.czv #csv,body.czv #re{display:none}body.czv #stamp{font-size:13.5px}
 .chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.chk div{background:var(--sub);border-radius:8px;padding:8px 10px}.chk b{display:block;font-size:17px}.chk small{color:var(--mute);font-size:11px}
 `;
 document.title='컴퓨존 진도 대시보드';const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 const t0=today();S.to=t0;S.from=addD(t0,-13);
-document.body.innerHTML='<header><b>컴퓨존 진도 현황</b><span class="ver">'+VER+' · '+VDATE+'</span><label>접수일 <input type="date" id="df"> ~ <input type="date" id="dt"></label><label>거점 <select id="cen"><option value="">전체</option></select></label><label title="기한 = 접수일 + 영업일(일요일·공휴일 제외). 이 PC에 기억">기한 수도권 <select id="lm">'+LIMS.m.map(k=>'<option value="'+k+'">D+'+k+'</option>').join('')+'</select> 지방 <select id="ll">'+LIMS.l.map(k=>'<option value="'+k+'">D+'+k+'</option>').join('')+'</select></label><span id="stamp"></span><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><button id="csv">사고건 엑셀</button><button id="re" class="pri">새로고침</button></header><main id="app"></main>';
+if(VIEW)document.body.classList.add('czv');document.title=VIEW?'컴퓨존 배송 진도':document.title;
+document.body.innerHTML='<header><b>'+(VIEW?'컴퓨존 배송 진도':'컴퓨존 진도 현황')+'</b><span class="ver">'+VER+' · '+VDATE+(VIEW?' · 타이어케어 제공 · 읽기 전용':'')+'</span><label>접수일 <input type="date" id="df"> ~ <input type="date" id="dt"></label><label class="cv">거점 <select id="cen"><option value="">전체</option></select></label><label title="기한 = 접수일 + 영업일(일요일·공휴일 제외). 이 PC에 기억">기한 수도권 <select id="lm">'+LIMS.m.map(k=>'<option value="'+k+'">D+'+k+'</option>').join('')+'</select> 지방 <select id="ll">'+LIMS.l.map(k=>'<option value="'+k+'">D+'+k+'</option>').join('')+'</select></label><span id="stamp"></span><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><button id="csv">사고건 엑셀</button><button id="re" class="pri">새로고침</button>'+(VIEW?'<button id="lo">로그아웃</button>':'')+'</header><main id="app"></main>';
 $('#df').value=S.from;$('#dt').value=S.to;$('#iv').value=String(S.min);
 {const l=LS('lim')||{};if(LIMS.m.includes(l.m))LIM_MAIN=l.m;if(LIMS.l.includes(l.l))LIM_LOCAL=l.l}$('#lm').value=String(LIM_MAIN);$('#ll').value=String(LIM_LOCAL);
 function onLim(){LIM_MAIN=+$('#lm').value;LIM_LOCAL=+$('#ll').value;LS('lim',{m:LIM_MAIN,l:LIM_LOCAL});for(const x of S.rows||[])x.lim=x.metro?LIM_MAIN:LIM_LOCAL;S.jk=null;draw()}
@@ -227,7 +301,7 @@ function todoBar(ca,cu,ro,ov){const ch=(k,lab,rows,cls,tip)=>{S.DD[k]={l:lab,row
    '<tr class="tot"><td>계</td>'+COL.map(c=>'<td class="r">'+N('pb:*:'+c[0],COL.find(z=>z[0]===c[0])[1]+' · 문제 건',PB.filter(x=>stg(x)===c[0]))+'</td>').join('')+'<td class="r">'+N('pb:all','문제 건 전체',PB)+'</td></tr></tbody></table>'+
    '<div class="pbl"><span><i class="sw pno"></i>빨간 바탕 = 기사출고 안 됨 '+N('td:no','기사출고 안 됨 (기한 도래) — 사전전화·기사출고 확인',S.noL||[])+'건</span><span><i class="sw ptr"></i>노란 테 = 간선 지연(집하 D+'+TR_LIM+' 도래) '+N('td:tr','간선 지연 (간선출고중 · 집하일 D+'+TR_LIM+' 도래)',S.trL||[])+'건</span><span>사고 줄 = 사고 '+N('td:ov','사고 (기한초과 미완료)',ov)+'건</span></div></div>'}
  const uo=S.un?(S.un||[]).filter(u=>ust(u)==='open').length:0;
- return '<div class="todo"><span class="tl">지금 볼 것</span>'+ch('td:cx','집하 후 취소 조치 (배송 보류·반품)',ca,cu.length?'crit':'warn','컴퓨존이 취소했는데 이미 집하된 건'+(cu.length?' · 기사 출고·완료 뒤 '+cu.length+'건':''))+ch('td:pb','문제 건 (사고·기사출고 안 됨·간선 지연, 겹침 없이)',PB,'crit','사고·기사출고 안 됨·간선 지연을 합쳐 한 건씩 센 수 — 아래 표에서 어디에 있는지')+ch('td:m','집하누락',S.missL||[],'crit')+(uo?'<a class="chip warn" href="#un" data-uo="open" title="미등록 운송장 중 컴퓨존에 전달 안 한 것">미전달<b>'+f(uo)+'</b></a>':'<span class="chip ok">미전달 0</span>')+(ro.length?ch('td:rv','변심회수 기한초과',ro,'crit'):'')+'</div>'+mx}
+ return '<div class="todo"><span class="tl">지금 볼 것</span>'+ch('td:cx','집하 후 취소 조치 (배송 보류·반품)',ca,cu.length?'crit':'warn','컴퓨존이 취소했는데 이미 집하된 건'+(cu.length?' · 기사 출고·완료 뒤 '+cu.length+'건':''))+ch('td:pb','문제 건 (사고·기사출고 안 됨·간선 지연, 겹침 없이)',PB,'crit','사고·기사출고 안 됨·간선 지연을 합쳐 한 건씩 센 수 — 아래 표에서 어디에 있는지')+ch('td:m','집하누락',S.missL||[],'crit')+(uo?(VIEW?'<span class="chip warn" title="미등록 운송장 중 컴퓨존에 전달 안 한 것">미전달<b>'+f(uo)+'</b></span>':'<a class="chip warn" href="#un" data-uo="open" title="미등록 운송장 중 컴퓨존에 전달 안 한 것">미전달<b>'+f(uo)+'</b></a>'):'<span class="chip ok">미전달 0</span>')+(ro.length?ch('td:rv','변심회수 기한초과',ro,'crit'):'')+(()=>{const T=(S.tasks||[]).filter(x=>x.st!=='완료');if(!T.length||(!S.vg&&!VIEW))return '';const od=T.filter(x=>x.due&&x.due<today()).length;return '<a class="chip '+(od?'crit':'warn')+'" href="#tks" title="안 끝난 처리할 일">처리할 일<b>'+f(T.length)+'</b>'+(od?'<small style="margin-left:5px">기한 지남 '+od+'</small>':'')+'</a>'})()+'</div>'+mx}
 // v16(대표 2026-12-11, 제안 4): 보조 구역은 제목 + 요약 한 줄로 접어 둠(눌러 펼침, PC마다 기억)
 function fold(html,k,sum){const m=html.match(/^<section([^>]*)><h2>([\s\S]*?)<\/h2>([\s\S]*)<\/section>$/);if(!m)return html;return '<section'+m[1]+' class="fold"><details data-fold="'+k+'"'+(S.exp['f:'+k]?' open':'')+'><summary><h2>'+m[2]+'</h2><span class="fsum">'+sum+'</span></summary>'+m[3]+'</details></section>'}
 function N(key,label,rows,cls){S.DD[key]={l:label,rows:rows};if(!rows.length)return '<span class="z">·</span>';return '<button class="num'+(cls?' '+cls:'')+(S.pn&&S.pn.t==='dd'&&S.pn.k===key?' on':'')+'" data-dd="'+esc(key)+'">'+f(rows.length)+'</button>'}
@@ -273,10 +347,10 @@ function draw(){if(!alive())return;S.DD={};const app=$('#app');
  h+=fold('<section><h2>집하일자 × 집하지 수량 <small>집하일자 = 접수일 기준(최근 7일 표시) · 집하지 = 주문의 집하지명</small></h2><div class="tw"><table><thead><tr><th>집하지명</th>'+gd.map(d=>'<th>'+wd(d)+'</th>').join('')+'<th>그 이전</th><th>계</th><th>완료</th><th>진도율</th><th>사고</th></tr></thead><tbody>'+
   gs.map(g=>gr(g,A.filter(x=>(x.g||'(집하지 없음)')===g),'g:'+g)).join('')+gr('합계',A,'g:*','tot')+'</tbody></table></div></section>','g','집하지 '+gs.length+'곳 · '+gs.slice(0,3).map(g=>esc(g)+' '+f(gcnt.get(g))).join(' · '));
  {const tt=[];if(S.cxN)tt.push('취소조치 '+S.cxN);if(ov.length)tt.push('사고 '+accOrd.size);if(S.gMiss)tt.push('집하누락 '+S.gMiss);if(S.noOut)tt.push('미출고 '+S.noOut);if(S.trN)tt.push('간선 '+S.trN);document.title=(tt.length?'('+tt.join(' · ')+') ':'')+'컴퓨존 진도'}
- S.lastOv=ov;S.lastDl=dl;S.lastAll=A;h+=accSection(ov,dl);
- h+=chkSection();
+ S.lastOv=ov;S.lastDl=dl;S.lastAll=A;h+=VIEW?accShare(ov):accSection(ov,dl);
+ if(!VIEW)h+=chkSection();
  const pb0=$('#pane .pb'),sig0=pb0&&pb0.dataset.sig,top0=pb0?pb0.scrollTop:0,wy=window.scrollY;
- h=h.replace('%%TODO%%',()=>todoBar(ca,cu,ro,ov));
+ h=h.replace('%%TODO%%',()=>todoBar(ca,cu,ro,ov)+taskSection());
  app.innerHTML='<div>'+h+'</div>'+paneHtml();bind();bindPane();const pb1=$('#pane .pb');if(pb1&&sig0&&pb1.dataset.sig===sig0)pb1.scrollTop=top0;if(Math.abs(window.scrollY-wy)>2)window.scrollTo(0,wy)}
 function gatherSection(V){const now=new Date(),t0=today(),hr=now.getHours(),noG=offG(t0),t=noG?nextGD(t0):t0;const due=g=>g<t0||(g===t0&&hr>=CUT_GATHER);
  const R0=V.filter(x=>x.gd&&!x.pre&&!x.rv&&!x.re),R=R0,days=[...new Set(R.map(x=>x.gd).concat(R0.filter(x=>!x.x&&!x.ok).map(x=>x.gd)).concat((S.vr||[]).map(v=>v.d).filter(d=>d&&d>=addD(t0,-10)&&d<=t0)))].sort().reverse().slice(0,9);
@@ -312,15 +386,21 @@ function gatherSection(V){const now=new Date(),t0=today(),hr=now.getHours(),noG=
   (()=>{const P=V.filter(x=>x.pre&&!x.x);return P.length?'<tr><td>이전 미완료<span class="sub">~ '+addD(S.from,-1)+'</span></td><td class="z" colspan="6">·</td><td class="gb">'+N('r:pre','이전 접수 미완료',P)+'</td><td colspan="5"></td><td>'+N('r:pre:o','이전 미완료',P.filter(x=>!x.done))+'</td><td>'+N('r:pre:a','이전 접수 · 사고',P.filter(x=>!x.done&&x.st==='ov'),'up')+'</td><td class="gb z" colspan="2">·</td></tr>':''})()+
   '</tbody></table></div><p class="note">변심회수는 집하가 아니라(거점에서 고객에게서 회수 → 컴퓨존 반품) 집하 현황에서 모두 뺍니다 — 아래 변심회수 현황에서 봅니다. 승인 대기 = 주문 접수 승인 관리에 남아 있는 집하대기 건. 집하완료 = 지금 운송장상태가 \'집하완료\'인 건(집하입고 전 단계). 집하입고 = 운송장이 접수확정을 지난 건 중 집하완료가 아닌 것. 집하율 = (집하완료+집하입고) ÷ 집하 예정. 숫자를 누르면 화면 아래 세부 목록에 열립니다(집하누락 목록도 위 [집하누락] 숫자로).</p></div>';
  h+='</section>';
- h+=unSection(U);h+=vrSection();return h}
+ if(!VIEW)h+=unSection(U);h+=vrSection();return h}
 function pick(o,ks){for(const k of ks){if(o&&o[k]!=null&&o[k]!=='')return typeof o[k]==='object'?(o[k].name||o[k].label||JSON.stringify(o[k])):o[k]}return ''}
 const VWC=[['운송장번호',['waybillNumber','externalWaybillNumber','waybillNo','trackingNumber']],['주문번호',['orderNumber','orderNo']],['상품',['productName','itemName','goodsName']],['작업유형',['serviceMethodName','serviceMethod','workTypeName','orderTypeName']],['구분·사유',['returnReasonName','returnReason','reasonName','reason','returnTypeName','returnType']],['상태',['statusName','waybillStatusName','status','waybillStatus']]];
 function vrWaybills(id){const W=S.vrW[id];if(W==null)return '<p class="note">운송장 불러오는 중…</p>';if(typeof W==='string')return '<p class="msg">'+esc(W)+'</p>';if(!W.length)return '<p class="note">운송장이 없습니다.</p>';
  const cols=VWC.filter(c=>W.some(w=>pick(w,c[1])!==''));if(!cols.length)return '<p class="note">항목 이름을 알 수 없어 원본을 보여 드립니다.</p><pre style="font-size:11px;white-space:pre-wrap">'+esc(JSON.stringify(W.slice(0,3),null,1))+'</pre>';
  return '<table class="vrw"><thead><tr><th>#</th>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+W.slice(0,500).map((w,i)=>'<tr><td class="r">'+(i+1)+'</td>'+cols.map(c=>'<td>'+esc(WS[pick(w,c[1])]||pick(w,c[1]))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(W.length>500?'<p class="note">500건만 표시</p>':'')}
-async function vrLoad(id){if(S.vrW[id]!=null&&typeof S.vrW[id]!=='string')return;S.vrW[id]=null;try{let all=[],p=1,tp=1;do{const d=await getJ('vendor-returns/shipments/'+id+'/waybills?page='+p+'&size=500');const a=Array.isArray(d)?d:(d.items||d.waybills||d.content||[]);all.push(...a);tp=Array.isArray(d)?1:Math.min(d.totalPages||1,10);p++}while(p<=tp);S.vrW[id]=all}catch(e){S.vrW[id]='운송장 조회 실패('+e.message+')'}if(S.pn&&S.pn.t==='vrw'&&String(S.pn.id)===String(id))drawPane()}
-function vrSection(){if(!S.vr)return '';const V=S.vr,n=V.reduce((a,v)=>a+v.n,0),last=V.map(v=>v.t).sort().pop();
- return '<section id="vrs"><h2>반품 <small>취소·고객 회수품을 컴퓨존에 반품 출고한 내역</small></h2><div class="usum"><span>반품 출고 <b>'+f(V.length)+'</b>회</span><span>운송장 <b>'+f(n)+'</b>건</span>'+(last?'<span>마지막 출고 <b>'+esc(lts(last))+'</b></span>':'')+'<button data-vrd="" class="'+(S.pn&&/^vr/.test(S.pn.t)?'on':'')+'">목록 보기 ▾</button></div></section>'}
+async function vrLoad(id){if(VIEW){S.vrW[id]='외부 화면에서는 반품 운송장 목록을 볼 수 없습니다. 타이어케어에 문의해 주세요.';return}if(S.vrW[id]!=null&&typeof S.vrW[id]!=='string')return;S.vrW[id]=null;try{let all=[],p=1,tp=1;do{const d=await getJ('vendor-returns/shipments/'+id+'/waybills?page='+p+'&size=500');const a=Array.isArray(d)?d:(d.items||d.waybills||d.content||[]);all.push(...a);tp=Array.isArray(d)?1:Math.min(d.totalPages||1,10);p++}while(p<=tp);S.vrW[id]=all}catch(e){S.vrW[id]='운송장 조회 실패('+e.message+')'}if(S.pn&&S.pn.t==='vrw'&&String(S.pn.id)===String(id))drawPane()}
+function vrSection(){if(!S.vr&&!S.vrc)return '';const V=S.vr||[],n=V.reduce((a,v)=>a+v.n,0),last=V.map(v=>v.t).sort().pop();
+ const C=S.vrc||[],m0=today().slice(0,7),m1=addD(m0+'-01',-1).slice(0,7);
+ return '<section id="vrs"><h2>반품 <small>취소·고객 회수품을 컴퓨존에 반품 출고한 내역</small></h2>'+(S.vr?'<div class="usum"><span>반품 출고 <b>'+f(V.length)+'</b>회</span><span>운송장 <b>'+f(n)+'</b>건</span>'+(last?'<span>마지막 출고 <b>'+esc(lts(last))+'</b></span>':'')+'<button data-vrd="" class="'+(S.pn&&/^vrw?$/.test(S.pn.t)?'on':'')+'">목록 보기 ▾</button></div>':'')+
+  (S.vrc?'<div class="usum"><span>컴퓨존 <b>최종 반품 완료</b> <small class="ut">(운송장상태 반품완료 · 접수일과 상관없이 전부)</small> <b>'+f(C.length)+'</b>건</span><span>이번 달 <b>'+f(C.filter(x=>x.at.slice(0,7)===m0).length)+'</b> · 지난달 <b>'+f(C.filter(x=>x.at.slice(0,7)===m1).length)+'</b></span>'+(C.length?'<button data-vrc="1" class="'+(S.pn&&S.pn.t==='vrc'?'on':'')+'">목록 보기 ▾</button>':'')+'</div>':'')+'</section>'}
+// v22: 반품완료 운송장 목록
+function vrcPane(){const C=S.vrc||[];if(!C.length)return '<p class="note">반품완료 건이 없습니다.</p>';
+ return '<table class="acct"><thead><tr><th>반품 완료일</th><th>운송장번호(외부)</th><th>운송장번호</th><th>주문번호</th><th>작업유형</th><th>거점</th><th>접수일</th><th>반품 운송번호</th><th>도착지</th><th>상품</th></tr></thead><tbody>'+
+  C.map(x=>'<tr><td>'+esc(x.at||'-')+'</td><td><b>'+esc(x.ext||'-')+'</b></td><td>'+esc(x.wb||'-')+'</td><td>'+esc(x.on||'-')+'</td><td>'+esc(x.m||'-')+'</td><td>'+esc(x.c||'-')+'</td><td>'+esc(x.rd||'-')+'</td><td>'+esc(x.tn||'-')+'</td><td>'+esc(x.dst||'-')+'</td><td>'+esc(x.pn||'-')+'</td></tr>').join('')+'</tbody></table>'}
 function vrPane(){const V=S.vr.slice().sort((a,b)=>String(b.t).localeCompare(String(a.t))),L=S.vrDay?V.filter(v=>v.d===S.vrDay):V;
  let h=S.vrDay?'<div class="pf"><span class="pl">출고일</span><button data-vrd="" class="">전체</button><button class="on">'+wd(S.vrDay)+'</button></div>':'';
  if(!L.length)return h+'<p class="note">해당하는 반품 출고가 없습니다.</p>';
@@ -329,27 +409,28 @@ function vrPane(){const V=S.vr.slice().sort((a,b)=>String(b.t).localeCompare(Str
 // ---------- 하단 세부 패널: 모든 세부 목록을 한 곳에 ----------
 // 패널만 다시 그림(본문 사고건 표 등은 그대로 → 빠르고 입력·스크롤 유지)
 function syncOn(){const app=$('#app'),p=S.pn;app.querySelectorAll('.num.on,.usum button.on').forEach(e=>{if(!e.closest('#pane'))e.classList.remove('on')});if(!p)return;
- if(p.t==='dd'){const e=[...app.querySelectorAll('[data-dd]')].find(e=>e.dataset.dd===p.k&&!e.closest('#pane'));if(e)e.classList.add('on')}else if(p.t==='un'){const e=$('#un button[data-uo]');if(e)e.classList.add('on')}else{const e=$('#vrs button[data-vrd]');if(e)e.classList.add('on');if(S.vrDay){const a=[...app.querySelectorAll('a[data-vrd]')].find(a=>a.dataset.vrd===S.vrDay);if(a)a.classList.add('num','on')}}}
+ if(p.t==='dd'){const e=[...app.querySelectorAll('[data-dd]')].find(e=>e.dataset.dd===p.k&&!e.closest('#pane'));if(e)e.classList.add('on')}else if(p.t==='un'){const e=$('#un button[data-uo]');if(e)e.classList.add('on')}else if(p.t==='vrc'){const e=$('#vrs button[data-vrc]');if(e)e.classList.add('on')}else{const e=$('#vrs button[data-vrd]');if(e)e.classList.add('on');if(S.vrDay){const a=[...app.querySelectorAll('a[data-vrd]')].find(a=>a.dataset.vrd===S.vrDay);if(a)a.classList.add('num','on')}}}
 function drawPane(){if(!alive())return;const app=$('#app'),old=$('#pane'),pb0=old&&old.querySelector('.pb'),sig0=pb0&&pb0.dataset.sig,top0=pb0?pb0.scrollTop:0,h=paneHtml();
  if(old){if(h)old.outerHTML=h;else old.remove()}else if(h)app.insertAdjacentHTML('beforeend',h);
  const P=$('#pane');if(P){const pb=P.querySelector('.pb');if(sig0&&pb.dataset.sig===sig0)pb.scrollTop=top0;bind(P);bindPane()}syncOn()}
 function openPane(p,push){if(!S.pn||S.pn.t!==p.t||S.pn.k!==p.k||S.pn.id!==p.id)S.ps=null;if(push!==false&&S.pn&&(S.pn.t!==p.t||S.pn.k!==p.k||S.pn.id!==p.id))S.pnBack.push(S.pn);if(push===false)S.pnBack=[];S.pn=p;if(p.t==='vrw')vrLoad(p.id);drawPane()}
 function paneHtml(){const p=S.pn;document.body.classList.toggle('pnon',!!p);document.body.classList.toggle('pnbig',!!(p&&S.pnBig));if(!p)return '';let t='',sub='',act='',body='';
  if(p.t==='dd'){const d=S.DD[p.k];if(!d){S.pn=null;document.body.classList.remove('pnon');return ''}const L=psort(d.rows.slice().sort((a,b)=>(b.ov||0)-(a.ov||0)||a.rd.localeCompare(b.rd))),MX=500;t='운송장 내역 · '+d.l;sub='운송장 '+f(L.length)+'건'+(L.length>MX?' · 앞의 '+MX+'건 표시':'')+(S.ps?' · '+PSH[S.ps.i]+(S.ps.d>0?' 오름차순':' 내림차순'):'');act='<button data-pa="cp">운송장번호(외부) 복사</button>';
-  body='<table class="dtt"><thead><tr>'+PSH.map((n,i)=>'<th><button class="srt'+(S.ps&&S.ps.i===i?' on':'')+'" data-ps="'+i+'" title="눌러서 정렬: 오름차순 → 내림차순 → 기본 순서">'+n+'<i>'+(S.ps&&S.ps.i===i?(S.ps.d>0?'▲':'▼'):'↕')+'</i></button></th>').join('')+'</tr></thead><tbody>'+L.slice(0,MX).map(x=>'<tr><td><b>'+esc(x.ext||'-')+'</b></td><td>'+esc(x.wb||'-')+'</td><td>'+esc(x.on)+'</td><td>'+esc(x.c)+'</td><td>'+esc(x.g||'-')+'</td><td>'+esc(x.m)+'</td><td>'+esc(x.rd)+'</td><td>'+esc(x.due||'-')+'</td><td>'+stp(x)+'</td><td>'+esc(OS[x.o]||x.o||'-')+'</td><td>'+wsTag(x.w)+'</td><td>'+esc(x.drv||'-')+'</td><td>'+esc(x.ad||'-')+'</td><td>'+esc(x.od||'-')+'</td><td>'+esc(x.wd||'-')+'</td><td>'+esc(x.rc||'-')+'</td><td style="max-width:260px;overflow:hidden;text-overflow:ellipsis">'+esc(x.pn||'-')+'</td></tr>').join('')+'</tbody></table>'}
+  body='<table class="dtt"><thead><tr>'+PSH.map((n,i)=>VIEW&&i===RCI?'':'<th><button class="srt'+(S.ps&&S.ps.i===i?' on':'')+'" data-ps="'+i+'" title="눌러서 정렬: 오름차순 → 내림차순 → 기본 순서">'+n+'<i>'+(S.ps&&S.ps.i===i?(S.ps.d>0?'▲':'▼'):'↕')+'</i></button></th>').join('')+'</tr></thead><tbody>'+L.slice(0,MX).map(x=>'<tr><td><b>'+esc(x.ext||'-')+'</b></td><td>'+esc(x.wb||'-')+'</td><td>'+esc(x.on)+'</td><td>'+esc(x.c)+'</td><td>'+esc(x.g||'-')+'</td><td>'+esc(x.m)+'</td><td>'+esc(x.rd)+'</td><td>'+esc(x.due||'-')+'</td><td>'+stp(x)+'</td><td>'+esc(OS[x.o]||x.o||'-')+'</td><td>'+wsTag(x.w)+'</td><td>'+esc(x.drv||'-')+'</td><td>'+esc(x.ad||'-')+'</td><td>'+esc(x.od||'-')+'</td><td>'+esc(x.wd||'-')+'</td>'+(VIEW?'':'<td>'+esc(x.rc||'-')+'</td>')+'<td style="max-width:260px;overflow:hidden;text-overflow:ellipsis">'+esc(x.pn||'-')+'</td></tr>').join('')+'</tbody></table>'}
  else if(p.t==='un'){const U=S.un||[];t='미등록 운송장 · 컴퓨존 전달';sub='최근 30일 '+f(U.length)+'건 · 미전달 '+f(U.filter(u=>ust(u)==='open').length);act=sheetLink();body=unPane(U)}
  else if(/^vr/.test(p.t)&&!S.vr){t='반품';sub='';body='<p class="msg">반품을 불러오지 못했습니다. [새로고침]을 눌러 주세요.</p>'}
+ else if(p.t==='vrc'){const C=S.vrc||[];t='컴퓨존 최종 반품 완료';sub='운송장 '+f(C.length)+'건';act=C.length?'<button data-pa="cpc">운송장번호(외부) 복사</button>':'';body=vrcPane()}
  else if(p.t==='vr'){const V=S.vr||[];t='반품';sub=f(V.length)+'회 · 운송장 '+f(V.reduce((a,v)=>a+v.n,0))+'건';body=vrPane()}
  else if(p.t==='vrw'){const v=(S.vr||[]).find(x=>String(x.id)===String(p.id))||{};t='반품 › '+(v.no||'운송번호 없음');sub='출고 '+lts(v.t)+' · '+(v.dst||'-')+' · 운송장 '+f(v.n||0)+'건 · '+(v.st||'');act=Array.isArray(S.vrW[p.id])?'<button data-pa="cpv">운송장번호 복사</button>':'';body=vrWaybills(p.id)}
  return '<div id="pane" role="region" aria-label="세부 목록"><div class="ph">'+(S.pnBack.length?'<button data-pa="back" title="이전 목록">← 뒤로</button>':'')+'<b>'+esc(t)+'</b><small>'+esc(sub)+'</small><span class="sp"></span>'+act+'<button data-pa="big">'+(S.pnBig?'⤡ 작게':'⤢ 크게')+'</button><button data-pa="x" title="닫기 (Esc)">✕ 닫기</button></div><div class="pb" data-sig="'+esc([p.t,p.k||'',p.id||'',S.unTab,S.unDay,S.vrDay].join('|'))+'">'+body+'</div></div>'}
 // v19(대표 2026-12-14, 주문현황 v67과 같은 방식): 상세 목록 제목을 눌러 오름차순 → 내림차순 → 기본 순서. 빈 값은 방향과 상관없이 맨 아래. 다른 목록을 열면 기본 순서로
-const PSH=['운송장번호(외부)','운송장번호','주문번호','거점','집하지','작업유형','접수일','기한','판정','주문상태','운송장상태','배정 기사','기사배정일','출고일','완료일','수취인','상품'];
+const RCI=15;const PSH=['운송장번호(외부)','운송장번호','주문번호','거점','집하지','작업유형','접수일','기한','판정','주문상태','운송장상태','배정 기사','기사배정일','출고일','완료일','수취인','상품'];
 const PSK=[x=>x.ext,x=>x.wb,x=>x.on,x=>x.c,x=>x.g,x=>x.m,x=>x.rd,x=>x.due,x=>x.st==='ov'||x.st==='dl'?1000+(x.ov||0):({td:500,in:100,dn:10,nd:5,cx:1})[x.st]||0,x=>OS[x.o]||x.o,x=>WS[x.w]||x.w,x=>x.drv,x=>x.ad,x=>x.od,x=>x.wd,x=>x.rc,x=>x.pn];
 function psort(L){const p=S.ps;if(!p||!PSK[p.i])return L;const k=PSK[p.i],v=r=>{const x=k(r);return x==null?'':typeof x==='number'?x:String(x).trim()};return L.map((r,j)=>[v(r),j,r]).sort((a,b)=>(a[0]==='')-(b[0]==='')||p.d*(typeof a[0]==='number'&&typeof b[0]==='number'?a[0]-b[0]:String(a[0]).localeCompare(String(b[0]),'ko',{numeric:true}))||a[1]-b[1]).map(x=>x[2])}
 function bindPane(){const P=$('#pane');if(!P)return;
  P.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ps;S.ps=!S.ps||S.ps.i!==i?{i:i,d:1}:S.ps.d>0?{i:i,d:-1}:null;drawPane()});
  P.querySelectorAll('[data-pa]').forEach(b=>b.onclick=e=>{const a=b.dataset.pa;if(a==='x'){S.pn=null;S.pnBack=[];drawPane()}else if(a==='big'){S.pnBig=!S.pnBig;drawPane()}else if(a==='back'){S.pn=S.pnBack.pop()||null;S.ps=null;drawPane()}
-  else if(a==='cp'||a==='cpv'){const t=(a==='cp'?psort(S.DD[S.pn.k].rows.slice().sort((a,b)=>(b.ov||0)-(a.ov||0)||a.rd.localeCompare(b.rd))).map(x=>x.ext):(S.vrW[S.pn.id]||[]).map(w=>pick(w,VWC[0][1]))).filter(Boolean).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>b.textContent='복사됨',()=>b.textContent='복사 실패')}});
+  else if(a==='cp'||a==='cpv'||a==='cpc'){const t=(a==='cpc'?(S.vrc||[]).map(x=>x.ext):a==='cp'?psort(S.DD[S.pn.k].rows.slice().sort((a,b)=>(b.ov||0)-(a.ov||0)||a.rd.localeCompare(b.rd))).map(x=>x.ext):(S.vrW[S.pn.id]||[]).map(w=>pick(w,VWC[0][1]))).filter(Boolean).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>b.textContent='복사됨',()=>b.textContent='복사 실패')}});
  P.querySelectorAll('tr.clk').forEach(r=>r.onclick=()=>openPane({t:'vrw',id:r.dataset.vid}))}
 document.addEventListener('keydown',e=>{if(alive()&&e.key==='Escape'&&S.pn){S.pn=null;S.pnBack=[];drawPane()}});
 function N2(k,l,c){return c?'<a class="num" href="#un" data-uday="">'+f(c)+'</a>':'<span class="z">·</span>'}
@@ -371,6 +452,10 @@ function unPane(U){const D=S.unDay?U.filter(u=>u.d===S.unDay):U,tab=S.unTab,K=['
 function rate(a,b){const p=pct(a,b);return b?'<span class="rate"><i><u style="width:'+Math.min(100,p)+'%"></u></i>'+p+'%</span>':'<span class="z">·</span>'}
 // ---------- 사고건 관리 ----------
 function drawAcc(){const el=$('#acc');if(!el||!S.lastOv)return draw();const wy=window.scrollY;el.outerHTML=accSection(S.lastOv,S.lastDl);bind($('#acc'));syncOn();if(Math.abs(window.scrollY-wy)>2)window.scrollTo(0,wy)}
+// v21: 외부 화면용 사고건 — 사내 기록 중 '원처 공유'로 표시한 건의 예정일·지연사유만(읽기 전용)
+function accShare(ov){const m=new Map();for(const x of ov){const k=x.on||x.id;if(!m.has(k))m.set(k,x)}const G=[...m.values()].sort((a,b)=>(b.ov||0)-(a.ov||0)),sh=G.filter(x=>S.rec[x.on]);
+ return '<section id="accv"><h2>사고건 — 예정일·지연사유 <small>기한이 지난 주문 '+f(G.length)+'건 중 타이어케어가 공유한 '+f(sh.length)+'건</small></h2>'+(sh.length?'<div class="tw"><table><thead><tr><th>운송장번호(외부)</th><th>주문번호</th><th>거점</th><th>기한</th><th>판정</th><th>예정일</th><th>지연사유</th></tr></thead><tbody>'+
+  sh.map(x=>{const r=S.rec[x.on];return '<tr><td><b>'+esc(x.ext||'-')+'</b></td><td>'+esc(x.on)+'</td><td>'+esc(x.c)+'</td><td>'+esc(x.due||'-')+'</td><td>'+stp(x)+'</td><td>'+esc(r.eta||'-')+'</td><td style="text-align:left">'+esc(r.rs||'-')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="note">공유된 사고건 기록이 없습니다.</p>')+'</section>'}
 function accGroups(ov,dl){const rows=S.accLate?ov.concat(dl):ov;const m=new Map();for(const x of rows){const k=x.on||x.wb;if(!m.has(k))m.set(k,[]);m.get(k).push(x)}
  return [...m.entries()].map(([on,L])=>{const w=L.slice().sort((a,b)=>b.ov-a.ov)[0];return {on:on,L:L,x:w}}).sort((a,b)=>cenOrder(a.x.c,b.x.c)||b.x.ov-a.x.ov||a.x.rd.localeCompare(b.x.rd))}
 function accSection(ov,dl){let G=accGroups(ov,dl);const n=G.length,nr=G.filter(g=>S.rec[g.on]).length;
@@ -393,8 +478,8 @@ function cxSection(V){const C=V.filter(x=>x.x&&x.cs),A=C.filter(x=>x.act),E=C.fi
  let h='<section id="cxs"><h2>집하 후 취소 — 조치 필요 <small>거점·작업유형 선택과 관계없이 전체 · 컴퓨존이 취소했는데 실물이 이미 집하된 건 · 배송 보류 또는 컴퓨존 반품 · 컴퓨존 반품(반품완료)이 되면 자동으로 종결</small></h2>';
  h+='<div class="cxk">'+[['out','crit'],['dlv','crit'],['hub','warn'],['unk','warn']].map(([s,c])=>'<div class="'+c+'"><small>'+CXN[s]+'</small><b>'+N('cx:'+s,'집하 후 취소 · '+CXN[s],k(s),c==='crit'?'up':'')+'</b></div>').join('')+
   '<div class="ok"><small>종결 · 조치 없음</small><b>'+N('cx:end','종결 · 조치 없음 (컴퓨존 반품 완료 + 집하일 지난 집하 전 취소 중 주문·운송장 모두 취소)',E.concat(P2c))+'</b><small>반품 완료 '+f(E.length)+' · 집하 전 취소 '+f(P2c.length)+'</small></div><div><small>'+wd(gt)+' 집하분 중 집하 전 취소</small><b>'+N('cx:pre',wd(gt)+' 집하분 · 집하 전 취소(집하하지 않음)',P)+'</b></div><div><small>집하일 지난 집하 전 취소 · 취소 처리 안 끝남</small><b>'+N('cx:pre2','집하일 지난 집하 전 취소 · 주문 또는 운송장이 아직 취소 완료 아님(실제로 집하하지 않았는지 확인)',P2r)+'</b></div></div>';
- h+=L.length?'<div class="tw"><table class="cxt"><thead><tr><th>단계 · 할 일</th><th>운송장번호(외부)</th><th>운송장번호</th><th>주문번호</th><th>작업유형</th><th>거점</th><th>배정 기사</th><th>주문상태</th><th>운송장상태</th><th>접수일</th><th>출고일</th><th>수취인</th><th>상품</th></tr></thead><tbody>'+
-  L.slice(0,MX).map(x=>'<tr'+(x.cs==='out'||x.cs==='dlv'?' class="cr"':'')+'><td>'+stp(x)+'<span class="sub">'+esc(cxDo(x))+(x.seen?' · 전에 집하 확인됨(이 PC 기록)':x.scan?' · 미등록 스캔 기록 있음':'')+'</span></td><td><b>'+esc(x.ext||'-')+'</b></td><td>'+esc(x.wb||'-')+'</td><td>'+esc(x.on)+'</td><td>'+esc(x.m||'-')+'</td><td>'+esc(x.c)+'</td><td>'+esc(x.drv||'-')+'</td><td>'+esc(OS[x.o]||x.o||'-')+'</td><td>'+wsTag(x.w)+(x.ws&&x.ws!==x.w&&WS[x.ws]?'<span class="sub">'+esc(WS[x.ws])+'</span>':'')+'</td><td>'+esc(x.rd)+(x.pre?'<span class="sub">기간 이전</span>':'')+'</td><td>'+esc(x.od||'-')+'</td><td>'+esc(x.rc||'-')+'</td><td class="pn">'+esc(x.pn||'-')+'</td></tr>').join('')+'</tbody></table></div>'+(L.length>MX?'<p class="note">앞의 '+MX+'건만 표시 · 위 단계 숫자를 누르면 전체를 아래 목록에서 봅니다.</p>':'')
+ h+=L.length?'<div class="tw"><table class="cxt"><thead><tr><th>단계 · 할 일</th><th>운송장번호(외부)</th><th>운송장번호</th><th>주문번호</th><th>작업유형</th><th>거점</th><th>배정 기사</th><th>주문상태</th><th>운송장상태</th><th>접수일</th><th>출고일</th>'+(VIEW?'':'<th>수취인</th>')+'<th>상품</th></tr></thead><tbody>'+
+  L.slice(0,MX).map(x=>'<tr'+(x.cs==='out'||x.cs==='dlv'?' class="cr"':'')+'><td>'+stp(x)+'<span class="sub">'+esc(cxDo(x))+(x.seen?' · 전에 집하 확인됨(이 PC 기록)':x.scan?' · 미등록 스캔 기록 있음':'')+'</span></td><td><b>'+esc(x.ext||'-')+'</b></td><td>'+esc(x.wb||'-')+'</td><td>'+esc(x.on)+'</td><td>'+esc(x.m||'-')+'</td><td>'+esc(x.c)+'</td><td>'+esc(x.drv||'-')+'</td><td>'+esc(OS[x.o]||x.o||'-')+'</td><td>'+wsTag(x.w)+(x.ws&&x.ws!==x.w&&WS[x.ws]?'<span class="sub">'+esc(WS[x.ws])+'</span>':'')+'</td><td>'+esc(x.rd)+(x.pre?'<span class="sub">기간 이전</span>':'')+'</td><td>'+esc(x.od||'-')+'</td>'+(VIEW?'':'<td>'+esc(x.rc||'-')+'</td>')+'<td class="pn">'+esc(x.pn||'-')+'</td></tr>').join('')+'</tbody></table></div>'+(L.length>MX?'<p class="note">앞의 '+MX+'건만 표시 · 위 단계 숫자를 누르면 전체를 아래 목록에서 봅니다.</p>':'')
   :'<p class="note okn">✓ 지금 조치할 집하 후 취소건이 없습니다.</p>';
  return h+'<p class="note">단계: 기사 출고 후 = 기사가 싣고 나간 뒤 취소(배송 중지 연락) · 완료 후 = 배송(회수)까지 끝난 뒤 취소 · 센터 보관 중 = 집하입고~기사출고대기 · 집하 기록 있음 = 운송장이 취소로 바뀌었지만 입고일이 남아 있음. 집하 전 취소는 조치 목록에 넣지 않습니다. 오늘 집하분은 집하하지 않도록 숫자로 보여 주고, 집하일이 지난 건은 조회 시점에 주문상태와 운송장상태가 모두 취소면 종결로 셉니다(취소 처리가 덜 끝난 건만 따로 표시).</p></section>'}
 function rvSection(V){const R=V.filter(x=>x.rv&&!x.x);if(!R.length)return S.meth||!V.length?'':'<section id="rvs"><h2>변심회수 현황</h2><p class="note">변심회수로 판단된 건이 없습니다. 실제로 변심회수가 있는데 0건이면 맨 아래 데이터 점검의 "작업유형 값"을 알려 주세요.</p></section>';const t1=nextBD(today());
@@ -423,9 +508,14 @@ function chkSection(){const A=S.rows.filter(x=>!x.x);const unk=[...new Set(S.row
   '<div><small>한글 표기가 없는 상태 코드</small><b>'+(unk.length?esc(unk.join(', ')):'없음')+'</b><small>알려 주시면 이름을 붙입니다</small></div><div><small>휴무일(일요일 외)</small><b>'+S.hol.size+'일</b><small>아래 설정에서 수정</small></div></div></section>','chk','알 수 없는 상태 코드 '+(unk.length?'<b class="cr">'+unk.length+'</b>':'없음')+' · 집하지명 빈 건 '+f(A.filter(x=>!x.g).length)+' · 센터 미지정 '+f(A.filter(x=>x.c==='센터 미지정').length))+
   '<section><h2>설정</h2><div class="cfg"><label>구글시트 연결 주소</label><div><input id="gas" value="'+esc(S.gas)+'" placeholder="https://script.google.com/macros/s/…/exec"><p class="note">Apps Script 배포 주소(script.google.com/…/exec). 기본값이 들어 있어 보통 고칠 필요가 없습니다. 비우고 저장하면 기본값으로 돌아갑니다.</p></div>'+
   '<label>연결 키</label><div><input id="gk" value="'+esc(S.gk)+'" placeholder="Apps Script에 정한 키(없으면 비움)"><p class="note">PC마다 한 번 넣습니다. 이 값만 직접 입력하면 됩니다.</p></div>'+
+  '<label>외부 공유 서버 주소</label><div><input id="vg" value="'+esc(S.vg)+'" placeholder="https://script.google.com/macros/s/…/exec"><p class="note">처리할 일 저장·컴퓨존 공유 서버. 비우고 저장하면 기본값으로 돌아갑니다.</p></div>'+
+  '<label>공유 서버 키</label><div><input id="tk" value="'+esc(S.tk)+'" placeholder="서버의 TASK_KEY"><p class="note">처리할 일을 보고 저장하는 사내용 키. PC마다 한 번 넣습니다.</p></div>'+
   '<label>구글시트 보기 주소</label><div><input id="gsv" value="'+esc(S.gsv)+'" placeholder="https://docs.google.com/spreadsheets/d/…/edit"><p class="note">[시트 열기] 버튼이 여는 시트 주소(docs.google.com/…). 기본값이 들어 있습니다. 시트를 볼 권한이 있는 구글 계정으로 열립니다.</p></div>'+
   '<label>공휴일(일요일 외 휴무)</label><div><textarea id="hol">'+[...S.hol].sort().join('\n')+'</textarea><p class="note">한 줄에 날짜 하나(YYYY-MM-DD). 기본값은 2026~2027 공휴일·대체공휴일 추정 목록이라 한 번 확인해 주세요.</p></div><label></label><div><button id="cfgs">설정 저장</button> <button id="holr">공휴일 기본값으로</button></div></div></section>'}
 function bind(root){const app=root||$('#app');
+ app.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.tf.split('|');S.tf[k]=v;draw()});
+ app.querySelectorAll('[data-tnew]').forEach(b=>b.onclick=()=>tModal(null));
+ app.querySelectorAll('tr[data-tid]').forEach(r=>r.onclick=()=>tModal(r.dataset.tid));
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.meth=b.dataset.m;draw()});
  app.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>openPane({t:'dd',k:b.dataset.dd}));
  const expApply=()=>app.querySelectorAll('tr[data-grp]').forEach(t=>t.hidden=!S.exp[t.dataset.grp]||(S.exp.po&&!!t.dataset.ok));
@@ -433,6 +523,7 @@ function bind(root){const app=root||$('#app');
  app.querySelectorAll('[data-po]').forEach(b=>b.onclick=()=>{S.exp.po=!S.exp.po;LS('exp',S.exp);expApply();app.querySelectorAll('[data-po]').forEach(x=>x.classList.toggle('on',!!S.exp.po))});
  app.querySelectorAll('details[data-fold]').forEach(d=>d.ontoggle=()=>{S.exp['f:'+d.dataset.fold]=d.open;LS('exp',S.exp)});
  app.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{S.accF=b.dataset.af;drawAcc()});
+ app.querySelectorAll('[data-vrc]').forEach(a=>a.onclick=e=>{e.preventDefault();openPane({t:'vrc'},!(S.pn&&S.pn.t==='vrc'))});
  app.querySelectorAll('[data-vrd]').forEach(a=>a.onclick=e=>{e.preventDefault();S.vrDay=a.dataset.vrd;const L=(S.vr||[]).filter(v=>v.d===S.vrDay);if(S.vrDay&&L.length===1){S.pnBack=[{t:'vr'}];S.pn=null;openPane({t:'vrw',id:L[0].id},true)}else openPane({t:'vr'},!(S.pn&&/^vr/.test(S.pn.t)))});
  app.querySelectorAll('[data-uo]').forEach(a=>a.onclick=e=>{e.preventDefault();S.unTab=a.dataset.uo;S.unDay='';S.unMsg='';openPane({t:'un'},false)});
  app.querySelectorAll('[data-ut]').forEach(b=>b.onclick=()=>{S.unTab=b.dataset.ut;S.unMsg='';S.usel.clear();drawPane()});
@@ -454,13 +545,13 @@ function bind(root){const app=root||$('#app');
   const x=S.rows.filter(y=>(y.on||y.wb)===on&&!y.x).sort((a,b)=>(b.ov||0)-(a.ov||0))[0]||{};Object.assign(rec,{rd:x.rd,due:x.due,c:x.c,g:x.g,m:x.m,drv:x.drv,st:WS[x.w]||x.w,ov:x.ov});
   b.disabled=true;sm.textContent='저장 중…';await flushPend();const msg=await saveRec(on,rec);delete S.draft[on];LS('draft',S.draft);S.accMsg={on:on,m:msg};draw()});
  const cs=$('#cfgs');if(cs)cs.onclick=()=>{let g=$('#gas').value.trim(),gv=$('#gsv').value.trim();if(isSheetUrl(g)){if(!gv)gv=g;g='';alert('연결 주소 칸에 시트 주소(docs.google.com)가 들어 있어 기본 연결 주소로 바꿨습니다. 시트 주소는 "구글시트 보기 주소" 칸에 씁니다.')}else if(g&&!gasOk(g)){alert('구글시트 연결 주소는 https://script.google.com/macros/s/…/exec 형식이어야 합니다.');return}
-  if(gv&&!gsvOk(gv)){alert('구글시트 보기 주소는 https://docs.google.com/spreadsheets/d/ 로 시작해야 합니다.');return}S.gas=g||GAS0;S.gsv=gv||GSV0;S.gk=$('#gk').value.trim();LS('gas',S.gas);LS('gk',S.gk);LS('gsv',S.gsv);const hs=$('#hol').value.split(/\s+/).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x));S.hol=new Set(hs);LS('hol',hs);BDC.clear();S.jk='';sheetLoad().then(draw)};
+  if(gv&&!gsvOk(gv)){alert('구글시트 보기 주소는 https://docs.google.com/spreadsheets/d/ 로 시작해야 합니다.');return}S.gas=g||GAS0;S.gsv=gv||GSV0;S.gk=$('#gk').value.trim();S.vg=$('#vg').value.trim()||VGAS0;S.tk=$('#tk').value.trim();LS('vg',S.vg);LS('tk',S.tk);tlistLoad().then(draw);LS('gas',S.gas);LS('gk',S.gk);LS('gsv',S.gsv);const hs=$('#hol').value.split(/\s+/).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x));S.hol=new Set(hs);LS('hol',hs);BDC.clear();S.jk='';sheetLoad().then(draw)};
  const hr=$('#holr');if(hr)hr.onclick=()=>{S.hol=new Set(HOL0);LS('hol',HOL0);BDC.clear();S.jk='';draw()}}
-$('#csv').onclick=csv;
+$('#csv').onclick=csv;if(VIEW&&$('#lo'))$('#lo').onclick=()=>{if(VIEW.logout)VIEW.logout()};
 load();
 }
 
-if(location.host!=='admin.flowfix.co.kr'){alert('루티 관리자 화면(admin.flowfix.co.kr)에 컴퓨존 아이디로 로그인한 탭에서 눌러주세요.');return}
+if(location.host!=='admin.flowfix.co.kr'&&!window.__CZ_VIEW){alert('루티 관리자 화면(admin.flowfix.co.kr)에 컴퓨존 아이디로 로그인한 탭에서 눌러주세요.');return}
 var w=window.__CZ_SAME_TAB?window:(window.__CZ_W||window.open('','czDash'));window.__CZ_W=null;
 if(!w){alert('팝업이 차단되었습니다. 주소창 오른쪽의 팝업 차단 아이콘에서 허용한 뒤 다시 눌러주세요.');return}
 var ic=(document.querySelector('link[rel~="icon"]')||{}).href||(location.origin+'/favicon.ico');

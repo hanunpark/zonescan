@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>컴퓨존 배송 진도</title>
+<!-- 컴퓨존 배송 진도 외부 공유 화면 v22 · 2026-12-16 — 루티 권한 없는 외부인용. 자료는 타이어케어 서버(Apps Script)에 게시된 것만 받음 -->
+<style>body{margin:0;font:15px -apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;background:#f4f5f8;color:#171a26}
+.lg{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;box-sizing:border-box}.bx{background:#fff;padding:36px 40px;border-radius:14px;box-shadow:0 4px 20px #0001;width:340px;max-width:100%;text-align:center}
+.bx h1{font-size:20px;margin:0}.bx p{color:#888;margin:6px 0 22px;font-size:13px}.bx input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #ccd;border-radius:8px;font:inherit}
+.bx button{margin-top:12px;width:100%;padding:11px;border:0;border-radius:8px;background:#3355ee;color:#fff;font:inherit;font-weight:700;cursor:pointer}.bx button:disabled{opacity:.5}
+.er{color:#c0302f;font-size:13px;min-height:18px;margin-top:10px}.ft{color:#999;font-size:12px;margin-top:14px}</style></head>
+<body><div class="lg" id="lg" hidden><form class="bx" id="f"><h1>컴퓨존 배송 진도</h1><p>타이어케어 제공 · 읽기 전용</p><input type="password" id="pw" placeholder="공용 비밀번호" autocomplete="current-password" required><button id="go">보기</button><div class="er" id="er"></div><div class="ft">비밀번호는 타이어케어 담당자에게 받으세요 · 한 번 넣으면 30일 유지<br>v22 · 2026-12-16</div></form></div>
+<script>
+(function(){var GAS='https://script.google.com/macros/s/AKfycbwKdvoHfCgODRhppqwZG_bfGjH1oD6e2I07-tRsY34C7G2Euinaq2NYQPID5dMjkAw0/exec',K='czv_tk',C='czv_code';
+var $=function(i){return document.getElementById(i)};
+function out(){try{localStorage.removeItem(K)}catch(e){}location.reload()}
+function showLogin(msg){$('lg').hidden=false;$('er').textContent=msg||'';$('pw').focus()}
+async function start(tk){
+ window.__CZ_VIEW={gas:GAS,tok:tk,onAuth:out,logout:out};window.__CZ_SAME_TAB=true;
+ var c=null;try{var r=await fetch('rt/cz.js?t='+Date.now(),{cache:'no-store'});if(r.ok){c=await r.text();if(c.indexOf('컴퓨존 진도 대시보드')<0)c=null;else try{localStorage.setItem(C,c)}catch(e){}}}catch(e){}
+ if(!c){try{c=localStorage.getItem(C)}catch(e){}}
+ if(!c){$('lg').hidden=false;$('er').textContent='화면을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.';return}
+ (0,eval)(c)}
+$('f').onsubmit=async function(e){e.preventDefault();var b=$('go');b.disabled=true;$('er').textContent='';
+ try{var r=await fetch(GAS,{method:'POST',body:JSON.stringify({a:'login',pw:$('pw').value})});var j=await r.json();
+  if(j.ok&&j.tk){try{localStorage.setItem(K,j.tk)}catch(e){}$('lg').hidden=true;start(j.tk)}else{$('er').textContent=j.err||'로그인 실패'}}
+ catch(x){$('er').textContent='서버에 연결하지 못했습니다'}b.disabled=false};
+var tk=null;try{tk=localStorage.getItem(K)}catch(e){}
+if(GAS.indexOf('https://script.google.com/')!==0){showLogin('서버 주소가 아직 설정되지 않았습니다')}else if(tk)start(tk);else showLogin();
+})();
+</script></body></html>
