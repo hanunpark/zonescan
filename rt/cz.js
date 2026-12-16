@@ -1,10 +1,10 @@
-/* 컴퓨존 진도 대시보드 v23 · 2026-12-16 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 컴퓨존 진도 대시보드 v24 · 2026-12-16 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function czdash(){
 // v21(대표 2026-12-15): 루티 권한 없는 외부인용 — PUB = 수집 PC에서 불러온 뒤 서버로 게시, VIEW = 외부 화면(서버 자료만 보여 줌). 같은 코드 하나로 그림
 const VIEW=window.__CZ_VIEW||null,PUB=window.__CZ_PUB||null;
 const RUN=Date.now()+Math.random();window.__czRun=RUN;if(window.__czT)clearInterval(window.__czT);const alive=()=>window.__czRun===RUN;
 // 컴퓨존 전용 진도 대시보드 — 접수일 기준, 준수기한 수도권(강서직영FDC) D+2 · 지방 D+3 (일요일·공휴일 제외 영업일)
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v23",VDATE="2026-12-16";
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v24",VDATE="2026-12-16";
 const MAXD=60,MAIN='강서직영FDC',SECOND='S-2-중앙';
 // v14(대표 2026-12-11): 기한 일수를 화면에서 고름(이 PC에 기억). 기본 수도권 D+2 · 지방 D+3
 let LIM_MAIN=2,LIM_LOCAL=3;const LIMS={m:[1,2,3],l:[2,3,4]};
@@ -174,7 +174,7 @@ function taskSection(){if(!VIEW&&!S.vg)return '';const T=S.tasks||[],t0=today();
  const L=T.filter(x=>(tf.st==='open'?x.st!=='완료':tf.st==='all'||x.st===tf.st)&&(!tf.type||x.type===tf.type)).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||String(a.due||'9999').localeCompare(String(b.due||'9999'))||String(b.id).localeCompare(String(a.id),'ko',{numeric:true}));
  const bt=(k,v,lab)=>'<button data-tf="'+k+'|'+esc(v)+'"'+(tf[k]===v?' class="on"':'')+'>'+lab+'</button>',cn=fn=>T.filter(fn).length;
  return '<section id="tks"><h2>처리할 일 <small>'+(VIEW?'타이어케어가 공유한 할 일 · 읽기 전용':'파손 회수·반품, 클레임 추적 등 — 외부 공유 서버에 저장 · 상태를 바꾸거나 메모를 남기면 기록이 쌓임 · \'공유\' 표시한 것만 컴퓨존 화면에 보임')+'</small></h2>'+
-  (!VIEW&&!S.tk?'<div class="msg inf">처리할 일을 보고 저장하려면 맨 아래 [설정]에 <b>공유 서버 키</b>를 한 번 넣어 주세요.</div>':'')+(S.tErr?'<div class="msg inf">처리할 일을 읽지 못했습니다('+esc(S.tErr)+')</div>':'')+
+  (!VIEW&&!S.tk?'<div class="msg inf">처리할 일을 보고 저장하려면 맨 아래 <a href="#cfgsec" class="lnk" data-ocfg="1">[설정] 펼치기</a>에서 <b>공유 서버 키</b>를 한 번 넣어 주세요.</div>':'')+(S.tErr?'<div class="msg inf">처리할 일을 읽지 못했습니다('+esc(S.tErr)+')</div>':'')+
   '<div class="fbar" style="padding-top:0"><span>상태</span>'+bt('st','open','안 끝난 것 '+cn(x=>x.st!=='완료'))+TSTS.map(s=>bt('st',s,s+' '+cn(x=>x.st===s))).join('')+bt('st','all','전체')+'<span style="margin-left:14px">유형</span>'+bt('type','','전체')+TTYPES.map(s=>bt('type',s,s)).join('')+(VIEW||!S.tk?'':'<button class="tnew" data-tnew="1">+ 새 할 일</button>')+'</div>'+
   (L.length?'<div class="tw"><table class="tkt"><thead><tr><th>번호</th><th>등록일</th><th>유형</th><th>운송장번호(외부)</th><th>주문번호</th><th>거점</th><th>상품</th><th>내용</th><th>상태</th>'+(VIEW?'':'<th>담당</th>')+'<th>기한</th><th>최근 기록</th>'+(VIEW?'':'<th>공유</th>')+'</tr></thead><tbody>'+
    L.map(x=>'<tr'+(VIEW?'':' class="clk" data-tid="'+esc(x.id)+'"')+'><td><b>'+esc(x.id)+'</b></td><td>'+esc((x.at||'').slice(5))+'</td><td>'+esc(x.type||'-')+'</td><td><b>'+esc(x.ext||'-')+'</b></td><td>'+esc(x.on||'-')+'</td><td>'+esc(x.c||'-')+'</td><td>'+esc(x.pn||'-')+'</td><td class="tx">'+esc(x.body||'')+'</td><td><span class="pill '+(TSC[x.st]||'')+'">'+esc(x.st)+'</span></td>'+(VIEW?'':'<td>'+esc(x.who||'-')+'</td>')+
@@ -508,12 +508,12 @@ function chkSection(){const A=S.rows.filter(x=>!x.x);const unk=[...new Set(S.row
   const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>k+' '+v).join(', ')||'없음';
   return '<div><small>작업유형 값 (serviceMethod)</small><b>'+esc(top(ms))+'</b><small>이름에 "변심"이 있으면 변심회수로 봄</small></div><div><small>취소·반품 건 상태 (주문/운송장)</small><b>'+esc(top(cc))+'</b><small>집하 후 취소 단계 판단 근거</small></div><div><small>취소건 중 입고일 기록</small><b>'+f(X.filter(x=>x.cx&&x.ib).length)+' / '+f(X.filter(x=>x.cx).length)+'</b><small>항목 orderInboundDate</small></div><div><small>기간 이전 취소 조회 (운송장 취소)</small><b>'+(S.cxPre<0?'해당 없음':f(S.cxPre||0)+'건')+'</b><small>계속 0이면 조회 조건이 안 먹는 것일 수 있음</small></div>'})()+
   '<div><small>한글 표기가 없는 상태 코드</small><b>'+(unk.length?esc(unk.join(', ')):'없음')+'</b><small>알려 주시면 이름을 붙입니다</small></div><div><small>휴무일(일요일 외)</small><b>'+S.hol.size+'일</b><small>아래 설정에서 수정</small></div></div></section>','chk','알 수 없는 상태 코드 '+(unk.length?'<b class="cr">'+unk.length+'</b>':'없음')+' · 집하지명 빈 건 '+f(A.filter(x=>!x.g).length)+' · 센터 미지정 '+f(A.filter(x=>x.c==='센터 미지정').length))+
-  '<section><h2>설정</h2><div class="cfg"><label>구글시트 연결 주소</label><div><input id="gas" value="'+esc(S.gas)+'" placeholder="https://script.google.com/macros/s/…/exec"><p class="note">Apps Script 배포 주소(script.google.com/…/exec). 기본값이 들어 있어 보통 고칠 필요가 없습니다. 비우고 저장하면 기본값으로 돌아갑니다.</p></div>'+
+  fold('<section id="cfgsec"><h2>설정</h2><div class="cfg"><label>구글시트 연결 주소</label><div><input id="gas" value="'+esc(S.gas)+'" placeholder="https://script.google.com/macros/s/…/exec"><p class="note">Apps Script 배포 주소(script.google.com/…/exec). 기본값이 들어 있어 보통 고칠 필요가 없습니다. 비우고 저장하면 기본값으로 돌아갑니다.</p></div>'+
   '<label>연결 키</label><div><input id="gk" value="'+esc(S.gk)+'" placeholder="Apps Script에 정한 키(없으면 비움)"><p class="note">PC마다 한 번 넣습니다. 이 값만 직접 입력하면 됩니다.</p></div>'+
   '<label>외부 공유 서버 주소</label><div><input id="vg" value="'+esc(S.vg)+'" placeholder="https://script.google.com/macros/s/…/exec"><p class="note">처리할 일 저장·컴퓨존 공유 서버. 비우고 저장하면 기본값으로 돌아갑니다.</p></div>'+
   '<label>공유 서버 키</label><div><input id="tk" value="'+esc(S.tk)+'" placeholder="서버의 TASK_KEY"><p class="note">처리할 일을 보고 저장하는 사내용 키. PC마다 한 번 넣습니다.</p></div>'+
   '<label>구글시트 보기 주소</label><div><input id="gsv" value="'+esc(S.gsv)+'" placeholder="https://docs.google.com/spreadsheets/d/…/edit"><p class="note">[시트 열기] 버튼이 여는 시트 주소(docs.google.com/…). 기본값이 들어 있습니다. 시트를 볼 권한이 있는 구글 계정으로 열립니다.</p></div>'+
-  '<label>공휴일(일요일 외 휴무)</label><div><textarea id="hol">'+[...S.hol].sort().join('\n')+'</textarea><p class="note">한 줄에 날짜 하나(YYYY-MM-DD). 기본값은 2026~2027 공휴일·대체공휴일 추정 목록이라 한 번 확인해 주세요.</p></div><label></label><div><button id="cfgs">설정 저장</button> <button id="holr">공휴일 기본값으로</button></div></div></section>'}
+  '<label>공휴일(일요일 외 휴무)</label><div><textarea id="hol">'+[...S.hol].sort().join('\n')+'</textarea><p class="note">한 줄에 날짜 하나(YYYY-MM-DD). 기본값은 2026~2027 공휴일·대체공휴일 추정 목록이라 한 번 확인해 주세요.</p></div><label></label><div><button id="cfgs">설정 저장</button> <button id="holr">공휴일 기본값으로</button></div></div></section>','cfg','필요할 때만 펼쳐 고칩니다 · 공유 서버 키 '+(S.tk?'넣음':'<b class="cr">비어 있음</b>')+' · 공휴일 '+S.hol.size+'일')}
 function bind(root){const app=root||$('#app');
  app.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.tf.split('|');S.tf[k]=v;draw()});
  app.querySelectorAll('[data-tnew]').forEach(b=>b.onclick=()=>tModal(null));
@@ -523,6 +523,7 @@ function bind(root){const app=root||$('#app');
  const expApply=()=>app.querySelectorAll('tr[data-grp]').forEach(t=>t.hidden=!S.exp[t.dataset.grp]||(S.exp.po&&!!t.dataset.ok));
  app.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{const k=b.dataset.exp;S.exp[k]=!S.exp[k];LS('exp',S.exp);expApply();b.querySelector('i').textContent=S.exp[k]?'▾':'▸'});
  app.querySelectorAll('[data-po]').forEach(b=>b.onclick=()=>{S.exp.po=!S.exp.po;LS('exp',S.exp);expApply();app.querySelectorAll('[data-po]').forEach(x=>x.classList.toggle('on',!!S.exp.po))});
+ app.querySelectorAll('[data-ocfg]').forEach(a=>a.onclick=e=>{e.preventDefault();const d=document.querySelector('details[data-fold="cfg"]');if(!d)return;d.open=true;S.exp['f:cfg']=true;LS('exp',S.exp);setTimeout(()=>{const t=document.getElementById('tk');(t||d).scrollIntoView({block:'center'});if(t)t.focus()},50)});
  app.querySelectorAll('details[data-fold]').forEach(d=>d.ontoggle=()=>{S.exp['f:'+d.dataset.fold]=d.open;LS('exp',S.exp)});
  app.querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>{S.accF=b.dataset.af;drawAcc()});
  app.querySelectorAll('[data-vrc]').forEach(a=>a.onclick=e=>{e.preventDefault();openPane({t:'vrc'},!(S.pn&&S.pn.t==='vrc'))});
