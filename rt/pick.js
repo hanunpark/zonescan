@@ -1,6 +1,6 @@
-/* 피킹 지시서 v81 · 2026-12-11 — 루티 관리자 화면에서 북마크로 불러 씀 */
+/* 피킹 지시서 v82 · 2026-12-17 — 루티 관리자 화면에서 북마크로 불러 씀 */
 (function(){function pick(){
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v81 · 2026-12-11',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',CK='flowfix-admin-access-token',VER='v82 · 2026-12-17',MOB='https://hanunpark.github.io/zonescan/pick.html',GAS0='https://script.google.com/macros/s/AKfycby33E3x2WOVkZd_Kh4LSumPMT-KKbNa292E9WNKKTdx40WjCxsVgpSTq2R7oJby6XDF/exec';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('tcpk_'+k)||'null');if(v===null)localStorage.removeItem('tcpk_'+k);else localStorage.setItem('tcpk_'+k,JSON.stringify(v))}catch(e){return null}};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -80,7 +80,7 @@ details label{padding:3px 0;white-space:nowrap}
 .cp .tot td{background:#eee;border-top:1.5px solid #111}.cp .cards{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.cp .card{break-inside:avoid;border:1px solid #999;border-radius:3px}
 .cp .ch{background:#10223a;color:#fff;padding:3px 6px;font-size:11.5px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.cp .ch span{margin-left:auto;font-size:10px;opacity:.85}.cp .card td{font-size:11px}.cp .card .veh{font-size:12px}.cp .cz{font-weight:700;font-size:11px;white-space:nowrap}
 .cp .tg.o{background:#c2410c;color:#fff;border-color:#c2410c}.cp .tmpb{display:inline-block;background:#c2410c;color:#fff;border-radius:4px;padding:0 8px;font-size:15px;vertical-align:2px}.cp.tmp .hd{border-bottom:3px double #c2410c}
-#who.req{border-color:#d92d20;background:#fff1f0}.lf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:12.5px}.lf input,.lf select{height:28px;font-size:12.5px}.lf button{height:28px}
+#rtT{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:2147483600;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;background:#fff3b0;color:#4a3700;border:1px solid #e0b400;box-shadow:0 4px 16px rgba(0,0,0,.18)}#rtT.on{opacity:1;transform:translate(-50%,0)}#rtT.ok.on{animation:rtfl 1s}@keyframes rtfl{0%,35%{background:#ffd84d}100%{background:#fff3b0}}#rtT.no{background:#eef0f3;color:#344054;border-color:#c9ced6}#who.req{border-color:#d92d20;background:#fff1f0}.lf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px;font-size:12.5px}.lf input,.lf select{height:28px;font-size:12.5px}.lf button{height:28px}
 .flr{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 4px}.fl{height:26px;font-size:12px;padding:0 8px;border-radius:999px}.fl.on{background:#2e9e5b;border-color:#2e9e5b;color:#fff}.fl small{opacity:.9}
 .tkl{font-size:12.5px;padding:3px 0;border-top:1px dashed #dde2ea}.tkl.cx{opacity:.5;text-decoration:line-through}.bd2{font-size:11px;font-weight:700;background:#10223a;color:#fff;border-radius:999px;padding:0 7px}
 .wrap.lw{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.wrap.lw .panel{background:#eef1f6;padding:10px 12px 14px}.pv{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}.pvz{zoom:.6}
@@ -553,7 +553,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.dataset.fl){const [i,k]=t.dataset.fl.split('|'),x=LIST[+i];if(x){setFlag(x,k,!(x.fl||{})[k]);t.parentNode.innerHTML=flHtml(x,+i);const ch=$('.lchips');if(ch&&k==='print'){const p=$('.panel'),sc=p.scrollTop;ldraw();$('.panel').scrollTop=sc}}return}
   if(t.dataset.td){const [id,i]=t.dataset.td.split('|'),x=LTR.find(y=>y.id===id),L=LIST[+i];if(x)trkDelete(x,L?trkOf(L.M).map(e=>e.t):LTR);return}
   if(t.dataset.ta!==undefined){const x=LIST[+t.dataset.ta];if(x)trkReg(x.M.lines,x.M,x.M.no);return}
-  if(t.dataset.te){const x=LTR.find(y=>y.id===t.dataset.te);if(x)trkForm('용차 정보 수정 — '+x.id,Object.assign({},x,{sumText:'차량·도착 시각·받는 기사 등은 배정 후에도 바꿀 수 있습니다. 진행 체크는 [출고 관리]에서 합니다.'})).then(async o=>{if(!o)return;const df=infoDiff(x,o);if(!Object.keys(df).length)return;try{const r=await gpost({a:'trk_set',id:x.id,info:df,rev:(x.st||{}).rev||0,by:S.who});const j=LTR.findIndex(y=>y.id===x.id);LTR[j]=r.item;const c=LC[lkey()];if(c){c.trk=LTR;lcSave()}const q=TL.findIndex(y=>y.id===x.id);if(q>=0)TL[q]=r.item;renderList(false)}catch(e){alert('저장 실패: '+e.message);if(/다른 사용자가/.test(e.message))renderList()}});return}}
+  if(t.dataset.te){const x=LTR.find(y=>y.id===t.dataset.te);if(x)trkForm('용차 정보 수정 — '+x.id,Object.assign({},x,{sumText:'차량·도착 시각·받는 기사 등은 배정 후에도 바꿀 수 있습니다. 진행 체크는 [출고 관리]에서 합니다.'})).then(async o=>{if(!o)return;const df=infoDiff(x,o);if(!Object.keys(df).length){noT();return}try{const r=await gpost({a:'trk_set',id:x.id,info:df,rev:(x.st||{}).rev||0,by:S.who});okT('용차 정보를 저장했습니다',Object.keys(df));const j=LTR.findIndex(y=>y.id===x.id);LTR[j]=r.item;const c=LC[lkey()];if(c){c.trk=LTR;lcSave()}const q=TL.findIndex(y=>y.id===x.id);if(q>=0)TL[q]=r.item;renderList(false)}catch(e){alert('저장 실패: '+e.message);if(/다른 사용자가/.test(e.message))renderList()}});return}}
  {const cv=S.tab==='list'&&t.closest&&!t.closest('[data-s]')&&(t.dataset.v!==undefined?t:(!t.closest('button,select,input,a')&&t.closest('[data-v]')));if(cv){S.cur=+cv.dataset.v;ldraw();return}}
  if(t.dataset&&t.dataset.s!==undefined&&S.tab==='list'){S.cur=+t.dataset.s;const x=LIST[S.cur];renderList(false);if(x)send(x.M);return}
  if(t.dataset&&(t.dataset.t||t.dataset.goto)){tab(t.dataset.t||t.dataset.goto);return}
@@ -638,7 +638,7 @@ async function trkEditSave(t,o){const df=infoDiff(t,o);if(!Object.keys(df).lengt
 /* 목록·출고 관리에서 용차 등록: 기존 용차가 있으면 추가/변경을 먼저 묻는다 */
 async function trkReg(L0,M,src){if(!(await trkReady()))return;let T;try{T=await trkAll(M)}catch(e){alert('용차 목록을 불러오지 못했습니다: '+e.message);return}
  const ex=exOf(M,T);let mode={mode:'add'};if(ex.length){mode=await shipAsk(M,ex,false);if(!mode)return}
- try{if(mode.mode==='edit'){const o=await trkForm('용차 정보 수정 — '+mode.t.id,Object.assign({},mode.t,{sumText:'바꾼 칸만 저장됩니다.'}));if(!o)return;await trkEditSave(mode.t,o.o||o);alert('용차 '+mode.t.id+' 정보를 수정했습니다.')}
+ try{if(mode.mode==='edit'){const o=await trkForm('용차 정보 수정 — '+mode.t.id,Object.assign({},mode.t,{sumText:'바꾼 칸만 저장됩니다.'}));if(!o)return;const df=infoDiff(mode.t,o.o||o);if(!Object.keys(df).length){noT();return}await trkEditSave(mode.t,o.o||o);okT('용차 '+mode.t.id+' 정보를 저장했습니다',Object.keys(df))}
   else{const r=await trkNewForm(M,T,src);if(!r)return;const res=addOk(await gpost({a:'trk_add',T:Object.assign(r.o,{center:M.center,src,who:S.who,lines:trkLines(M,r.sel)}),move:1}));alert('용차 '+res.id+' 을(를) 등록했습니다.'+(res.moved&&res.moved.length?'\n기존 용차 '+res.moved.join(', ')+' 에서 해당 차량을 옮겼습니다.':''))}
   if(S.tab==='list')renderList();else if(S.tab==='trk')renderTrk()}catch(e){alert('저장 실패: '+e.message);if(S.tab==='list')renderList()}}
 let TL=[];
@@ -679,6 +679,11 @@ function tstrip(y){const z=Object.assign({},y);delete z.q;delete z.pn;return z}
 function tcSave(){const c={k:tkey(),trk:TL.map(tstrip),srv:TSRV.map(r=>{const z=Object.assign({},r);delete z._x;return z})};TC[c.k]=c;LS('tcache',c)}
 function tfetch(){const k=tkey();return Promise.all([gget('a=trk_list&from='+addD(TF.from,-10)+'&to='+addD(TF.to,10)).then(r=>r.items),gget('a=list&from='+addD(TF.from,-7)+'&to='+addD(TF.to,7)).then(r=>r.items).catch(()=>[])]).then(([trk,srv])=>({k,trk,srv}))}
 function tstatus(x){const st=x.st||{},p=st.steps||{};if(st.cancel)return '취소';if(p.depart||p.unload||p.hand)return '출고 완료';if(p.load)return '상차 완료';if(p.arrive)return '용차 도착';return x.plate?'배정':'용차 미배정'}
+/* v82 저장 확인 표시(대표 지시 2026-12-17, 컴퓨존 v25·관리 페이지 v2.45와 같은 방식) */
+function rtT(m,k){let e=document.getElementById('rtT');if(!e){e=document.createElement('div');e.id='rtT';document.body.appendChild(e)}e.textContent=m;e.className=k||'';void e.offsetWidth;e.classList.add('on');clearTimeout(rtT.t);rtT.t=setTimeout(()=>e.classList.remove('on'),k==='ok'?3600:2600)}
+function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+const INFL={loadAt:'상차 예정',unloadAt:'하차 예정',plate:'차량번호',driver:'기사',phone:'연락처',dest:'하차지',recv:'받는 기사',memo:'메모'};
+function okT(what,K){const L=(K||[]).map(k=>INFL[k]||k);rtT('✓ '+what+(L.length?' · '+(L.length>3?L.slice(0,3).join('·')+' 외 '+(L.length-3):L.join('·')):'')+' · '+nowHM(),'ok')}function noT(){rtT('바뀐 내용 없음','no')}
 function infoDiff(x,o){const d={};['loadAt','unloadAt','plate','driver','phone','dest','recv','memo'].forEach(f=>{if(String(o[f]||'')!==String(x[f]||''))d[f]=o[f]});return d}
 async function renderTrk(fetch1){$('#opt').hidden=true;$('#sum').innerHTML='';$('#dup').hidden=true;
  if(fetch1===false){tdraw();return}
@@ -724,7 +729,7 @@ function trkUpd(id,body,open){const x=TL.find(y=>y.id===id);if(!x)return;const b
  if('cancel' in body){if(body.cancel)st.cancel=nowS();else delete st.cancel}
  if(body.info)Object.keys(body.info).forEach(f=>x[f]=body.info[f]);
  x.status=tstatus(x);tdraw();TPEND++;x.pn=(x.pn||0)+1;
- x.q=(x.q||Promise.resolve()).then(()=>gpost(Object.assign({a:'trk_set',id},body))).then(r=>{TPEND--;const i=TL.findIndex(y=>y.id===id);if(i<0)return;const cur=TL[i];if(--cur.pn)return;const card=document.querySelector('.tk[data-id="'+id+'"]'),d=card&&card.querySelector('details');r.item._open=d?d.open:cur._open;r.item.q=cur.q;TL[i]=r.item;tcSave();if(JSON.stringify([r.item.st.steps,r.item.st.ld,r.item.status,r.item.plate,r.item.loadAt,r.item.unloadAt])!==JSON.stringify([cur.st.steps,cur.st.ld,cur.status,cur.plate,cur.loadAt,cur.unloadAt]))tdraw()})
+ x.q=(x.q||Promise.resolve()).then(()=>gpost(Object.assign({a:'trk_set',id},body))).then(r=>{TPEND--;if(body.info)okT('용차 정보를 저장했습니다',Object.keys(body.info));const i=TL.findIndex(y=>y.id===id);if(i<0)return;const cur=TL[i];if(--cur.pn)return;const card=document.querySelector('.tk[data-id="'+id+'"]'),d=card&&card.querySelector('details');r.item._open=d?d.open:cur._open;r.item.q=cur.q;TL[i]=r.item;tcSave();if(JSON.stringify([r.item.st.steps,r.item.st.ld,r.item.status,r.item.plate,r.item.loadAt,r.item.unloadAt])!==JSON.stringify([cur.st.steps,cur.st.ld,cur.status,cur.plate,cur.loadAt,cur.unloadAt]))tdraw()})
  .catch(e=>{TPEND--;const i=TL.findIndex(y=>y.id===id);if(i>=0){const o=JSON.parse(bak);o.q=Promise.resolve();o.pn=0;TL[i]=o}alert('저장 실패 — 되돌렸습니다.\n'+e.message);if(/다른 사용자가/.test(e.message))renderTrk();else tdraw()});return x.q}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-st],[data-tk]');if(!t||S.tab!=='trk')return;const card=t.closest('.tk'),id=card.dataset.id,x=TL.find(y=>y.id===id),open=card.querySelector('details').open;if(!x)return;
  if(t.dataset.st){const k=t.dataset.st,cur=(x.st.steps||{})[k];
@@ -735,7 +740,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-st],
  const a=t.dataset.tk;
  if(a==='link'){const msg=`용차출고 — ${x.id}\n상차 ${dtS(x.loadAt)} · 하차 ${dtS(x.unloadAt)} · 용차 ${x.plate||'미배정'} ${x.driver} ${x.phone}\n${x.center} · 차량 ${x.cars}대 ${x.cnt}본 · 하차지 ${x.dest||'-'} · 받는 기사 ${x.recv||'-'}\n${TRK}?k=${x.k}`;
   const ta=document.createElement('textarea');ta.value=msg;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();if(!ok&&navigator.clipboard)navigator.clipboard.writeText(msg);card.querySelector('[data-tkm]').textContent='복사되었습니다 — 창고 담당자에게 카톡으로 붙여넣으세요';return}
- if(a==='edit'){const o=await trkForm('용차 정보 수정 — '+x.id,Object.assign({},x,{sumText:''}));if(o){const df=infoDiff(x,o);if(Object.keys(df).length)trkUpd(id,{info:df},open)}return}
+ if(a==='edit'){const o=await trkForm('용차 정보 수정 — '+x.id,Object.assign({},x,{sumText:''}));if(o){const df=infoDiff(x,o);if(Object.keys(df).length)trkUpd(id,{info:df},open);else noT()}return}
  if(a==='cancel'){if(x.st.cancel){if(confirm(x.id+' 삭제(취소)를 되돌릴까요?'+(x.st.del&&x.st.del.to?'\n※ '+x.st.del.to+'(으)로 옮긴 물건은 그대로 남아 있으니 필요하면 그쪽을 정리해 주세요.':'')))trkUpd(id,{cancel:0},open)}else{const w=new Set(x.lines.flatMap(g=>g.w));trkDelete(x,TL.filter(t=>t.lines.some(g=>g.w.some(v=>w.has(v)))))}}});
 document.addEventListener('change',e=>{const t=e.target;if(S.tab!=='trk'||!t.dataset||t.dataset.ld===undefined)return;const card=t.closest('.tk');trkUpd(card.dataset.id,{load:{on:t.dataset.ld,v:t.checked?1:0,by:S.who}},true)});
 
