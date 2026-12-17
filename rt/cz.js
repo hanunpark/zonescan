@@ -1,10 +1,10 @@
-/* 컴퓨존 진도 대시보드 v25 · 2026-12-17 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 컴퓨존 진도 대시보드 v26 · 2026-12-17 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function czdash(){
 // v21(대표 2026-12-15): 루티 권한 없는 외부인용 — PUB = 수집 PC에서 불러온 뒤 서버로 게시, VIEW = 외부 화면(서버 자료만 보여 줌). 같은 코드 하나로 그림
 const VIEW=window.__CZ_VIEW||null,PUB=window.__CZ_PUB||null;
 const RUN=Date.now()+Math.random();window.__czRun=RUN;if(window.__czT)clearInterval(window.__czT);const alive=()=>window.__czRun===RUN;
 // 컴퓨존 전용 진도 대시보드 — 접수일 기준, 준수기한 수도권(강서직영FDC) D+2 · 지방 D+3 (일요일·공휴일 제외 영업일)
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v25",VDATE="2026-12-17";
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v26",VDATE="2026-12-17";
 const MAXD=60,MAIN='강서직영FDC',SECOND='S-2-중앙';
 // v14(대표 2026-12-11): 기한 일수를 화면에서 고름(이 PC에 기억). 기본 수도권 D+2 · 지방 D+3
 let LIM_MAIN=2,LIM_LOCAL=3;const LIMS={m:[1,2,3],l:[2,3,4]};
@@ -147,11 +147,11 @@ async function pubPost(){const R={at:new Date().toISOString()};
 // v21: 외부 화면 — 서버에 게시된 자료로 그림(루티 접속 없음). 기한 일수·공휴일도 게시한 PC 기준
 async function viewLoad(auto){if(S.busy)return;S.busy=true;S.err='';stamp();
  if(!S.rows.length)$('#app').innerHTML='<div class="ldf"><div class="ldbig"></div><h3>자료를 불러오는 중입니다</h3></div>';
- try{const r=await fetch(VIEW.gas,{method:'POST',body:JSON.stringify({a:'snap',t:VIEW.tok})});const j=await r.json();
+ try{const j=VIEW.post?await VIEW.post({a:'snap',t:VIEW.tok}):await (await fetch(VIEW.gas,{method:'POST',body:JSON.stringify({a:'snap',t:VIEW.tok})})).json();
   if(!j.ok){if(j.auth){S.busy=false;if(VIEW.onAuth)VIEW.onAuth(j.err);return}throw new Error(j.err||'자료 없음')}
   const s=j.snap;if(s.lim&&LIMS.m.includes(s.lim.m)&&LIMS.l.includes(s.lim.l)){LIM_MAIN=s.lim.m;LIM_LOCAL=s.lim.l}if(Array.isArray(s.hol)){S.hol=new Set(s.hol);BDC.clear()}
   S.rows=s.rows||[];S.rtv=s.rtv||[];for(const x of S.rows.concat(S.rtv))x.lim=x.metro?LIM_MAIN:LIM_LOCAL;S.from=s.from;S.to=s.to;S.ranged=s.ranged;S.un=s.un;S.unFrom=s.unFrom;S.vr=s.vr;S.vrc=s.vrc||null;S.cxPre=s.cxPre;S.warn=s.warn||'';S.exErr=s.exErr||'';S.sname=s.sname||'컴퓨존';S.rec=s.rec||{};S.urec=s.urec||{};S.tasks=(s.tasks||[]).map(tNorm);S.last=new Date(s.at);S.vrW={};S.jk=''}
- catch(e){S.err='자료를 불러오지 못했습니다('+e.message+'). 잠시 뒤 다시 엽니다.'}
+ catch(e){S.err=e.code?'자료를 불러오지 못했습니다 — '+e.message+' (오류 코드 '+e.code+') 10분 뒤 다시 엽니다.':'자료를 불러오지 못했습니다('+e.message+'). 잠시 뒤 다시 엽니다.'}
  if(!alive())return;S.busy=false;arm();const g=sig();if(auto&&g===S.sig&&$('.kpis'))stamp();else draw();S.sig=g}
 function arm(){S.next=S.min?Date.now()+S.min*60000:0}
 function stamp(){if(!alive())return;const el=$('#stamp');if(!el)return;if(S.busy){el.className='busy';el.innerHTML='<span class="ldsp"></span>'+esc(S.info||'불러오는 중');return}
