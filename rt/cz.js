@@ -1,10 +1,10 @@
-/* 컴퓨존 진도 대시보드 v24 · 2026-12-16 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 컴퓨존 진도 대시보드 v25 · 2026-12-17 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function czdash(){
 // v21(대표 2026-12-15): 루티 권한 없는 외부인용 — PUB = 수집 PC에서 불러온 뒤 서버로 게시, VIEW = 외부 화면(서버 자료만 보여 줌). 같은 코드 하나로 그림
 const VIEW=window.__CZ_VIEW||null,PUB=window.__CZ_PUB||null;
 const RUN=Date.now()+Math.random();window.__czRun=RUN;if(window.__czT)clearInterval(window.__czT);const alive=()=>window.__czRun===RUN;
 // 컴퓨존 전용 진도 대시보드 — 접수일 기준, 준수기한 수도권(강서직영FDC) D+2 · 지방 D+3 (일요일·공휴일 제외 영업일)
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v24",VDATE="2026-12-16";
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v25",VDATE="2026-12-17";
 const MAXD=60,MAIN='강서직영FDC',SECOND='S-2-중앙';
 // v14(대표 2026-12-11): 기한 일수를 화면에서 고름(이 PC에 기억). 기본 수도권 D+2 · 지방 D+3
 let LIM_MAIN=2,LIM_LOCAL=3;const LIMS={m:[1,2,3],l:[2,3,4]};
@@ -264,7 +264,7 @@ body.pnbig #pane{height:86vh}body.pnon main{padding-bottom:calc(46vh + 24px)}bod
 .kpi .v .z{font-size:0}.kpi .v .z::before{content:'0';font-size:22px;color:var(--mute)}
 .ubar .per{margin-left:4px}.ubar .ub{border-radius:6px}.ubar .ub.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.unt td{vertical-align:middle}
 .acct .sv{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.acct .by{font-size:11px;color:var(--mute);display:block}.acct .sm{font-size:11px;color:var(--good)}
-.cfg{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 12px;align-items:start;max-width:900px}.cfg label{font-weight:600;padding-top:4px}.cfg input{width:100%}.cfg textarea{width:100%;height:70px;font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.cfgm{margin-left:8px;font-size:13px}.cfgm b.ok{color:var(--good)}.cfgm .tm{color:var(--mute);font-size:12px}.cfgm.fl{animation:cfgfl 1.2s ease-out}@keyframes cfgfl{0%{background:#fff3b0}100%{background:transparent}}.cfg{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 12px;align-items:start;max-width:900px}.cfg label{font-weight:600;padding-top:4px}.cfg input{width:100%}.cfg textarea{width:100%;height:70px;font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 #tmd{position:fixed;inset:0;z-index:60;background:rgba(10,12,30,.45);display:flex;align-items:center;justify-content:center;padding:20px}.tbx{background:var(--bg);border-radius:12px;padding:20px 24px;width:660px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}.tbx h3{margin:0 0 12px}.tg{display:grid;grid-template-columns:120px minmax(0,1fr);gap:9px 12px;align-items:center}.tg textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--bg);color:var(--ink)}.tbt{text-align:right;margin-top:10px}.tbt .sv{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}.tms{color:var(--crit);min-height:16px;margin:8px 0 0}.tlg{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:12.5px}.tlg div{padding:3px 0}.tkt td.tx{text-align:left;white-space:normal;min-width:160px;max-width:300px}.tkt tr.clk{cursor:pointer}.tkt tr.clk:hover td{background:var(--soft)}.fbar .tnew{margin-left:auto;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}b.cr{color:var(--crit)}b.wn{color:var(--warn)}
 body.czv header label:not(.cv),body.czv #csv,body.czv #re{display:none}body.czv #stamp{font-size:13.5px}
 .chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.chk div{background:var(--sub);border-radius:8px;padding:8px 10px}.chk b{display:block;font-size:17px}.chk small{color:var(--mute);font-size:11px}
@@ -309,6 +309,10 @@ function fold(html,k,sum){const m=html.match(/^<section([^>]*)><h2>([\s\S]*?)<\/
 function N(key,label,rows,cls){S.DD[key]={l:label,rows:rows};if(!rows.length)return '<span class="z">·</span>';return '<button class="num'+(cls?' '+cls:'')+(S.pn&&S.pn.t==='dd'&&S.pn.k===key?' on':'')+'" data-dd="'+esc(key)+'">'+f(rows.length)+'</button>'}
 const ST={in:'<span class="pill acc">기한 내</span>',td:'<span class="pill warn">오늘 기한</span>',dn:'<span class="pill ok">완료</span>',dl:'<span class="pill crit">기한초과 완료</span>',cx:'<span class="pill">취소</span>',nd:'<span class="pill">재출고 · 기한 없음</span>'};
 const stp=x=>x.rtn?'<span class="pill'+(x.rtd?'':' warn')+'">'+(x.rtd?'반납완료':'반납중')+' · 연기</span>':x.st==='cx'&&x.cs?'<span class="pill'+(x.cs==='out'||x.cs==='dlv'?' crit':x.act&&x.cs!=='ret'?' warn':'')+'">'+CXN[x.cs]+'</span>':x.st==='ov'?'<span class="pill crit">사고 +'+x.ov+'일</span>':x.st==='dl'?'<span class="pill crit">초과완료 +'+x.ov+'일</span>':ST[x.st]||'';
+const CFGN={gas:'구글시트 연결 주소',gk:'연결 키',vg:'외부 공유 서버 주소',tk:'공유 서버 키',gsv:'구글시트 보기 주소',hol:'공휴일'};
+function cfgSnap(){return{gas:S.gas,gk:S.gk,vg:S.vg,tk:S.tk,gsv:S.gsv,hol:[...S.hol].sort().join(',')}}
+function cfgMsg(){const m=S.cfgM;if(!m||Date.now()-m.at>180000)return '';const d=new Date(m.at);return '<b class="'+(m.k==='ok'?'ok':'wn')+'">'+(m.k==='ok'?'✓ ':'⚠ ')+''+esc(m.m)+'</b> <span class="tm">'+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())+'</span>'}
+function cfgSay(k,m){S.cfgM={k,m,at:Date.now()};const e=$('#cfgm');if(e){e.innerHTML=cfgMsg();e.classList.remove('fl');void e.offsetWidth;e.classList.add('fl')}}
 function draw(){if(!alive())return;S.DD={};const app=$('#app');
  const cens=[...new Set(S.rows.map(x=>x.c))].sort(cenOrder);if(S.center&&!cens.includes(S.center))cens.unshift(S.center);
  $('#cen').innerHTML='<option value="">전체</option>'+cens.map(c=>'<option'+(c===S.center?' selected':'')+'>'+esc(c)+'</option>').join('');$('#cen').value=S.center;stamp();
@@ -513,7 +517,7 @@ function chkSection(){const A=S.rows.filter(x=>!x.x);const unk=[...new Set(S.row
   '<label>외부 공유 서버 주소</label><div><input id="vg" value="'+esc(S.vg)+'" placeholder="https://script.google.com/macros/s/…/exec"><p class="note">처리할 일 저장·컴퓨존 공유 서버. 비우고 저장하면 기본값으로 돌아갑니다.</p></div>'+
   '<label>공유 서버 키</label><div><input id="tk" value="'+esc(S.tk)+'" placeholder="서버의 TASK_KEY"><p class="note">처리할 일을 보고 저장하는 사내용 키. PC마다 한 번 넣습니다.</p></div>'+
   '<label>구글시트 보기 주소</label><div><input id="gsv" value="'+esc(S.gsv)+'" placeholder="https://docs.google.com/spreadsheets/d/…/edit"><p class="note">[시트 열기] 버튼이 여는 시트 주소(docs.google.com/…). 기본값이 들어 있습니다. 시트를 볼 권한이 있는 구글 계정으로 열립니다.</p></div>'+
-  '<label>공휴일(일요일 외 휴무)</label><div><textarea id="hol">'+[...S.hol].sort().join('\n')+'</textarea><p class="note">한 줄에 날짜 하나(YYYY-MM-DD). 기본값은 2026~2027 공휴일·대체공휴일 추정 목록이라 한 번 확인해 주세요.</p></div><label></label><div><button id="cfgs">설정 저장</button> <button id="holr">공휴일 기본값으로</button></div></div></section>','cfg','필요할 때만 펼쳐 고칩니다 · 공유 서버 키 '+(S.tk?'넣음':'<b class="cr">비어 있음</b>')+' · 공휴일 '+S.hol.size+'일')}
+  '<label>공휴일(일요일 외 휴무)</label><div><textarea id="hol">'+[...S.hol].sort().join('\n')+'</textarea><p class="note">한 줄에 날짜 하나(YYYY-MM-DD). 기본값은 2026~2027 공휴일·대체공휴일 추정 목록이라 한 번 확인해 주세요.</p></div><label></label><div><button id="cfgs">설정 저장</button> <button id="holr">공휴일 기본값으로</button> <span id="cfgm" class="cfgm">'+cfgMsg()+'</span></div></div></section>','cfg','필요할 때만 펼쳐 고칩니다 · 공유 서버 키 '+(S.tk?'넣음':'<b class="cr">비어 있음</b>')+' · 공휴일 '+S.hol.size+'일')}
 function bind(root){const app=root||$('#app');
  app.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.tf.split('|');S.tf[k]=v;draw()});
  app.querySelectorAll('[data-tnew]').forEach(b=>b.onclick=()=>tModal(null));
@@ -548,8 +552,10 @@ function bind(root){const app=root||$('#app');
   const x=S.rows.filter(y=>(y.on||y.wb)===on&&!y.x).sort((a,b)=>(b.ov||0)-(a.ov||0))[0]||{};Object.assign(rec,{rd:x.rd,due:x.due,c:x.c,g:x.g,m:x.m,drv:x.drv,st:WS[x.w]||x.w,ov:x.ov});
   b.disabled=true;sm.textContent='저장 중…';await flushPend();const msg=await saveRec(on,rec);delete S.draft[on];LS('draft',S.draft);S.accMsg={on:on,m:msg};draw()});
  const cs=$('#cfgs');if(cs)cs.onclick=()=>{let g=$('#gas').value.trim(),gv=$('#gsv').value.trim();if(isSheetUrl(g)){if(!gv)gv=g;g='';alert('연결 주소 칸에 시트 주소(docs.google.com)가 들어 있어 기본 연결 주소로 바꿨습니다. 시트 주소는 "구글시트 보기 주소" 칸에 씁니다.')}else if(g&&!gasOk(g)){alert('구글시트 연결 주소는 https://script.google.com/macros/s/…/exec 형식이어야 합니다.');return}
-  if(gv&&!gsvOk(gv)){alert('구글시트 보기 주소는 https://docs.google.com/spreadsheets/d/ 로 시작해야 합니다.');return}S.gas=g||GAS0;S.gsv=gv||GSV0;S.gk=$('#gk').value.trim();S.vg=$('#vg').value.trim()||VGAS0;S.tk=$('#tk').value.trim();LS('vg',S.vg);LS('tk',S.tk);tlistLoad().then(draw);LS('gas',S.gas);LS('gk',S.gk);LS('gsv',S.gsv);const hs=$('#hol').value.split(/\s+/).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x));S.hol=new Set(hs);LS('hol',hs);BDC.clear();S.jk='';sheetLoad().then(draw)};
- const hr=$('#holr');if(hr)hr.onclick=()=>{S.hol=new Set(HOL0);LS('hol',HOL0);BDC.clear();S.jk='';draw()}}
+  if(gv&&!gsvOk(gv)){alert('구글시트 보기 주소는 https://docs.google.com/spreadsheets/d/ 로 시작해야 합니다.');return}const b0=cfgSnap();S.gas=g||GAS0;S.gsv=gv||GSV0;S.gk=$('#gk').value.trim();S.vg=$('#vg').value.trim()||VGAS0;S.tk=$('#tk').value.trim();LS('vg',S.vg);LS('tk',S.tk);LS('gas',S.gas);LS('gk',S.gk);LS('gsv',S.gsv);const hs=$('#hol').value.split(/\s+/).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x));S.hol=new Set(hs);LS('hol',hs);BDC.clear();S.jk='';
+  const b1=cfgSnap(),ch=Object.keys(CFGN).filter(k=>b0[k]!==b1[k]).map(k=>CFGN[k]);cfgSay('ok','저장했습니다'+(ch.length?' · 바뀐 항목: '+ch.join(', '):' · 바뀐 내용 없음')+' · 다시 읽는 중…');cs.disabled=true;
+  Promise.allSettled([tlistLoad(),sheetLoad()]).then(()=>{const w=[];if(S.gas&&!S.sheetOk)w.push('구글시트: '+(S.sheetMsg||'연결 안 됨'));if(S.tk&&S.tErr)w.push('공유 서버: '+S.tErr);cfgSay(w.length?'bad':'ok','저장했습니다'+(ch.length?' · 바뀐 항목: '+ch.join(', '):' · 바뀐 내용 없음')+(w.length?' · 연결 확인 필요 — '+w.join(' / '):(S.tk?' · 공유 서버 연결됨':'')));draw()})};
+ const hr=$('#holr');if(hr)hr.onclick=()=>{S.hol=new Set(HOL0);LS('hol',HOL0);BDC.clear();S.jk='';cfgSay('ok','공휴일을 기본값('+HOL0.length+'일)으로 바꿔 저장했습니다');draw()}}
 $('#csv').onclick=csv;if(VIEW&&$('#lo'))$('#lo').onclick=()=>{if(VIEW.logout)VIEW.logout()};
 load();
 }
