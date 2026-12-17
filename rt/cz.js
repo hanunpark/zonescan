@@ -1,10 +1,10 @@
-/* 컴퓨존 진도 대시보드 v27 · 2026-12-17 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 컴퓨존 진도 대시보드 v28 · 2026-12-17 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function czdash(){
 // v21(대표 2026-12-15): 루티 권한 없는 외부인용 — PUB = 수집 PC에서 불러온 뒤 서버로 게시, VIEW = 외부 화면(서버 자료만 보여 줌). 같은 코드 하나로 그림
 const VIEW=window.__CZ_VIEW||null,PUB=window.__CZ_PUB||null;
 const RUN=Date.now()+Math.random();window.__czRun=RUN;if(window.__czT)clearInterval(window.__czT);const alive=()=>window.__czRun===RUN;
 // 컴퓨존 전용 진도 대시보드 — 접수일 기준, 준수기한 수도권(강서직영FDC) D+2 · 지방 D+3 (일요일·공휴일 제외 영업일)
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v27",VDATE="2026-12-17";
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v28",VDATE="2026-12-17";
 const MAXD=60,MAIN='강서직영FDC',SECOND='S-2-중앙';
 // v14(대표 2026-12-11): 기한 일수를 화면에서 고름(이 PC에 기억). 기본 수도권 D+2 · 지방 D+3
 let LIM_MAIN=2,LIM_LOCAL=3;const LIMS={m:[1,2,3],l:[2,3,4]};
@@ -146,12 +146,14 @@ const ENC={b64:u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCo
 async function pubPost(){const R={at:new Date().toISOString()};
  try{if(S.err||!S.last)throw new Error(S.err||'불러오기 전');
   const strip=x=>{const y=Object.assign({},x);delete y.rc;delete y.lim;return y},rows=S.rows.map(strip),rtv=(S.rtv||[]).map(strip);
+  // v28(대표 2026-12-17): 0건이면 게시하지 않음(직전 자료 유지) — 12/17 20:32·20:42 루티 계정 문제로 0건이 올라가 외부 화면이 비었던 일 방지
+  if(!rows.length){R.zero=1;throw new Error('주문 0건 — 게시하지 않았습니다(외부 화면은 직전 자료 유지). 고정 탭 루티 계정이 컴퓨존 주문을 볼 수 있는 관리자 계정인지 확인해 주세요')}
   const rec={};for(const k in S.rec){const r=S.rec[k];if(r&&(r.sh===true||r.sh==='Y'||r.sh==='TRUE'))rec[k]={on:r.on||k,eta:r.eta||'',rs:r.rs||'',sh:true}}
   const urec={};for(const k in S.urec||{}){const r=S.urec[k];if(r&&r.st)urec[k]={v:k,st:r.st}}
   const snap={ver:VER,at:S.last.toISOString(),from:S.from,to:S.to,ranged:S.ranged,rows,rtv,un:S.un?S.un.map(u=>{const y=Object.assign({},u);delete y.by;return y}):null,unFrom:S.unFrom||'',vr:S.vr||null,vrc:S.vrc||null,cxPre:S.cxPre||0,warn:S.warn||'',exErr:S.exErr||'',sname:S.sname||'',lim:{m:LIM_MAIN,l:LIM_LOCAL},hol:[...S.hol],rec,urec};
   const r=await fetch(PUB.gas,{method:'POST',body:JSON.stringify({a:'put',k:PUB.key,snap})});const j=await r.json();Object.assign(R,j,{n:rows.length});delete R.enc;
   if(j.ok&&j.enc){try{const es=await ENC.seal(j.enc,'snap',snap),et=await ENC.seal(j.enc,'tasks',j.enc.tasks||[]);const r2=await fetch(PUB.gas,{method:'POST',body:JSON.stringify({a:'putenc',k:PUB.key,snap:es,tasks:et})});const j2=await r2.json();R.same=j2.ok?j2.gh:('실패: '+(j2.err||''))}catch(e){R.same='실패: '+e.message}}}
- catch(e){R.ok=false;R.err=e.message;R.login=/로그인/.test(e.message)}
+ catch(e){R.ok=false;R.err=e.message;R.login=!R.zero&&/로그인/.test(e.message)}
  window.__CZ_PUB_RES=R}
 // v21: 외부 화면 — 서버에 게시된 자료로 그림(루티 접속 없음). 기한 일수·공휴일도 게시한 PC 기준
 async function viewLoad(auto){if(S.busy)return;S.busy=true;S.err='';stamp();
