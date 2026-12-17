@@ -1,10 +1,10 @@
-/* 컴퓨존 진도 대시보드 v26 · 2026-12-17 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 컴퓨존 진도 대시보드 v27 · 2026-12-17 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function czdash(){
 // v21(대표 2026-12-15): 루티 권한 없는 외부인용 — PUB = 수집 PC에서 불러온 뒤 서버로 게시, VIEW = 외부 화면(서버 자료만 보여 줌). 같은 코드 하나로 그림
 const VIEW=window.__CZ_VIEW||null,PUB=window.__CZ_PUB||null;
 const RUN=Date.now()+Math.random();window.__czRun=RUN;if(window.__czT)clearInterval(window.__czT);const alive=()=>window.__czRun===RUN;
 // 컴퓨존 전용 진도 대시보드 — 접수일 기준, 준수기한 수도권(강서직영FDC) D+2 · 지방 D+3 (일요일·공휴일 제외 영업일)
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v26",VDATE="2026-12-17";
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v27",VDATE="2026-12-17";
 const MAXD=60,MAIN='강서직영FDC',SECOND='S-2-중앙';
 // v14(대표 2026-12-11): 기한 일수를 화면에서 고름(이 PC에 기억). 기본 수도권 D+2 · 지방 D+3
 let LIM_MAIN=2,LIM_LOCAL=3;const LIMS={m:[1,2,3],l:[2,3,4]};
@@ -135,13 +135,22 @@ async function load(auto){if(!alive())return;if(VIEW)return viewLoad(auto);if(S.
  if(PUB)pubPost();
  if(S.again)load()}
 // v21: 수집 PC → 서버 게시. 수취인은 보내지 않음, 사고건 기록은 '원처 공유' 표시한 건의 예정일·지연사유만, 미등록 스캔한 사람 이름은 뺌
+// v27(대표 2026-12-17, 1안): 회사망이 구글 스크립트를 막아도 외부 화면이 열리게 — 수집 PC·사내 PC가 자료를 공용 비밀번호로 암호화해 서버에 주면, 서버가 외부 화면과 같은 주소(compuzone.tirecare.kr/data/)에 올림
+const ENC={b64:u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},ub:s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),
+ hex:b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),K:{},
+ async key(pw,salt,it){const ck=salt+'|'+it+'|'+pw;if(ENC.K[ck])return ENC.K[ck];const bk=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:ENC.ub(salt),iterations:it,hash:'SHA-256'},bk,256));const kid=ENC.hex(await crypto.subtle.digest('SHA-256',raw)).slice(0,16);return ENC.K[ck]={raw,kid}},
+ async seal(e,kind,obj){const K=await ENC.key(e.pw,e.salt,e.it),key=await crypto.subtle.importKey('raw',K.raw,'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+  const gz=new Uint8Array(await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(kind)},key,gz));
+  return JSON.stringify({v:1,kind,salt:e.salt,it:e.it,kid:K.kid,at:new Date().toISOString(),iv:ENC.b64(iv),ct:ENC.b64(ct)})}};
 async function pubPost(){const R={at:new Date().toISOString()};
  try{if(S.err||!S.last)throw new Error(S.err||'불러오기 전');
   const strip=x=>{const y=Object.assign({},x);delete y.rc;delete y.lim;return y},rows=S.rows.map(strip),rtv=(S.rtv||[]).map(strip);
   const rec={};for(const k in S.rec){const r=S.rec[k];if(r&&(r.sh===true||r.sh==='Y'||r.sh==='TRUE'))rec[k]={on:r.on||k,eta:r.eta||'',rs:r.rs||'',sh:true}}
   const urec={};for(const k in S.urec||{}){const r=S.urec[k];if(r&&r.st)urec[k]={v:k,st:r.st}}
   const snap={ver:VER,at:S.last.toISOString(),from:S.from,to:S.to,ranged:S.ranged,rows,rtv,un:S.un?S.un.map(u=>{const y=Object.assign({},u);delete y.by;return y}):null,unFrom:S.unFrom||'',vr:S.vr||null,vrc:S.vrc||null,cxPre:S.cxPre||0,warn:S.warn||'',exErr:S.exErr||'',sname:S.sname||'',lim:{m:LIM_MAIN,l:LIM_LOCAL},hol:[...S.hol],rec,urec};
-  const r=await fetch(PUB.gas,{method:'POST',body:JSON.stringify({a:'put',k:PUB.key,snap})});const j=await r.json();Object.assign(R,j,{n:rows.length})}
+  const r=await fetch(PUB.gas,{method:'POST',body:JSON.stringify({a:'put',k:PUB.key,snap})});const j=await r.json();Object.assign(R,j,{n:rows.length});delete R.enc;
+  if(j.ok&&j.enc){try{const es=await ENC.seal(j.enc,'snap',snap),et=await ENC.seal(j.enc,'tasks',j.enc.tasks||[]);const r2=await fetch(PUB.gas,{method:'POST',body:JSON.stringify({a:'putenc',k:PUB.key,snap:es,tasks:et})});const j2=await r2.json();R.same=j2.ok?j2.gh:('실패: '+(j2.err||''))}catch(e){R.same='실패: '+e.message}}}
  catch(e){R.ok=false;R.err=e.message;R.login=/로그인/.test(e.message)}
  window.__CZ_PUB_RES=R}
 // v21: 외부 화면 — 서버에 게시된 자료로 그림(루티 접속 없음). 기한 일수·공휴일도 게시한 PC 기준
@@ -204,7 +213,7 @@ function tModal(id){const o=id?Object.assign({},(S.tasks||[]).find(x=>x.id===id)
   const chg=[];if(!id)chg.push('등록');else{if(o.st!==t.st)chg.push(o.st+' → '+t.st);if((o.due||'')!==(t.due||''))chg.push('기한 '+(t.due||'없음'));if((o.who||'')!==(t.who||''))chg.push('담당 '+(t.who||'없음'))}
   const note=[chg.join(', '),E('note').value.trim()].filter(Boolean).join(' · ');if(id&&!note&&JSON.stringify(o)===JSON.stringify(Object.assign({},o,t))){$('#tmd').remove();return}
   const b=F.querySelector('.sv');b.disabled=true;$('#tms').textContent='저장 중…';
-  try{const j=await tPost({a:'tsave',k:S.tk,task:t,note:note||'수정',who:by});
+  try{const j=await tPost({a:'tsave',k:S.tk,task:t,note:note||'수정',who:by});if(j.enc)ENC.seal(j.enc,'tasks',j.enc.tasks||[]).then(et=>tPost({a:'putenc',k:S.tk,tasks:et})).catch(()=>{});
    t.id=j.id;t.ts=j.ts;if(j.last)t.last=j.last;if(!t.at)t.at=today();const i=S.tasks.findIndex(z=>z.id===t.id);if(i>=0)S.tasks[i]=t;else S.tasks.push(t);LS('tasks',S.tasks);(S.tlogs[t.id]=S.tlogs[t.id]||[]).push({id:t.id,ts:j.ts,by,st:t.st,note:note||'수정'});
    $('#tmd').remove();draw()}catch(err){b.disabled=false;$('#tms').textContent='저장하지 못했습니다: '+err.message}};
  (id?E('note'):E('ext')).focus()}
