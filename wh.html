@@ -166,7 +166,7 @@ main{padding:12px 16px 80px}
 #dlg input[type=text],#dlg input[type=tel],#dlg .dti input[type=date],#dlg input:not([type]),#dlg select,.dti input,.dti select,#dlg textarea{border:0!important;background:var(--fill)!important;border-radius:12px!important;height:48px;font-size:15.5px}#dlg textarea{height:auto;padding:12px}
 #dlg .dti{gap:6px}#dlg .dti input[type=date]{flex:1 1 auto;width:auto!important;min-width:0;padding:0 10px}#dlg .dti select{flex:none;width:72px!important;padding:0 8px}#dlg .act{margin-top:20px}#dlg .act .b{flex:1;height:52px;border-radius:14px;font-size:15.5px}
 .pad button{border:0;background:var(--card);border-radius:16px}.dots i{border-width:2px}
-#busy{background:var(--ink);color:var(--bg)}#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 18px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90vw}#toast.on{opacity:1;transform:translate(-50%,0)}table.gt .cpl{height:30px;font-size:12.5px;white-space:nowrap}.msg{color:var(--mute)}
+#busy{background:var(--ink);color:var(--bg)}#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 18px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90vw}#toast.on{opacity:1;transform:translate(-50%,0)}#toast.ok{background:#fff3b0;color:#4a3700;border:1px solid #e0b400}#toast.ok.on{animation:tfl 1s}@keyframes tfl{0%,35%{background:#ffd84d}100%{background:#fff3b0}}#toast.no{background:#eef0f3;color:#344054;border:1px solid #c9ced6}table.gt .cpl{height:30px;font-size:12.5px;white-space:nowrap}.msg{color:var(--mute)}
 /* ── 넓은 화면 (PC): 조회 한 줄 · 표 + 오른쪽 상세 패널 ── */
 html.wide body{font-size:13px}html.wide main{max-width:none;padding:12px 16px 40px}html.wide .ctx{display:none}
 html.wide header{position:static}html.wide #ctr{order:0;flex-basis:auto;height:30px;font-size:14px;margin-left:12px}html.wide #ctr .pv{display:none}html.wide .tabs{max-width:560px}html.wide #flt{position:sticky;top:0;z-index:4;padding:8px 16px}html.wide [data-a=tgla]{display:none}html.wide #flt>div{margin:0;max-width:none}
@@ -256,7 +256,7 @@ table.gt .n{text-align:right;white-space:nowrap}table.gt .nm{font-weight:600}tab
 </style>
 </head>
 <body>
-<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.44 · 2026-12-11</small></div><button id="ctr" title="거점 바꾸기"></button><button id="isB" hidden title="확인 안 한 일"></button><button id="whoB"></button></div>
+<header><div class="h1"><div class="tt"><b>타이어케어 출고 관리</b><small>v2.45 · 2026-12-17</small></div><button id="ctr" title="거점 바꾸기"></button><button id="isB" hidden title="확인 안 한 일"></button><button id="whoB"></button></div>
 <div class="tabs"><button data-tab="list">지시서 목록</button><button data-tab="out">출고 관리</button><button data-tab="ib">입고예정</button><button data-tab="tr">이송요청</button><button data-tab="ntc" class="tr">공지</button></div></header>
 <div id="flt" hidden><div class="f1"><label>거점</label><select id="fc"></select></div><div class="fb"><label>기준</label><div class="seg"><button data-by="iss">등록일</button><button data-by="due">약속일</button></div></div><div class="f2"><label>날짜</label><button class="b nv" data-dd="-1" title="하루 앞">‹</button><input type="date" id="ff"><button class="b nv nvi" data-de="f1" title="시작일 하루 뒤">›</button><span id="fsep">~</span><button class="b nv nvi" data-de="t-1" title="종료일 하루 앞">‹</button><input type="date" id="ft"><button class="b nv" data-dd="1" title="하루 뒤">›</button><button class="b rg" id="frg" title="여러 날을 한꺼번에 보기">기간</button></div><div class="f3"><button class="b p" id="fg">조회</button><button class="b" data-q="0">오늘</button><button class="b" data-q="1">내일</button><button class="b" id="f7">최근 7일</button><button class="b" id="fr">새로고침</button></div><div id="fst"></div></div>
 <main id="m"><div class="msg">여는 중…</div></main><div id="busy" hidden>최신 내용 확인 중…</div>
@@ -282,7 +282,7 @@ const T0=ymd(new Date()),F={from:T0,to:T0,center:ls('center')||'',by:ls('by')||'
 /* 고른 기간은 같은 날 같은 탭 안에서만 유지 (지시서를 열었다 돌아와도 그대로) */
 try{const r=JSON.parse(sessionStorage.getItem('wh_range')||'null');if(r&&r.day===T0){F.from=r.from;F.to=r.to;F.rng=r.from!==r.to}}catch(e){}
 function keepRange(){try{sessionStorage.setItem('wh_range',JSON.stringify({day:T0,from:F.from,to:F.to}))}catch(e){}}
-const PV='v2.44';
+const PV='v2.45';
 /* 새 판이 올라왔는데 브라우저가 예전 판을 보여 주면 자동으로 새로 읽는다 (GitHub Pages 캐시 대비) */
 let VC=0;function verCheck(){if(Date.now()-VC<600000)return;VC=Date.now();fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const PV='([^']+)'/);if(m&&m[1]!==PV&&!sessionStorage.getItem('wh_upd_'+m[1])){sessionStorage.setItem('wh_upd_'+m[1],'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})}
 let FADJ=false,ST='',SHOWCX=false,SHOWCXS=false,D={srv:[],trk:[],ntc:[],role:'',ib:[],tr:[]},LOADED=false,PEND=0,SEQ=0,FOCUS='',WIDE=false;
@@ -322,7 +322,7 @@ let Q=Promise.resolve();
 function save(apply,body,safe,done,pre){WSEQ++;apply();draw();PEND++;Q=Q.then(async()=>{for(const b of pre||[])await post(b,safe);return post(body,safe)}).then(r=>{WSEQ++;PEND--;if(done)done(r);if(!PEND)ls('cache',D)}).catch(e=>{WSEQ++;PEND--;LR={};alert('저장하지 못했습니다 — 최신 내용으로 되돌립니다.\n'+e.message+(/잘못된 요청|unknown action/.test(e.message)?'\n(공유 저장소(Apps Script)가 예전 판입니다 — 전산등록·확인중은 v2.17부터)':''));LOADED=true;load()})}
 function needWho(next){if(WHO)return true;askWho(next);return false}
 function askWho(next){dlg(`<h3>이름</h3><div class="mu">체크·수정한 사람으로 기록됩니다. 로그인은 없습니다.</div><label>이름</label><input id="d_who" value="${esc(WHO)}" placeholder="예: 홍길동"><div class="er" id="d_e"></div><div class="act" style="justify-content:flex-end"><button class="b" data-x>닫기</button><button class="b p" id="d_ok">저장</button></div>`);
- $('#d_ok').onclick=()=>{const v=$('#d_who').value.trim();if(!v){$('#d_e').textContent='이름을 넣어 주세요.';return}WHO=v;ls('who',v);close();head();if(typeof next==='function')next()}}
+ $('#d_ok').onclick=()=>{const v=$('#d_who').value.trim();if(!v){$('#d_e').textContent='이름을 넣어 주세요.';return}const same=v===WHO;WHO=v;ls('who',v);close();head();if(same)noT();else okT('이름을 저장했습니다',v);if(typeof next==='function')next()}}
 function dlg(h){close();const d=document.createElement('div');d.id='dlg';d.innerHTML='<div>'+h+'</div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.hasAttribute('data-x'))close()})}
 /* 입력 창 지키기(v2.40·v77) — 입력칸이 있는 창은 바깥을 눌러도 닫히지 않음. 바꾼 내용이 있으면 [닫기]·[취소]·Esc 때 '저장하지 않고 닫을까요?' 확인. 처음 손댈 때 값을 기억해 두고 비교 */
 const MDG={f:m=>[...m.querySelectorAll('input,select,textarea')].filter(e=>!e.readOnly&&!e.disabled&&!/^(button|submit|hidden|range)$/.test(e.type)),
@@ -512,7 +512,7 @@ function ntcForm(n){if(!needWho())return;const N=n||{lvl:'일반',to:['wh','wk',
  $('#n_ok').onclick=async()=>{const o={no:n?n.no:'',title:$('#n_t').value.trim(),body:$('#n_b').value.trim(),lvl:(document.querySelector('[name=n_l]:checked')||{}).value||'일반',to:[...document.querySelectorAll('[data-nr]')].filter(c=>c.checked).map(c=>c.dataset.nr),cs:[...document.querySelectorAll('[data-nc]')].filter(c=>c.checked).map(c=>c.dataset.nc),from:$('#n_f').value,till:$('#n_u').value,ack:$('#n_a').checked};
   if(!o.title){$('#n_e').textContent='제목을 넣어 주세요.';return}if(!o.to.length){$('#n_e').textContent='받는 사람을 하나 이상 고르세요.';return}if(o.till&&o.from&&o.till<o.from){$('#n_e').textContent='게시 기간을 확인해 주세요.';return}
   $('#n_ok').disabled=true;$('#n_e').style.color='var(--ink2)';$('#n_e').textContent='저장 중…';
-  try{await post({a:'ntc_save',N:o,by:WHO});const j=await get('a=ntc');D.ntc=j.ntc;close();draw()}catch(e){$('#n_ok').disabled=false;$('#n_e').style.color='';$('#n_e').textContent='저장하지 못했습니다: '+e.message+(/unknown action/.test(e.message)?' — Apps Script를 v2.7로 갱신해 주세요.':'')}}}
+  try{await post({a:'ntc_save',N:o,by:WHO});const j=await get('a=ntc');D.ntc=j.ntc;close();draw();okT(n?'공지를 수정했습니다':'공지를 게시했습니다',o.title?'「'+o.title+'」':'')}catch(e){$('#n_ok').disabled=false;$('#n_e').style.color='';$('#n_e').textContent='⚠ 저장하지 못했습니다: '+e.message+(/unknown action/.test(e.message)?' — Apps Script를 v2.7로 갱신해 주세요.':'')}}}
 /* ───── 작업 메모: 지시자 메모(인쇄물에 표기) · 창고 메모(화면만) ───── */
 function memoStale(mm,f){return !!f&&(mm||[]).some(m=>m.r==='pc'&&String(m.upd||m.at)>String(f.at||''))}
 function memoBox(kind,ref,mm,fl,ro){const L=(mm||[]).slice().sort((a,b)=>(a.r==='pc'?0:1)-(b.r==='pc'?0:1)||kc(a.at,b.at)),st=kind==='iss'&&memoStale(mm,(fl||{}).print);
@@ -522,15 +522,15 @@ function memoDlg(kind,ref,id){if(!needWho())return;const mm=(kind==='iss'?(D.srv
  if(m&&!mine){dlg(`<h3>${m.r==='pc'?'지시자 메모':'창고 메모'}</h3><div style="white-space:pre-wrap;font-size:15px">${esc(m.text)}</div><div class="mu" style="margin-top:6px">${esc(m.by)} · ${esc(at(m.upd||m.at))}</div><div class="mu" style="margin-top:8px">${m.r==='pc'?'지시자 메모는 지시자(PC 도구)만 고칠 수 있습니다.':'창고 메모는 창고관리자만 고칠 수 있습니다.'}</div><div class="act" style="justify-content:flex-end"><button class="b p" data-x>닫기</button></div>`);return}
  dlg(`<h3>${m?'메모 수정':'메모 추가'} — ${esc(ref)}</h3><div class="mu">${me==='pc'?'<b>지시자 메모</b> — 화면에 공유되고 '+(kind==='iss'?'A4 피킹지시서':'용차 명세서')+' 인쇄물에도 나옵니다.':'<b>창고 메모</b> — 화면에만 공유되고 인쇄물에는 나오지 않습니다.'}</div><textarea id="m_t" maxlength="1000" placeholder="예: 22나3344 휠 너트 별도 챙길 것">${esc(m?m.text:'')}</textarea>
  <div class="er" id="m_e"></div><div class="act" style="justify-content:flex-end">${m?'<button class="b" id="m_del" style="margin-right:auto;color:var(--crit)">삭제</button>':''}<button class="b" data-x>닫기</button><button class="b p" id="m_ok">저장</button></div>`);
- const go=async text=>{$('#m_ok').disabled=true;$('#m_e').style.color='var(--ink2)';$('#m_e').textContent='저장 중…';try{await post({a:'memo_save',kind,ref,id:id||'',text,by:WHO});close();LOADED=true;load()}catch(e){$('#m_ok').disabled=false;$('#m_e').style.color='';$('#m_e').textContent='저장하지 못했습니다: '+e.message+(/unknown action/.test(e.message)?' — Apps Script를 v2.7로 갱신해 주세요.':'')}};
- $('#m_ok').onclick=()=>{const v=$('#m_t').value.trim();if(!v){$('#m_e').textContent='내용을 넣어 주세요.';return}go(v)};if(m)$('#m_del').onclick=()=>{if(confirm('이 메모를 삭제할까요?'))go('')}}
+ const go=async text=>{$('#m_ok').disabled=true;$('#m_e').style.color='var(--ink2)';$('#m_e').textContent='저장 중…';try{await post({a:'memo_save',kind,ref,id:id||'',text,by:WHO});close();okT(text?'메모를 저장했습니다':'메모를 삭제했습니다');LOADED=true;load()}catch(e){$('#m_ok').disabled=false;$('#m_e').style.color='';$('#m_e').textContent='⚠ 저장하지 못했습니다: '+e.message+(/unknown action/.test(e.message)?' — Apps Script를 v2.7로 갱신해 주세요.':'')}};
+ $('#m_ok').onclick=()=>{const v=$('#m_t').value.trim();if(!v){$('#m_e').textContent='내용을 넣어 주세요.';return}if(m&&v===String(m.text||'').trim()){close();noT();return}go(v)};if(m)$('#m_del').onclick=()=>{if(confirm('이 메모를 삭제할까요?'))go('')}}
 /* ───── 명칭: 지시서 명칭(fl.title)·용차 명세서 명칭(info.title) — 지시자만 수정, 창고관리자는 보기만 ───── */
 /* 차량 대수는 수취인(차량번호) 기준 — 같은 차량의 주문 여러 건은 1대 */
 function srcTitle(x){const r=D.srv.find(z=>z.M.no===x.src);return r?(((r.fl||{}).title||{}).text||''):''}
 function ttlLine(own,df,attr){const pc=myR()==='pc',t=own||df;if(!t&&!pc)return '';return `<div class="ttl${t?' has':''}">${t?`<span class="tn">${esc(t)}</span>${own?'':' <span class="df">(지시서 이름)</span>'}`:''}${pc?`<button class="b s" ${attr}>${t?'이름 바꾸기':'지시서 이름 붙이기'}</button>`:''}</div>`}
 function nameDlg(h,v,note,go){if(myR()!=='pc'){alert('명칭은 지시자(PC 도구)만 바꿀 수 있습니다.');return}if(!needWho())return;
  dlg(`<h3>${esc(h)}</h3><input id="nm_t" maxlength="40" value="${esc(v)}" placeholder="예: 일산 오전 교체 1차"><div class="mu" style="margin-top:6px">${note}<br>비우고 저장하면 기본 이름으로 돌아갑니다.</div><div class="act" style="justify-content:flex-end"><button class="b" data-x>닫기</button><button class="b p" id="nm_ok">저장</button></div>`);
- const i=$('#nm_t');i.focus();i.select();$('#nm_ok').onclick=()=>{const t=i.value.trim();close();go(t)};i.onkeydown=e=>{if(e.key==='Enter')$('#nm_ok').click()}}
+ const i=$('#nm_t');i.focus();i.select();$('#nm_ok').onclick=()=>{const t=i.value.trim();close();if(t===String(v||'').trim()){noT();return}go(t)};i.onkeydown=e=>{if(e.key==='Enter')$('#nm_ok').click()}}
 /* ───────── 입고예정 (v2.19, 서버 v2.11부터) ─────────
  * 지시자(PC)가 거점으로 들어올 물량을 등록 · 창고는 날짜·거점별로 보고 [입고 확인].
  * 필수: 입고거점 · 거래처 · 입고예정일 · 예정시간 · 수량. 나머지는 선택. */
@@ -616,10 +616,10 @@ function wkForm(x){if(!needWho(()=>wkForm(x)))return;x=x||{};const ed=!!x.id,v=k
   const miss=[!I.center&&'입고 거점',!(I.qty>0)&&'수량',!I.time&&'들어온 시각',!I.memo&&'내역'].filter(Boolean);if(miss.length){er.textContent=miss.join(' · ')+'을(를) 넣어 주세요.';return}
   const b=$('#wk_ok');b.disabled=true;b.textContent='저장 중…';er.textContent='';
   try{const j=await post({a:'ib_save',I,by:WHO,cc:F.center});if(I.client){const L=ls('ibcl')||[];if(L.indexOf(I.client)<0){L.unshift(I.client);ls('ibcl',L.slice(0,30))}}
-   close();SEL.ib=j.id;toast(ed?'수정했습니다':'현장 입고를 올렸습니다'+(F5.length?' · 사진은 뒤에서 올리는 중':''));
+   close();SEL.ib=j.id;okT(ed?'현장 입고를 수정했습니다':'현장 입고를 올렸습니다',F5.length?'사진은 뒤에서 올리는 중':'');
    if(F5.length){PUP[j.id]={n:F5.length,done:0};upPhotos(j.id,F5).then(bad=>{if(bad)alert('현장 입고는 등록했지만 사진 '+bad+'장을 올리지 못했습니다.\n원인: '+UPWHY+'\n\n카드의 [사진 추가]로 다시 올려 주세요.');else toast('사진 '+F5.length+'장을 올렸습니다');LOADED=true;load()}).catch(e=>alert('사진을 올리지 못했습니다 — '+e.message))}
    if(!inC(I.center)){F.center='';ls('center','')}if(!inR(I.date)){setDay(I.date,I.date);return}LOADED=true;load()}
-  catch(e){b.disabled=false;b.textContent=ed?'수정 저장':'등록하고 지시자에게 알리기';er.textContent='저장하지 못했습니다 — '+e.message+(/거래처|unknown|잘못된/.test(e.message)?' (Apps Script를 v2.14로 갱신해야 합니다)':'')}};
+  catch(e){b.disabled=false;b.textContent=ed?'수정 저장':'등록하고 지시자에게 알리기';er.textContent='⚠ 저장하지 못했습니다 — '+e.message+(/거래처|unknown|잘못된/.test(e.message)?' (Apps Script를 v2.14로 갱신해야 합니다)':'')}};
  $('#wk_qty').focus()}
 function wkAddPh(x){if(!needWho(()=>wkAddPh(x)))return;const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.multiple=true;fi.onchange=async()=>{const L=[...fi.files].slice(0,5-((x.log||{}).ph||[]).length);if(!L.length)return;toast('사진 올리는 중… 다른 작업을 해도 됩니다');try{const bad=await upPhotos(x.id,L);if(bad)alert('사진 '+bad+'장을 올리지 못했습니다.\n원인: '+UPWHY+'\n\n이 화면을 캡처해 보내 주시면 바로 확인하겠습니다.');else toast('사진을 올렸습니다');LOADED=true;load()}catch(e){alert('사진을 올리지 못했습니다 — '+e.message)}};fi.click()}
 function wkAct(a,x,t){if(!needWho(()=>wkAct(a,x,t)))return;
@@ -650,11 +650,12 @@ function ibForm(x){if(!needWho())return;x=x||{};const v=k=>esc(x[k]==null?'':x[k
    specs:[...box.querySelectorAll('.ibr')].map(r=>[r.querySelector('.ibsz').value.trim(),Math.round(Number(r.querySelector('.ibsq').value))||0]).filter(s=>s[0]||s[1])};
   const miss=[!I.center&&'입고거점',!I.client&&'거래처',!I.date&&'입고예정일',!I.time&&'예정시간',!(I.qty>0)&&'수량'].filter(Boolean);
   if(miss.length){er.textContent=miss.join(' · ')+'을(를) 넣어 주세요.';return}
+  const IK=['center','client','date','time','qty','recv','from','plate','phone','memo'].filter(k=>String(I[k]==null?'':I[k])!==String(x[k]==null?'':x[k])).concat(JSON.stringify(I.specs)!==JSON.stringify(x.specs||[])?['specs']:[]);if(x.id&&!IK.length){close();noT();return}
   const ss=I.specs.reduce((n,s)=>n+(s[1]||0),0);if(ss&&ss!==I.qty&&!confirm('규격별 수량 합계('+ss+')와 수량('+I.qty+')이 다릅니다. 그대로 저장할까요?'))return;
   const b=$('#ib_ok');b.disabled=true;b.textContent='저장 중…';er.textContent='';
-  try{const j=await post({a:'ib_save',I,by:WHO,cc:F.center});const L=ls('ibcl')||[];if(L.indexOf(I.client)<0){L.unshift(I.client);ls('ibcl',L.slice(0,30))}close();SEL.ib=j.id;
+  try{const j=await post({a:'ib_save',I,by:WHO,cc:F.center});const L=ls('ibcl')||[];if(L.indexOf(I.client)<0){L.unshift(I.client);ls('ibcl',L.slice(0,30))}close();SEL.ib=j.id;okT(x.id?'입고예정을 수정했습니다':'입고예정을 등록했습니다',x.id?chL(IK):I.client+' '+I.date+' '+I.time);
    if(!inR(I.date)||!inC(I.center)){if(!inC(I.center)){F.center='';ls('center','')}if(!inR(I.date)){setDay(I.date,I.date);return}}load().then(()=>{const e=document.querySelector('[data-ib="'+j.id+'"]');if(e&&!WD())e.scrollIntoView({block:'center'})})}
-  catch(e){b.disabled=false;b.textContent=x.id?'수정 저장':'등록';er.textContent='저장하지 못했습니다 — '+e.message}};
+  catch(e){b.disabled=false;b.textContent=x.id?'수정 저장':'등록';er.textContent='⚠ 저장하지 못했습니다 — '+e.message}};
  $('#ib_center').focus()}
 function ibAct(a,x){if(!needWho())return;
  const trR=()=>{if((x.log||{}).tr){LR={};load(true)}};/* v2.30 이송에서 온 입고예정: 이송 상태도 바뀌므로 다시 불러옴 */
@@ -828,8 +829,8 @@ function trForm(x){if(!needWho(()=>trForm(x)))return;x=JSON.parse(JSON.stringify
    if(j.conflict){const L=j.conflict.map(c=>`· ${c.w} — ${c.k==='pk'?'피킹 지시서 ':'이송 '}${c.no}`).join('\n');if(!confirm('이미 다른 곳에 들어 있는 운송장이 있습니다.\n'+L+'\n\n그래도 등록할까요? (취소하면 돌아가서 줄을 뺄 수 있습니다)')){b.disabled=false;b.textContent=ed?'수정 저장':'이송요청 등록';er.textContent='겹치는 운송장: '+j.conflict.map(c=>c.w).join(', ');return}return send(true)}
    {const B=Object.assign({},trBook());[[J.from,J.snd],[J.to,J.rcv]].forEach(([pl,o])=>{if(pl&&(o.name||o.tel||o.addr))B[pl]=Object.fromEntries(Object.entries(o).filter(e=>e[1]))});TRBOOK=B;ls('trbook',B)}
    if(J.kind==='vendor'){const L=ls('trvl')||[];if(L.indexOf(J.to)<0){L.unshift(J.to);ls('trvl',L.slice(0,30))}}
-   close();toast((ed?'수정했습니다 · ':'등록했습니다 · ')+j.no);FOCUS=j.no;if(F.center&&!inC(J.from)&&!inC(J.to)){F.center='';ls('center','')}if(!inR(J.date)){setDay(J.date,J.date);return}LOADED=true;load()};
-  try{await send(false)}catch(e){b.disabled=false;b.textContent=ed?'수정 저장':'이송요청 등록';er.textContent='저장하지 못했습니다 — '+e.message+(/unknown|잘못된/.test(e.message)?' (Apps Script를 v2.15로 갱신해야 합니다)':'')}};
+   close();okT(ed?'이송요청을 수정했습니다':'이송요청을 등록했습니다',j.no);FOCUS=j.no;if(F.center&&!inC(J.from)&&!inC(J.to)){F.center='';ls('center','')}if(!inR(J.date)){setDay(J.date,J.date);return}LOADED=true;load()};
+  try{await send(false)}catch(e){b.disabled=false;b.textContent=ed?'수정 저장':'이송요청 등록';er.textContent='⚠ 저장하지 못했습니다 — '+e.message+(/unknown|잘못된/.test(e.message)?' (Apps Script를 v2.15로 갱신해야 합니다)':'')}};
  $('#tr_from').focus()}
 /* 이송 피킹: 존코드 순, 누르면 체크(요청 상태에서만). 수기 줄은 '준비함' */
 function trPick(x){const ed=x.st==='req',p=trP(x).slice().sort(zsort),m=trM(x);
@@ -850,7 +851,7 @@ function trShip(x){if(!needWho(()=>trShip(x)))return;const s=x.ship||{},n=(x.lin
  <div class="ib2"><div><label>도착 예정일</label><input type="date" id="ts_eta" value="${esc(s.eta||(x.date<T?T:x.date))}"></div><div><label>도착 예정 시간</label><input type="time" id="ts_et" value="${esc(s.etime||'')}"></div></div>
  <div class="er" id="ts_e"></div><div class="act" style="justify-content:flex-end"><button class="b" data-x>닫기</button><button class="b p" id="ts_ok">출고 처리</button></div>`);
  $('#ts_ok').onclick=async()=>{const g=id=>$('#'+id).value.trim(),sh={how:g('ts_how'),veh:g('ts_veh'),tel:g('ts_tel'),wb:g('ts_wb'),ra:g('ts_ra'),eta:g('ts_eta'),etime:g('ts_et')},b=$('#ts_ok');b.disabled=true;b.textContent='저장 중…';
-  try{await post({a:'tr_set',no:x.no,op:'ship',ship:sh,by:WHO});close();toast('출고 처리했습니다'+(x.kind==='center'?' · '+x.to+' 입고예정에 올림':''));LR={};LOADED=true;load()}catch(e){b.disabled=false;b.textContent='출고 처리';$('#ts_e').textContent='저장하지 못했습니다 — '+e.message}}}
+  try{await post({a:'tr_set',no:x.no,op:'ship',ship:sh,by:WHO});close();toast('출고 처리했습니다'+(x.kind==='center'?' · '+x.to+' 입고예정에 올림':''));LR={};LOADED=true;load()}catch(e){b.disabled=false;b.textContent='출고 처리';$('#ts_e').textContent='⚠ 저장하지 못했습니다 — '+e.message}}}
 function trArr(x){if(!needWho(()=>trArr(x)))return;const v=x.kind==='vendor',L=trP(x).slice().sort(zsort).concat(trM(x));
  dlg(`<h3>${v?'인계 완료':'도착 확인'} — ${esc(x.no)}</h3><div class="mu">${esc(x.from)} → ${esc(x.to)}. 받은 수량이 다르면 고치고 사유를 적어 주세요.</div>
  <div style="margin-top:8px">${L.map(l=>`<div class="arr2" data-id="${esc(l.id)}"><span>${l.t==='p'?'<b>'+esc(size(l.pn)||l.pn||'')+'</b> <small class="mu">'+esc(l.w)+'</small>':esc(l.txt)} <small class="mu">(${l.q}${esc(l.u||'본')})</small></span><input type="number" min="0" inputmode="numeric" class="got" value="${l.q}"><input class="why" placeholder="차이 사유 (예: 파손)"></div>`).join('')}</div>
@@ -859,7 +860,7 @@ function trArr(x){if(!needWho(()=>trArr(x)))return;const v=x.kind==='vendor',L=t
  $('#ta_ok').onclick=async()=>{const diff=[...document.querySelectorAll('.arr2')].map(r=>({id:r.dataset.id,got:Math.round(Number(r.querySelector('.got').value)),why:r.querySelector('.why').value.trim()})).filter(d=>{const l=x.lines.find(y=>y.id===d.id);return l&&d.got!==l.q});
   if(diff.some(d=>isNaN(d.got)||d.got<0)){$('#ta_e').textContent='받은 수량을 숫자로 넣어 주세요.';return}
   if(diff.length&&!confirm('수량이 다른 줄 '+diff.length+'개를 기록합니다. 계속할까요?'))return;const b=$('#ta_ok');b.disabled=true;b.textContent='저장 중…';
-  try{await post({a:'tr_set',no:x.no,op:'arr',diff,note:$('#ta_note').value.trim(),who:v?$('#ta_who').value.trim():'',by:WHO});close();toast((v?'인계 완료':'도착 확인')+(diff.length?' · 차이 '+diff.length+'줄 기록':''));LR={};LOADED=true;load()}catch(e){b.disabled=false;b.textContent=v?'인계 완료':'도착 확인';$('#ta_e').textContent='저장하지 못했습니다 — '+e.message}}}
+  try{await post({a:'tr_set',no:x.no,op:'arr',diff,note:$('#ta_note').value.trim(),who:v?$('#ta_who').value.trim():'',by:WHO});close();toast((v?'인계 완료':'도착 확인')+(diff.length?' · 차이 '+diff.length+'줄 기록':''));LR={};LOADED=true;load()}catch(e){b.disabled=false;b.textContent=v?'인계 완료':'도착 확인';$('#ta_e').textContent='⚠ 저장하지 못했습니다 — '+e.message}}}
 /* v2.43 A4 이송 전표 — 거점 이송·거래처 반송 한 틀(피킹 지시서 A4와 같은 체계: 머리줄 · 굵은 요약 띠 · ①②③ 구역 · 꼬리말)
  * 대표 수정안(2026-12-10): 띠는 '보내는 곳 → 받는 곳'이 첫 칸, 출고 예정일이 둘째 칸 / 물품 표는 No · 운송장·차량 · 내역 · 구분 · 존 · 수량 · 출고 · 인수
  * 줄 정리(trRows): 내역이 참조 값(차량번호 등)뿐이면 내역을 비우고 참조 열을 주 열로, 내역에 이미 있는 참조는 빼고, 값 없는 열(구분·존·내역·참조)은 숨김.
@@ -996,7 +997,12 @@ async function openSheet(r){let w=null;if(BR||WD()){try{w=window.open('','_blank
 /* 전달 링크 복사: 작업자·기사 등 누구에게나 보낼 폰 지시서 주소만 복사 */
 function copyText(t){let ok=false;try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}
  if(ok)return Promise.resolve(true);return navigator.clipboard?navigator.clipboard.writeText(t).then(()=>true,()=>false):Promise.resolve(false)}
-function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=m;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function toast(m,k){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=m;e.className=k||'';void e.offsetWidth;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),k==='ok'?3600:2600)}
+/* v2.45 저장 확인 표시(대표 지시 2026-12-17, 컴퓨존 v25와 같은 방식): 저장 창이 닫힌 뒤 아래에 '✓ 무엇을 저장했습니다 · 바뀐 항목 · 시각'이 노랗게 깜빡임. 바뀐 게 없으면 '바뀐 내용 없음'(서버에 보내지 않음). 실패는 창 안 빨간 글 '⚠ …' */
+function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function okT(what,ch){toast('✓ '+what+(ch?' · '+ch:'')+' · '+nowHM(),'ok')}function noT(){toast('바뀐 내용 없음','no')}
+const LBL={loadAt:'상차 예정',unloadAt:'하차 예정',plate:'차량번호',driver:'기사',phone:'연락처',dest:'하차지',recv:'받는 기사',memo:'메모',center:'입고거점',client:'거래처',date:'입고예정일',time:'예정시간',qty:'수량',from:'발송지',specs:'규격별 수량'};
+function chL(K){const L=K.map(k=>LBL[k]||k);return L.length>3?L.slice(0,3).join('·')+' 외 '+(L.length-3):L.join('·')}
 async function copyLink(r,btn){const old=btn.textContent;btn.disabled=true;if(!linkOf(r))btn.textContent='링크 만드는 중…';
  try{const k=await prefetchLink(r),u=new URL(PICK+'?k='+k,location.href).href,nm=((r.fl||{}).title||{}).text||'',tx=(nm?nm:'피킹 지시서 · '+r.M.no)+'\n'+u,ok=await copyText(tx);btn.disabled=false;
   if(ok){btn.textContent='✓ 복사됨';toast((nm?'「'+nm+'」 ':'')+'전달 링크를 복사했습니다 — 카톡 등에 붙여 넣으세요');setTimeout(()=>{btn.textContent=old},1800);return}
@@ -1070,8 +1076,8 @@ window.addEventListener('message',e=>{const d=e.data||{};
  if(d.t==='tc-reload'&&BR){load(true);return}
  if(d.t==='tc-tr-done'&&BR&&BR.pend[d.id]){const p=BR.pend[d.id];delete BR.pend[d.id];if(d.ok)p.ok(d);else p.no(new Error(d.err||'루티 조회 실패'));return}
  if(d.t==='tc-wb-done'&&BR&&BR.pend[d.id]){const p=BR.pend[d.id];delete BR.pend[d.id];$('#busy').hidden=true;$('#busy').textContent='최신 내용 확인 중…';if(d.ok)markPrinted(p.r,p.k);else alert('운송장을 출력하지 못했습니다.\n'+(d.err||''))}});
-async function editTruck(x){if(!needWho())return;const r=await trkForm('용차 정보 수정 — '+esc(x.id),x,'차량·시각·받는 기사는 배정 후에도 바꿀 수 있습니다. 바꾼 칸만 저장됩니다.');if(!r)return;const df={};FIELDS.forEach(f=>{if(String(r.o[f]||'')!==String(x[f]||''))df[f]=r.o[f]});if(!Object.keys(df).length)return;
- save(()=>{Object.assign(x,df);x.status=tstatus(x)},{a:'trk_set',id:x.id,info:df,rev:(x.st||{}).rev||0,by:WHO},false,res=>{const i=D.trk.findIndex(y=>y.id===x.id);if(i>=0){res.item._open=x._open;D.trk[i]=res.item}})}
+async function editTruck(x){if(!needWho())return;const r=await trkForm('용차 정보 수정 — '+esc(x.id),x,'차량·시각·받는 기사는 배정 후에도 바꿀 수 있습니다. 바꾼 칸만 저장됩니다.');if(!r)return;const df={};FIELDS.forEach(f=>{if(String(r.o[f]||'')!==String(x[f]||''))df[f]=r.o[f]});if(!Object.keys(df).length){noT();return}
+ save(()=>{Object.assign(x,df);x.status=tstatus(x)},{a:'trk_set',id:x.id,info:df,rev:(x.st||{}).rev||0,by:WHO},false,res=>{const i=D.trk.findIndex(y=>y.id===x.id);if(i>=0){res.item._open=x._open;D.trk[i]=res.item}okT('용차 정보를 저장했습니다',chL(Object.keys(df)))})}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-tab]');if(!t)return;if(t.dataset.tab){TAB=t.dataset.tab;ls('tab',TAB);window.scrollTo(0,0);if(LOADED)draw();return}
  const a=t.dataset.a,r=t.dataset.i!==undefined?D.srv[+t.dataset.i]:null,card=t.closest('[data-id]'),x=card?D.trk.find(y=>y.id===card.dataset.id):null;
  if(a==='trnew'){trForm();return}if(a==='trxs'){SHOWTRX=!SHOWTRX;draw();return}if(a==='trd'){TRDIR=TRDIR===t.dataset.k?'':t.dataset.k;draw();return}if(/^tr(pk|prt|edit|ship|arr|unship|unarr|rooty|unrooty|cx|rs)$/.test(a)){const c=t.closest('[data-tr]'),y=c&&(D.tr||[]).find(z=>z.no===c.dataset.tr);if(y)trAct(a,y);return}
@@ -1097,8 +1103,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-t
  if(a==='tgl'&&t.closest('.pane'))return;
  if(a==='tgl'){const k=t.dataset.k;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);keepOpen();draw();if(OPEN.has(k)){const rr=D.srv.find(z=>z.M.no===k);if(rr&&!(rr.fl||{}).cancel)prefetchLink(rr).catch(()=>{})}return}
  if(a==='tgla'){const K=[...document.querySelectorAll('[data-tk]')].map(e=>e.dataset.tk),all=K.length&&K.every(k=>OPEN.has(k));K.forEach(k=>all?OPEN.delete(k):OPEN.add(k));keepOpen();draw();return}
- if(a==='ttl'&&r){nameDlg('지시서 명칭 — '+r.M.no,((r.fl||{}).title||{}).text||'','피킹 지시서 이름으로 쓰입니다. 목록·폰 지시서·A4 인쇄물 제목에 나오고, 이 지시서로 만든 용차 명세서도 기본으로 이 이름을 따라갑니다.',text=>save(()=>{r.fl=Object.assign({},r.fl||{});if(text)r.fl.title={text,at:nowS(),by:WHO};else delete r.fl.title},{a:'iss_set',no:r.M.no,key:'title',on:1,text,by:WHO},true));return}
- if(a==='tttl'&&x){const df=srcTitle(x);nameDlg('용차 명세서 명칭 — '+x.id,x.title||'',(df?'비워 두면 지시서 명칭 「'+esc(df)+'」을 따라갑니다.':'비워 두면 「용차 인수인계 명세서」로 나옵니다.')+' 명세서 제목에 쓰입니다.',text=>save(()=>{x.title=text;x.st.info=Object.assign({},x.st.info||{},{title:text})},{a:'trk_set',id:x.id,info:{title:text},rev:(x.st||{}).rev||0,by:WHO},false,res=>{const i=D.trk.findIndex(y=>y.id===x.id);if(i>=0&&res.item)D.trk[i]=res.item}));return}
+ if(a==='ttl'&&r){nameDlg('지시서 명칭 — '+r.M.no,((r.fl||{}).title||{}).text||'','피킹 지시서 이름으로 쓰입니다. 목록·폰 지시서·A4 인쇄물 제목에 나오고, 이 지시서로 만든 용차 명세서도 기본으로 이 이름을 따라갑니다.',text=>save(()=>{r.fl=Object.assign({},r.fl||{});if(text)r.fl.title={text,at:nowS(),by:WHO};else delete r.fl.title},{a:'iss_set',no:r.M.no,key:'title',on:1,text,by:WHO},true,()=>okT('지시서 명칭을 저장했습니다',text?'「'+text+'」':'기본 이름')));return}
+ if(a==='tttl'&&x){const df=srcTitle(x);nameDlg('용차 명세서 명칭 — '+x.id,x.title||'',(df?'비워 두면 지시서 명칭 「'+esc(df)+'」을 따라갑니다.':'비워 두면 「용차 인수인계 명세서」로 나옵니다.')+' 명세서 제목에 쓰입니다.',text=>save(()=>{x.title=text;x.st.info=Object.assign({},x.st.info||{},{title:text})},{a:'trk_set',id:x.id,info:{title:text},rev:(x.st||{}).rev||0,by:WHO},false,res=>{const i=D.trk.findIndex(y=>y.id===x.id);if(i>=0&&res.item)D.trk[i]=res.item;okT('명세서 명칭을 저장했습니다',text?'「'+text+'」':'기본 이름')}));return}
  if(a==='memo'){memoDlg(t.dataset.kind,t.dataset.ref,t.dataset.id||'');return}
  if(a==='tprt'&&x){printTruck(x);return}
  if(a==='tprtx'&&x){if(!needWho())return;const on=!(x.st.steps||{}).mprt;if(!on&&!confirm('명세서 인쇄 체크를 풀까요?'))return;const at=now();save(()=>{x.st.steps=x.st.steps||{};if(on)x.st.steps.mprt={at,by:WHO};else delete x.st.steps.mprt},{a:'trk_set',id:x.id,step:{name:'mprt',on:on?1:0,at,by:WHO}},true);return}
