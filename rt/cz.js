@@ -1,10 +1,10 @@
-/* 컴퓨존 진도 대시보드 v29 · 2026-12-18 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 컴퓨존 진도 대시보드 v30 · 2026-12-18 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function czdash(){
 // v21(대표 2026-12-15): 루티 권한 없는 외부인용 — PUB = 수집 PC에서 불러온 뒤 서버로 게시, VIEW = 외부 화면(서버 자료만 보여 줌). 같은 코드 하나로 그림
 const VIEW=window.__CZ_VIEW||null,PUB=window.__CZ_PUB||null;
 const RUN=Date.now()+Math.random();window.__czRun=RUN;if(window.__czT)clearInterval(window.__czT);const alive=()=>window.__czRun===RUN;
 // 컴퓨존 전용 진도 대시보드 — 접수일 기준, 준수기한 수도권(강서직영FDC) D+2 · 지방 D+3 (일요일·공휴일 제외 영업일)
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v29",VDATE="2026-12-18";
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v30",VDATE="2026-12-18";
 const MAXD=60,MAIN='강서직영FDC',SECOND='S-2-중앙';
 // v14(대표 2026-12-11): 기한 일수를 화면에서 고름(이 PC에 기억). 기본 수도권 D+2 · 지방 D+3
 let LIM_MAIN=2,LIM_LOCAL=3;const LIMS={m:[1,2,3],l:[2,3,4]};
@@ -160,14 +160,15 @@ async function pubPost(){const R={at:new Date().toISOString()};
 function vRange(){const pf=S.pfrom||'',pt=S.pto||today();let fr,to;if(S.vsel){fr=S.vsel.f<pf?pf:S.vsel.f;to=S.vsel.t>pt||S.vsel.t<fr?pt:S.vsel.t}else{fr=addD(pt,-13);if(fr<pf)fr=pf;to=pt}
  S.from=fr;S.to=to;$('#df').value=fr;$('#dt').value=to;$('#df').min=$('#dt').min=pf;$('#df').max=$('#dt').max=pt;
  const L=(S.pall||[]).filter(x=>x.rd<=to).filter(x=>x.rd>=fr||(!x.done&&!x.x)||x.act);for(const x of L){x.pre=x.rd<fr;x.lim=x.metro?LIM_MAIN:LIM_LOCAL}S.rtv=L.filter(RTV);S.rows=L.filter(x=>!RTV(x));S.jk=''}
-async function viewLoad(auto){if(S.busy)return;S.busy=true;S.err='';stamp();
+// v30(대표 2026-12-18): 외부 화면에도 [새로고침] — 게시된 최신 자료를 다시 받음(수집 PC는 10분마다 게시)
+async function viewLoad(auto){if(S.busy)return;S.busy=true;S.err='';stamp();const rb=$('#re');if(rb&&!auto){rb.disabled=true;rb.textContent='불러오는 중…'}
  if(!S.rows.length)$('#app').innerHTML='<div class="ldf"><div class="ldbig"></div><h3>자료를 불러오는 중입니다</h3></div>';
  try{const j=VIEW.post?await VIEW.post({a:'snap',t:VIEW.tok}):await (await fetch(VIEW.gas,{method:'POST',body:JSON.stringify({a:'snap',t:VIEW.tok})})).json();
   if(!j.ok){if(j.auth){S.busy=false;if(VIEW.onAuth)VIEW.onAuth(j.err);return}throw new Error(j.err||'자료 없음')}
   const s=j.snap;if(!LS('lim')&&s.lim&&LIMS.m.includes(s.lim.m)&&LIMS.l.includes(s.lim.l)){LIM_MAIN=s.lim.m;LIM_LOCAL=s.lim.l;$('#lm').value=String(LIM_MAIN);$('#ll').value=String(LIM_LOCAL)}if(Array.isArray(s.hol)){S.hol=new Set(s.hol);BDC.clear()}
   S.pall=(s.rows||[]).concat(s.rtv||[]);S.pfrom=s.from;S.pto=s.to;vRange();S.ranged=s.ranged;S.un=s.un;S.unFrom=s.unFrom;S.vr=s.vr;S.vrc=s.vrc||null;S.cxPre=s.cxPre;S.warn=s.warn||'';S.exErr=s.exErr||'';S.sname=s.sname||'컴퓨존';S.rec=s.rec||{};S.urec=s.urec||{};S.tasks=(s.tasks||[]).map(tNorm);S.last=new Date(s.at);S.vrW={};S.jk=''}
  catch(e){S.err=e.code?'자료를 불러오지 못했습니다 — '+e.message+' (오류 코드 '+e.code+') 10분 뒤 다시 엽니다.':'자료를 불러오지 못했습니다('+e.message+'). 잠시 뒤 다시 엽니다.'}
- if(!alive())return;S.busy=false;arm();const g=sig();if(auto&&g===S.sig&&$('.kpis'))stamp();else draw();S.sig=g}
+ if(!alive())return;S.busy=false;if(rb){rb.disabled=false;rb.textContent='새로고침'}arm();const g=sig();if(auto&&g===S.sig&&$('.kpis'))stamp();else draw();S.sig=g}
 function arm(){S.next=S.min?Date.now()+S.min*60000:0}
 function stamp(){if(!alive())return;const el=$('#stamp');if(!el)return;if(S.busy){el.className='busy';el.innerHTML='<span class="ldsp"></span>'+esc(S.info||'불러오는 중');return}
  if(!S.last){el.className='';el.textContent='';return}const m=Math.floor((Date.now()-S.last)/60000);el.className=m>=30?'old':'';el.innerHTML='<i></i>'+(VIEW?'자료 기준 ':'최종 갱신 ')+'<span class="lut">'+p2(S.last.getHours())+':'+p2(S.last.getMinutes())+'</span><span class="ago">'+(m?m+'분 전':'방금')+'</span>'}
@@ -281,7 +282,7 @@ body.pnbig #pane{height:86vh}body.pnon main{padding-bottom:calc(46vh + 24px)}bod
 .acct .sv{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.acct .by{font-size:11px;color:var(--mute);display:block}.acct .sm{font-size:11px;color:var(--good)}
 .cfgm{margin-left:8px;font-size:13px}.cfgm b.ok{color:var(--good)}.cfgm .tm{color:var(--mute);font-size:12px}.cfgm.fl{animation:cfgfl 1.2s ease-out}@keyframes cfgfl{0%{background:#fff3b0}100%{background:transparent}}.cfg{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 12px;align-items:start;max-width:900px}.cfg label{font-weight:600;padding-top:4px}.cfg input{width:100%}.cfg textarea{width:100%;height:70px;font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 #tmd{position:fixed;inset:0;z-index:60;background:rgba(10,12,30,.45);display:flex;align-items:center;justify-content:center;padding:20px}.tbx{background:var(--bg);border-radius:12px;padding:20px 24px;width:660px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}.tbx h3{margin:0 0 12px}.tg{display:grid;grid-template-columns:120px minmax(0,1fr);gap:9px 12px;align-items:center}.tg textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--bg);color:var(--ink)}.tbt{text-align:right;margin-top:10px}.tbt .sv{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}.tms{color:var(--crit);min-height:16px;margin:8px 0 0}.tlg{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:12.5px}.tlg div{padding:3px 0}.tkt td.tx{text-align:left;white-space:normal;min-width:160px;max-width:300px}.tkt tr.clk{cursor:pointer}.tkt tr.clk:hover td{background:var(--soft)}.fbar .tnew{margin-left:auto;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}b.cr{color:var(--crit)}b.wn{color:var(--warn)}
-body.czv header label:not(.cv):not(.vv),body.czv #re{display:none}body.czv #stamp{font-size:13.5px}
+body.czv header label:not(.cv):not(.vv){display:none}body.czv #stamp{font-size:13.5px}
 .chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.chk div{background:var(--sub);border-radius:8px;padding:8px 10px}.chk b{display:block;font-size:17px}.chk small{color:var(--mute);font-size:11px}
 `;
 document.title='컴퓨존 진도 대시보드';const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
