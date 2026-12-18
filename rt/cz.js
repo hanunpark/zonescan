@@ -1,10 +1,10 @@
-/* 컴퓨존 진도 대시보드 v28 · 2026-12-17 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 컴퓨존 진도 대시보드 v29 · 2026-12-18 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function czdash(){
 // v21(대표 2026-12-15): 루티 권한 없는 외부인용 — PUB = 수집 PC에서 불러온 뒤 서버로 게시, VIEW = 외부 화면(서버 자료만 보여 줌). 같은 코드 하나로 그림
 const VIEW=window.__CZ_VIEW||null,PUB=window.__CZ_PUB||null;
 const RUN=Date.now()+Math.random();window.__czRun=RUN;if(window.__czT)clearInterval(window.__czT);const alive=()=>window.__czRun===RUN;
 // 컴퓨존 전용 진도 대시보드 — 접수일 기준, 준수기한 수도권(강서직영FDC) D+2 · 지방 D+3 (일요일·공휴일 제외 영업일)
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v28",VDATE="2026-12-17";
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v29",VDATE="2026-12-18";
 const MAXD=60,MAIN='강서직영FDC',SECOND='S-2-중앙';
 // v14(대표 2026-12-11): 기한 일수를 화면에서 고름(이 PC에 기억). 기본 수도권 D+2 · 지방 D+3
 let LIM_MAIN=2,LIM_LOCAL=3;const LIMS={m:[1,2,3],l:[2,3,4]};
@@ -156,12 +156,16 @@ async function pubPost(){const R={at:new Date().toISOString()};
  catch(e){R.ok=false;R.err=e.message;R.login=!R.zero&&/로그인/.test(e.message)}
  window.__CZ_PUB_RES=R}
 // v21: 외부 화면 — 서버에 게시된 자료로 그림(루티 접속 없음). 기한 일수·공휴일도 게시한 PC 기준
+// v29(대표 2026-12-18): 외부 화면 접수일 구간 — 게시된 60일치에서 사내 화면과 같은 규칙(load)으로 고름: 기간 안 + 기간 이전 미완료·조치 필요 취소
+function vRange(){const pf=S.pfrom||'',pt=S.pto||today();let fr,to;if(S.vsel){fr=S.vsel.f<pf?pf:S.vsel.f;to=S.vsel.t>pt||S.vsel.t<fr?pt:S.vsel.t}else{fr=addD(pt,-13);if(fr<pf)fr=pf;to=pt}
+ S.from=fr;S.to=to;$('#df').value=fr;$('#dt').value=to;$('#df').min=$('#dt').min=pf;$('#df').max=$('#dt').max=pt;
+ const L=(S.pall||[]).filter(x=>x.rd<=to).filter(x=>x.rd>=fr||(!x.done&&!x.x)||x.act);for(const x of L){x.pre=x.rd<fr;x.lim=x.metro?LIM_MAIN:LIM_LOCAL}S.rtv=L.filter(RTV);S.rows=L.filter(x=>!RTV(x));S.jk=''}
 async function viewLoad(auto){if(S.busy)return;S.busy=true;S.err='';stamp();
  if(!S.rows.length)$('#app').innerHTML='<div class="ldf"><div class="ldbig"></div><h3>자료를 불러오는 중입니다</h3></div>';
  try{const j=VIEW.post?await VIEW.post({a:'snap',t:VIEW.tok}):await (await fetch(VIEW.gas,{method:'POST',body:JSON.stringify({a:'snap',t:VIEW.tok})})).json();
   if(!j.ok){if(j.auth){S.busy=false;if(VIEW.onAuth)VIEW.onAuth(j.err);return}throw new Error(j.err||'자료 없음')}
-  const s=j.snap;if(s.lim&&LIMS.m.includes(s.lim.m)&&LIMS.l.includes(s.lim.l)){LIM_MAIN=s.lim.m;LIM_LOCAL=s.lim.l}if(Array.isArray(s.hol)){S.hol=new Set(s.hol);BDC.clear()}
-  S.rows=s.rows||[];S.rtv=s.rtv||[];for(const x of S.rows.concat(S.rtv))x.lim=x.metro?LIM_MAIN:LIM_LOCAL;S.from=s.from;S.to=s.to;S.ranged=s.ranged;S.un=s.un;S.unFrom=s.unFrom;S.vr=s.vr;S.vrc=s.vrc||null;S.cxPre=s.cxPre;S.warn=s.warn||'';S.exErr=s.exErr||'';S.sname=s.sname||'컴퓨존';S.rec=s.rec||{};S.urec=s.urec||{};S.tasks=(s.tasks||[]).map(tNorm);S.last=new Date(s.at);S.vrW={};S.jk=''}
+  const s=j.snap;if(!LS('lim')&&s.lim&&LIMS.m.includes(s.lim.m)&&LIMS.l.includes(s.lim.l)){LIM_MAIN=s.lim.m;LIM_LOCAL=s.lim.l;$('#lm').value=String(LIM_MAIN);$('#ll').value=String(LIM_LOCAL)}if(Array.isArray(s.hol)){S.hol=new Set(s.hol);BDC.clear()}
+  S.pall=(s.rows||[]).concat(s.rtv||[]);S.pfrom=s.from;S.pto=s.to;vRange();S.ranged=s.ranged;S.un=s.un;S.unFrom=s.unFrom;S.vr=s.vr;S.vrc=s.vrc||null;S.cxPre=s.cxPre;S.warn=s.warn||'';S.exErr=s.exErr||'';S.sname=s.sname||'컴퓨존';S.rec=s.rec||{};S.urec=s.urec||{};S.tasks=(s.tasks||[]).map(tNorm);S.last=new Date(s.at);S.vrW={};S.jk=''}
  catch(e){S.err=e.code?'자료를 불러오지 못했습니다 — '+e.message+' (오류 코드 '+e.code+') 10분 뒤 다시 엽니다.':'자료를 불러오지 못했습니다('+e.message+'). 잠시 뒤 다시 엽니다.'}
  if(!alive())return;S.busy=false;arm();const g=sig();if(auto&&g===S.sig&&$('.kpis'))stamp();else draw();S.sig=g}
 function arm(){S.next=S.min?Date.now()+S.min*60000:0}
@@ -277,19 +281,21 @@ body.pnbig #pane{height:86vh}body.pnon main{padding-bottom:calc(46vh + 24px)}bod
 .acct .sv{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.acct .by{font-size:11px;color:var(--mute);display:block}.acct .sm{font-size:11px;color:var(--good)}
 .cfgm{margin-left:8px;font-size:13px}.cfgm b.ok{color:var(--good)}.cfgm .tm{color:var(--mute);font-size:12px}.cfgm.fl{animation:cfgfl 1.2s ease-out}@keyframes cfgfl{0%{background:#fff3b0}100%{background:transparent}}.cfg{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 12px;align-items:start;max-width:900px}.cfg label{font-weight:600;padding-top:4px}.cfg input{width:100%}.cfg textarea{width:100%;height:70px;font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 #tmd{position:fixed;inset:0;z-index:60;background:rgba(10,12,30,.45);display:flex;align-items:center;justify-content:center;padding:20px}.tbx{background:var(--bg);border-radius:12px;padding:20px 24px;width:660px;max-width:100%;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}.tbx h3{margin:0 0 12px}.tg{display:grid;grid-template-columns:120px minmax(0,1fr);gap:9px 12px;align-items:center}.tg textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--bg);color:var(--ink)}.tbt{text-align:right;margin-top:10px}.tbt .sv{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}.tms{color:var(--crit);min-height:16px;margin:8px 0 0}.tlg{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:12.5px}.tlg div{padding:3px 0}.tkt td.tx{text-align:left;white-space:normal;min-width:160px;max-width:300px}.tkt tr.clk{cursor:pointer}.tkt tr.clk:hover td{background:var(--soft)}.fbar .tnew{margin-left:auto;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}b.cr{color:var(--crit)}b.wn{color:var(--warn)}
-body.czv header label:not(.cv),body.czv #csv,body.czv #re{display:none}body.czv #stamp{font-size:13.5px}
+body.czv header label:not(.cv):not(.vv),body.czv #re{display:none}body.czv #stamp{font-size:13.5px}
 .chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.chk div{background:var(--sub);border-radius:8px;padding:8px 10px}.chk b{display:block;font-size:17px}.chk small{color:var(--mute);font-size:11px}
 `;
 document.title='컴퓨존 진도 대시보드';const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
-const t0=today();S.to=t0;S.from=addD(t0,-13);
+const t0=today();S.to=t0;S.from=addD(t0,PUB?-(MAXD-1):-13);// v29(대표 2026-12-18): 수집 PC는 60일치를 게시 → 외부 화면이 그 안에서 접수일 구간을 고름
 if(VIEW)document.body.classList.add('czv');document.title=VIEW?'컴퓨존 배송 진도':document.title;
-document.body.innerHTML='<header><b>'+(VIEW?'컴퓨존 배송 진도':'컴퓨존 진도 현황')+'</b><span class="ver">'+VER+' · '+VDATE+(VIEW?' · 타이어케어 제공 · 읽기 전용':'')+'</span><label>접수일 <input type="date" id="df"> ~ <input type="date" id="dt"></label><label class="cv">거점 <select id="cen"><option value="">전체</option></select></label><label title="기한 = 접수일 + 영업일(일요일·공휴일 제외). 이 PC에 기억">기한 수도권 <select id="lm">'+LIMS.m.map(k=>'<option value="'+k+'">D+'+k+'</option>').join('')+'</select> 지방 <select id="ll">'+LIMS.l.map(k=>'<option value="'+k+'">D+'+k+'</option>').join('')+'</select></label><span id="stamp"></span><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><button id="csv">사고건 엑셀</button><button id="re" class="pri">새로고침</button>'+(VIEW?'<button id="lo">로그아웃</button>':'')+'</header><main id="app"></main>';
+document.body.innerHTML='<header><b>'+(VIEW?'컴퓨존 배송 진도':'컴퓨존 진도 현황')+'</b><span class="ver">'+VER+' · '+VDATE+(VIEW?' · 타이어케어 제공 · 읽기 전용':'')+'</span><label class="vv">접수일 <input type="date" id="df"> ~ <input type="date" id="dt"></label><label class="cv">거점 <select id="cen"><option value="">전체</option></select></label><label class="vv" title="기한 = 접수일 + 영업일(일요일·공휴일 제외). 이 PC에 기억">기한 수도권 <select id="lm">'+LIMS.m.map(k=>'<option value="'+k+'">D+'+k+'</option>').join('')+'</select> 지방 <select id="ll">'+LIMS.l.map(k=>'<option value="'+k+'">D+'+k+'</option>').join('')+'</select></label><span id="stamp"></span><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><button id="csv">사고건 엑셀</button><button id="re" class="pri">새로고침</button>'+(VIEW?'<button id="lo">로그아웃</button>':'')+'</header><main id="app"></main>';
 $('#df').value=S.from;$('#dt').value=S.to;$('#iv').value=String(S.min);
 {const l=LS('lim')||{};if(LIMS.m.includes(l.m))LIM_MAIN=l.m;if(LIMS.l.includes(l.l))LIM_LOCAL=l.l}$('#lm').value=String(LIM_MAIN);$('#ll').value=String(LIM_LOCAL);
-function onLim(){LIM_MAIN=+$('#lm').value;LIM_LOCAL=+$('#ll').value;LS('lim',{m:LIM_MAIN,l:LIM_LOCAL});for(const x of S.rows||[])x.lim=x.metro?LIM_MAIN:LIM_LOCAL;S.jk=null;draw()}
+function onLim(){LIM_MAIN=+$('#lm').value;LIM_LOCAL=+$('#ll').value;LS('lim',{m:LIM_MAIN,l:LIM_LOCAL});for(const x of (S.rows||[]).concat(S.rtv||[]))x.lim=x.metro?LIM_MAIN:LIM_LOCAL;S.jk=null;draw()}
 $('#lm').onchange=onLim;$('#ll').onchange=onLim;
 function onDate(){let fr=$('#df').value,to=$('#dt').value;const okd=v=>/^(20[2-9]\d)-\d\d-\d\d$/.test(v);if(!okd(fr)||!okd(to))return;if(fr>to){const t=fr;fr=to;to=t}
- const span=Math.round((new Date(to)-new Date(fr))/864e5)+1;if(span>MAXD){alert('조회 기간은 최대 '+MAXD+'일입니다.');$('#df').value=S.from;$('#dt').value=S.to;return}S.from=fr;S.to=to;load()}
+ const span=Math.round((new Date(to)-new Date(fr))/864e5)+1;if(span>MAXD){alert('조회 기간은 최대 '+MAXD+'일입니다.');$('#df').value=S.from;$('#dt').value=S.to;return}
+ if(VIEW){if(!S.pall)return;if(fr<S.pfrom||to>S.pto){alert('접수일은 '+S.pfrom+' ~ '+S.pto+' 안에서 고를 수 있습니다(최근 '+MAXD+'일).');$('#df').value=S.from;$('#dt').value=S.to;return}S.vsel={f:fr,t:to};vRange();S.DD={};draw();return}
+ S.from=fr;S.to=to;load()}
 $('#df').onchange=onDate;$('#dt').onchange=onDate;$('#re').onclick=()=>load();$('#iv').onchange=e=>{S.min=+e.target.value;LS('min',S.min);arm()};
 $('#cen').onchange=e=>{S.center=e.target.value;LS('center',S.center);draw()};
 const editing=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&a.closest('#app'))};
@@ -470,9 +476,12 @@ function rate(a,b){const p=pct(a,b);return b?'<span class="rate"><i><u style="wi
 // ---------- 사고건 관리 ----------
 function drawAcc(){const el=$('#acc');if(!el||!S.lastOv)return draw();const wy=window.scrollY;el.outerHTML=accSection(S.lastOv,S.lastDl);bind($('#acc'));syncOn();if(Math.abs(window.scrollY-wy)>2)window.scrollTo(0,wy)}
 // v21: 외부 화면용 사고건 — 사내 기록 중 '원처 공유'로 표시한 건의 예정일·지연사유만(읽기 전용)
-function accShare(ov){const m=new Map();for(const x of ov){const k=x.on||x.id;if(!m.has(k))m.set(k,x)}const G=[...m.values()].sort((a,b)=>(b.ov||0)-(a.ov||0)),sh=G.filter(x=>S.rec[x.on]);
- return '<section id="accv"><h2>사고건 — 예정일·지연사유 <small>기한이 지난 주문 '+f(G.length)+'건 중 타이어케어가 공유한 '+f(sh.length)+'건</small></h2>'+(sh.length?'<div class="tw"><table><thead><tr><th>운송장번호(외부)</th><th>주문번호</th><th>거점</th><th>기한</th><th>판정</th><th>예정일</th><th>지연사유</th></tr></thead><tbody>'+
-  sh.map(x=>{const r=S.rec[x.on];return '<tr><td><b>'+esc(x.ext||'-')+'</b></td><td>'+esc(x.on)+'</td><td>'+esc(x.c)+'</td><td>'+esc(x.due||'-')+'</td><td>'+stp(x)+'</td><td>'+esc(r.eta||'-')+'</td><td style="text-align:left">'+esc(r.rs||'-')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="note">공유된 사고건 기록이 없습니다.</p>')+'</section>'}
+// v29(대표 2026-12-18): 외부 화면에 사고건 관리 목록 전체(기한초과 주문 모두)와 [사고건 엑셀] — 예정일·지연사유는 게시된 기록(S.rec)만, 통화 대상·메모·기록자는 외부에 없음
+function accShare(ov){const G=accGroups(ov,[]),nr=G.filter(g=>S.rec[g.on]).length;
+ let h='<section id="accv"><h2>사고건 관리 (기한초과) <small>주문 '+f(G.length)+'건 · 예정일·지연사유 기록 '+f(nr)+'건 · 같은 주문의 운송장은 한 줄 · 맨 위 [사고건 엑셀]로 내려받기</small></h2>';
+ if(!G.length)return h+'<p class="note">기한이 지난 주문이 없습니다.</p></section>';
+ return h+'<div class="tw"><table class="acct"><thead><tr><th>운송장번호(외부)</th><th>주문번호</th><th>거점</th><th>접수일 · 기한</th><th>초과</th><th>집하지</th><th>작업유형</th><th>운송장 · 상태</th><th>기사</th><th>예정일</th><th>지연사유</th></tr></thead><tbody>'+
+  G.slice(0,400).map(g=>{const x=g.x,r=S.rec[g.on]||{},sts=[...new Set(g.L.map(y=>WS[y.w]||y.w))].join('·');return '<tr'+(S.rec[g.on]?' class="rcd"':'')+'><td><b>'+([...new Set(g.L.map(y=>y.ext).filter(Boolean))].map(esc).join('<br>')||'-')+'</b></td><td>'+esc(g.on)+'</td><td>'+esc(x.c)+'<span class="sub">'+limL(x.metro)+'</span></td><td>'+x.rd+'<span class="sub">기한 '+x.due+'</span></td><td>'+stp(x)+'</td><td>'+esc(x.g||'-')+'</td><td>'+esc(x.m)+'</td><td>'+N('a:'+g.on,'주문 '+g.on,g.L)+'건<span class="sub">'+esc(sts)+'</span></td><td>'+esc(x.drv||'미배정')+'<span class="sub">'+(x.ad?'배정 '+x.ad:'')+(x.od?' · 출고 '+x.od:'')+'</span></td><td>'+esc(r.eta||'-')+'</td><td style="text-align:left">'+esc(r.rs||'-')+'</td></tr>'}).join('')+'</tbody></table></div>'+(G.length>400?'<p class="note">앞의 400건만 표시합니다. 거점을 골라 나눠 보거나 [사고건 엑셀]로 전체를 받으세요.</p>':'')+'</section>'}
 function accGroups(ov,dl){const rows=S.accLate?ov.concat(dl):ov;const m=new Map();for(const x of rows){const k=x.on||x.wb;if(!m.has(k))m.set(k,[]);m.get(k).push(x)}
  return [...m.entries()].map(([on,L])=>{const w=L.slice().sort((a,b)=>b.ov-a.ov)[0];return {on:on,L:L,x:w}}).sort((a,b)=>cenOrder(a.x.c,b.x.c)||b.x.ov-a.x.ov||a.x.rd.localeCompare(b.x.rd))}
 function accSection(ov,dl){let G=accGroups(ov,dl);const n=G.length,nr=G.filter(g=>S.rec[g.on]).length;
@@ -487,7 +496,9 @@ function accSection(ov,dl){let G=accGroups(ov,dl);const n=G.length,nr=G.filter(g
  return h}
 function csv(){if(S.jk!==today()){judge(S.rows.concat(S.rtv||[]));S.jk=today()}const V=view().filter(x=>!x.x&&!x.done&&x.st==='ov');const G=accGroups(V,[]);const q=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
  const L=[['운송장번호(외부)','주문번호','거점','구분','접수일','기한','초과 영업일','집하지','작업유형','운송장 수','운송장번호','운송장상태','기사','기사배정일','출고일','통화 대상','예정일','지연사유','메모','원처 공유','기록자','기록시각']];
+ const XV=VIEW?[15,18,19,20,21]:[];// v29: 외부 엑셀엔 통화 대상·메모·원처 공유·기록자·기록시각 없음
  for(const g of G){const x=g.x,r=S.rec[g.on]||{};L.push([[...new Set(g.L.map(y=>y.ext).filter(Boolean))].join(' '),g.on,x.c,x.metro?'수도권':'지방',x.rd,x.due,x.ov,x.g,x.m,g.L.length,g.L.map(y=>y.wb).join(' '),[...new Set(g.L.map(y=>WS[y.w]||y.w))].join('·'),x.drv||'미배정',x.ad,x.od,r.tg,r.eta,r.rs,r.memo,r.sh?'Y':'',r.by,lts2(r.ts)])}
+ if(XV.length)for(let i=0;i<L.length;i++)L[i]=L[i].filter((_,k)=>!XV.includes(k));
  const b=new Blob(['﻿'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='컴퓨존_사고건_'+today().replace(/-/g,'')+'_'+p2(new Date().getHours())+p2(new Date().getMinutes())+(S.center?'_'+S.center:'')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 // ---------- 데이터 점검 · 설정 ----------
 function cxSection(V){const C=V.filter(x=>x.x&&x.cs),A=C.filter(x=>x.act),E=C.filter(x=>x.cs==='end'),t0=today(),gt=offG(t0)?nextGD(t0):t0,P=C.filter(x=>x.cs==='pre'&&!x.rv&&x.gd===gt),P2=C.filter(x=>x.cs==='pre'&&!x.rv&&!x.pre&&x.gd&&x.gd<gt),P2c=P2.filter(cxFin),P2r=P2.filter(x=>!cxFin(x));S.cxN=A.length;
