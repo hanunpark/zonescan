@@ -1,4 +1,4 @@
-/* 루티 주문현황 대시보드 v68 · 2026-12-17 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 루티 주문현황 대시보드 v69 · 2026-12-18 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function dash(){
 try{if(window.__rcKill)window.__rcKill()}catch(e){}
 const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SELLER=62,SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token';
@@ -78,6 +78,14 @@ tr.now td{background:var(--soft)}tr.bad td:first-child{color:var(--crit)}
 .sb{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;color:#fff;line-height:1.6}.sb.na{background:#d23b3a}.sb.wt{background:#f2b52b;color:#3d2a00}.sb.ou{background:#4b5fe0}.sb.dn{background:#0f8a45}.sb.cx{background:var(--sub);color:var(--mute)}
 .lkt td.bz{background:var(--goodbg)}.lkt td.mz{background:var(--critbg)}.lkt th.bz{background:var(--goodbg)!important;color:var(--good)}.lkt th.mz{background:var(--critbg)!important;color:var(--crit)}.lkt tr.h1 th.bz,.lkt tr.h1 th.mz{text-align:center}
 .lkt td.rep{color:var(--mute)}.lkt td.vk{font-weight:700}
+#odt{margin:18px 0 6px}#odt h2 small{font-weight:400}.otcb{font-size:11.5px;font-weight:500;border:1px solid var(--line);background:var(--bg);color:var(--ink2);border-radius:999px;padding:2px 10px;cursor:pointer}#odt .fbar{padding-top:2px}#odt .fbar>.otn{margin-left:auto;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+#odt table.ott{width:100%}#odt .ott th,#odt .ott td{text-align:left;padding:6px 8px}#odt .ott td{font-weight:400;background:transparent;border-top:0}#odt .ott td.tx{white-space:normal;min-width:180px;max-width:340px}#odt .ott tr.clk{cursor:pointer}#odt .ott tr.clk:hover td{background:var(--soft)}
+.pill.otwarn{background:var(--warnbg);color:var(--warn)}.pill.otok{background:var(--goodbg);color:var(--good)}.otcr{color:var(--crit)}.otwn{color:var(--warn)}.otj{color:inherit;text-decoration:none;border-bottom:2px dotted currentColor}.otok{color:var(--good);font-size:12px}
+#otmsg{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--goodbg);color:var(--good)}#otmsg.otf{animation:snapfl 1.6s ease-out}
+#tmd{position:fixed;inset:0;background:rgba(20,25,40,.4);display:flex;align-items:center;justify-content:center;z-index:200}#tmd .tbx{background:var(--bg);color:var(--ink);border-radius:10px;padding:18px 22px;width:min(620px,94vw);max-height:92vh;overflow:auto;font-size:13px;box-shadow:0 10px 40px rgba(0,0,0,.3)}#tmd h3{margin:0 0 12px;font-size:15px}
+#tmd .tg{display:grid;grid-template-columns:110px 1fr;gap:9px 10px;align-items:center}#tmd input,#tmd select,#tmd textarea{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}#tmd textarea{width:100%;box-sizing:border-box}#tmd .note{margin:3px 0 0}
+#tmd .tlg{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:12px}#tmd .tlg div{margin:3px 0}#tmd .ut{color:var(--mute)}#tmd .tms{min-height:16px;margin:10px 0 0;font-size:12.5px;font-weight:700}#tmd .tms.ok{color:var(--good)}#tmd .tms.bad{color:var(--crit)}
+#tmd .tbt{text-align:right;margin-top:10px}#tmd .tbt button{font:inherit;padding:6px 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}#tmd .tbt .sv{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
 .todo{margin:14px 0 2px}.tcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.tc{background:var(--sub);border-radius:8px;padding:8px 12px}.tc .l{font-size:12px;color:var(--ink2)}.tc .v{font-size:22px;font-weight:700;line-height:1.35}.tc .v small{font-size:12px}.tc .d{font-size:11.5px;color:var(--mute)}.tc.hot{background:var(--critbg)}.tc.hot .l{color:var(--crit)}.tc.none .v{color:var(--mute);font-size:15px;font-weight:500}
 .pf{padding:2px 0 6px;margin:0;border:0;gap:6px;align-items:center}.pf input[type=search]{width:220px;padding:3px 8px;font-size:12.5px;border:1px solid var(--line);border-radius:6px}.pf select{font-size:12.5px;padding:2px 4px;max-width:180px}.pf .clr{color:var(--crit)}.pf .mute{color:var(--mute);font-size:12px}
 th.lkc,td.lkc{background:var(--critbg)}
@@ -97,7 +105,7 @@ th.lkc,td.lkc{background:var(--critbg)}
 .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}.chk b{display:block;font-size:18px}.chk small{color:var(--mute);font-size:11.5px}
 @media print{header .ctl,.tabs{display:none}.tp[hidden]{display:block!important}.tp h3{display:block}}`;
 document.head.insertAdjacentHTML('beforeend','<meta name="viewport" content="width=device-width,initial-scale=1"><style>'+CSS+'</style>');
-document.body.innerHTML='<header><b>루티 현황</b><span id="ver" title="대시보드 버전">v68 · 2026-12-17</span><div class="ctl"><label>거래처 <select id="sel"></select></label><label title="기간 기준 — 약속일 또는 접수일"><select id="pbs"><option value="ap">약속일</option><option value="dt">접수일</option></select> <input type="date" id="df"> ~ <input type="date" id="dt"></label><button id="dx" title="전체 기간 조회 — 서버 부담이 커서 마스터 관리자 비밀번호가 필요합니다">전체 🔒</button><label title="센터를 고르면 그 센터만 서버에서 받아옵니다">센터 <select id="cen"></select></label></div><span id="pb" hidden><i></i></span><span id="stamp"><i></i>불러오는 중…</span><div class="ctl"><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><span class="snapw"><button id="snap" title="지금 화면을 html 파일로 내려받습니다">스냅샷 저장</button><span id="snapmsg" role="status" aria-live="polite"></span></span><button class="pri" id="re">새로고침</button></div></header><main id="app"></main>';
+document.body.innerHTML='<header><b>루티 현황</b><span id="ver" title="대시보드 버전">v69 · 2026-12-18</span><div class="ctl"><label>거래처 <select id="sel"></select></label><label title="기간 기준 — 약속일 또는 접수일"><select id="pbs"><option value="ap">약속일</option><option value="dt">접수일</option></select> <input type="date" id="df"> ~ <input type="date" id="dt"></label><button id="dx" title="전체 기간 조회 — 서버 부담이 커서 마스터 관리자 비밀번호가 필요합니다">전체 🔒</button><label title="센터를 고르면 그 센터만 서버에서 받아옵니다">센터 <select id="cen"></select></label></div><span id="pb" hidden><i></i></span><span id="stamp"><i></i>불러오는 중…</span><div class="ctl"><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><span class="snapw"><button id="snap" title="지금 화면을 html 파일로 내려받습니다">스냅샷 저장</button><span id="snapmsg" role="status" aria-live="polite"></span></span><button class="pri" id="re">새로고침</button></div></header><main id="app"></main>';
 const $=s=>document.querySelector(s);
 $('#iv').value=String(S.min);
 const mx=()=>70,PBL=()=>S.pb==='ap'?'약속일':'접수일',pk=r=>S.pb==='ap'?r.ap:r.dt,addM=(d,n)=>{const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1+n,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),x=new Date(t.getFullYear(),t.getMonth(),Math.min(dd,last));return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},defR=pb=>{const t=today();return pb==='ap'?[addM(t,-1),addM(t,1)]:[addD(t,-10),t]};
@@ -105,6 +113,71 @@ try{S.sf=JSON.parse(localStorage.getItem(LK('rcDashSf'))||'{}')||{}}catch(e){S.s
 $('#pbs').onchange=async e=>{S.pb=e.target.value==='dt'?'dt':'ap';try{localStorage.setItem(LK('rcDashPb'),S.pb)}catch(x){}S.ALL=null;const R=defR(S.pb);await setRange(R[0],R[1])};
 /* v60: 고정 주소(dash.html)로 열면 루티 쿠키를 못 읽으므로, 그 페이지가 만든 window.TC_APP(루티 연결 확장)으로 조회한다. 북마크로 열면 TC_APP이 없어 예전 그대로 */
 const TA=window.TC_APP||null,rf=(u,o)=>TA?TA.fetch(u,o):fetch(u,o);
+/* v69(2026-12-17 대표 요청): 처리할 일 — 컴퓨존 대시보드 '처리할 일'과 같은 방식. 주문현황 전용 '처리할 일 서버'(회사 구글 계정 Apps Script, server/tasks_Code.gs.txt)에 저장.
+   읽기·쓰기는 처리할 일 키(서버 TASK_KEY, PC마다 한 번 넣음). 루티에는 아무것도 쓰지 않음(루티 조회는 계속 rf·GET 만) */
+const OT_URL='https://script.google.com/macros/s/AKfycbwOkeYUOFzo-iuQMAnMZ_brfoLaprkyoPGllP8T2GWXBNEzTquHM6DZtapbnmNXgJf_8w/exec',OTY=['클레임','파손·사고','연기·재배차','오배송','기타'],OTS=['접수','진행 중','반품 대기','보류','완료'],OTC={'진행 중':'warn','반품 대기':'warn','완료':'ok'};
+S.T={url:'',key:'',who:'',rows:[],logs:{},err:'',at:0,f:{st:'open',type:''}};
+try{const o=JSON.parse(localStorage.getItem('rcDashTask')||'{}')||{};S.T.url=String(o.url||'');S.T.key=String(o.key||'');S.T.who=String(o.who||'');if(Array.isArray(o.rows))S.T.rows=o.rows}catch(e){}
+const otUrl=()=>S.T.url||OT_URL,otOk=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||''),otOn=()=>!!S.T.key&&otOk(otUrl());
+const otKeep=()=>{try{localStorage.setItem('rcDashTask',JSON.stringify({url:S.T.url,key:S.T.key,who:S.T.who,rows:S.T.rows}))}catch(e){}};
+const otTs=v=>{const d=new Date(v),p=n=>String(n).padStart(2,'0');return isNaN(d)?String(v||'').slice(5,16):p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())};
+const otNorm=x=>Object.assign(x,{id:String(x.id||'').trim(),at:String(x.at||'').slice(0,10),due:String(x.due||'').slice(0,10),done:String(x.done||'').slice(0,10),st:x.st||'접수'});
+// 처리할 일 서버로만 보냄: 주소가 script.google.com 웹 앱일 때만, 루티 연결(rf·TC_APP)을 거치지 않음. build.js 는 OT-POST 표시가 있는 이 한 줄만 POST 를 허용함
+const otPost=async o=>{const u=otUrl();if(!otOk(u))throw new Error('서버 주소가 없습니다');const r=await fetch(u,{method:'POST',body:JSON.stringify(o)});const j=await r.json();if(!j.ok)throw new Error(j.err||'응답 오류');return j};// OT-POST
+async function otLoad(force){if(!otOn()||S.dead)return;if(!force&&Date.now()-S.T.at<60e3)return;S.T.at=Date.now();const b=JSON.stringify(S.T.rows)+S.T.err;
+ try{const j=await otPost({a:'tlist',k:S.T.key});S.T.err='';S.T.rows=(j.rows||[]).map(otNorm).filter(x=>x.id);S.T.logs={};for(const l of j.logs||[])(S.T.logs[l.id]=S.T.logs[l.id]||[]).push(l);otKeep()}catch(e){S.T.err=e.message||String(e)}
+ if(JSON.stringify(S.T.rows)+S.T.err!==b&&document.querySelector('#odt'))draw()}
+function otCell(){if(!otOn())return '';const T=S.T.rows.filter(x=>x.st!=='완료'),t0=today(),od=T.filter(x=>x.due&&x.due<t0).length,dn=T.filter(x=>x.due===t0).length;
+ return '<div class="tc odtc'+(T.length?(od?' hot':''):' none')+'"><div class="l">처리할 일 · 안 끝난 것</div><div class="v">'+(T.length?'<a href="#odt" class="otj">'+f(T.length)+'</a><small>건</small>':'없음')+'</div><div class="d">'+(S.T.err?'⚠ 서버 연결 안 됨 · 이 PC 저장본':'기한 지남 '+f(od)+' · 오늘 기한 '+f(dn))+'</div></div>'}
+function otSection(){const T=S.T.rows,t0=today(),tf=S.T.f,on=otOn();
+ const L=T.filter(x=>(tf.st==='open'?x.st!=='완료':tf.st==='all'||x.st===tf.st)&&(!tf.type||x.type===tf.type)).sort((a,b)=>(a.st==='완료')-(b.st==='완료')||String(a.due||'9999').localeCompare(String(b.due||'9999'))||String(b.id).localeCompare(String(a.id),'ko',{numeric:true}));
+ const bt=(k,v,lab)=>'<button data-otf="'+k+'|'+esc(v)+'"'+(tf[k]===v?' class="on"':'')+'>'+lab+'</button>',cn=fn=>T.filter(fn).length;
+ return '<section id="odt"><h2>처리할 일 <small>클레임·파손·연기 등 주문 하나하나 끝까지 챙길 일 — 처리할 일 서버에 저장 · 상태를 바꾸거나 메모를 남기면 기록이 쌓임 · 모든 PC에서 같은 목록</small><button class="otcb" data-otc="1">⚙ 연결 설정</button></h2>'+
+  (on?'':'<div class="msg dvb">처리할 일을 보고 등록하려면 <button class="otcb" data-otc="1">⚙ 연결 설정</button>에서 '+(otUrl()?'':'<b>서버 주소</b>와 ')+'<b>처리할 일 키</b>를 이 PC에 한 번 넣어 주세요.</div>')+
+  (S.T.err?'<div class="msg">처리할 일을 읽지 못했습니다('+esc(S.T.err)+') — 이 PC에 저장된 목록을 보여 줍니다</div>':'')+
+  (!on?'':'<div class="fbar"><span>상태</span>'+bt('st','open','안 끝난 것 '+cn(x=>x.st!=='완료'))+OTS.map(s=>bt('st',s,s+' '+cn(x=>x.st===s))).join('')+bt('st','all','전체')+'<span style="margin-left:14px">유형</span>'+bt('type','','전체')+OTY.map(s=>bt('type',s,s)).join('')+'<button class="otn" data-otn="1">+ 새 할 일</button></div>'+
+  (L.length?'<div class="tw"><table class="ott"><thead><tr><th>번호</th><th>등록일</th><th>유형</th><th>판매처</th><th>운송장번호</th><th>수취인</th><th>센터</th><th>내용</th><th>상태</th><th>담당</th><th>기한</th><th>최근 기록</th></tr></thead><tbody>'+
+   L.map(x=>'<tr class="clk" data-otid="'+esc(x.id)+'" title="눌러서 상태 바꾸기·기록 남기기"><td><b>'+esc(x.id)+'</b></td><td>'+esc((x.at||'').slice(5))+'</td><td>'+esc(x.type||'-')+'</td><td>'+esc(x.v||'-')+'</td><td><b>'+esc(x.wb||'-')+'</b></td><td>'+esc(x.rc||'-')+'</td><td>'+esc(x.c||'-')+'</td><td class="tx">'+esc(x.body||'')+'</td><td><span class="pill ot'+(OTC[x.st]||'')+'">'+esc(x.st)+'</span></td><td>'+esc(x.who||'-')+'</td>'+
+    '<td>'+(x.due?esc(x.due.slice(5))+(x.st!=='완료'&&x.due<t0?' <b class="otcr">지남</b>':x.st!=='완료'&&x.due===t0?' <b class="otwn">오늘</b>':''):'-')+'</td><td class="tx">'+esc(x.last||'')+'</td></tr>').join('')+'</tbody></table></div>'
+  :'<p class="note">'+(T.length?'고른 조건에 맞는 할 일이 없습니다.':'아직 등록된 할 일이 없습니다. [+ 새 할 일]로 등록합니다.')+'</p>'))+'</section>'}
+// 창은 #app 밖에 띄움: 자동 새로고침(draw)이 다시 그려도 입력이 남음
+function otFind(v){v=String(v||'').trim();if(!v)return null;const A=(S.rows||[]).concat(S.lkRows||[],S.tdRows||[]);return A.find(x=>x.wb===v)||A.find(x=>x.on===v)||null}
+function otShell(title,body){const old=$('#tmd');if(old)old.remove();document.body.insertAdjacentHTML('beforeend','<div id="tmd"><form class="tbx" autocomplete="off"><h3>'+title+'</h3>'+body+'</form></div>');$('#tmd [data-tx]').onclick=()=>$('#tmd').remove();return $('#tmd form')}
+function otCfgModal(){const F=otShell('처리할 일 · 연결 설정','<div class="tg"><b>서버 주소</b><div><input name="u" value="'+esc(S.T.url||'')+'" placeholder="'+esc(otUrl()||'https://script.google.com/macros/s/…/exec')+'" style="width:100%"><p class="note">'+(OT_URL?'비워 두면 기본 서버를 씁니다.':'주문현황 처리할 일 서버(Apps Script 웹 앱) 주소')+'</p></div>'+
+  '<b>처리할 일 키</b><div><input name="k" type="password" value="'+esc(S.T.key)+'" placeholder="서버의 TASK_KEY" style="width:240px"><p class="note">PC마다 한 번 넣습니다. 이 PC에만 저장됩니다.</p></div></div><p class="tms" id="tms"></p><div class="tbt"><button type="button" data-tx="1">닫기</button> <button class="sv">저장</button></div>');
+ F.onsubmit=async e=>{e.preventDefault();const u=F.elements.u.value.trim(),k=F.elements.k.value.trim(),m=$('#tms'),p2=n=>String(n).padStart(2,'0'),d=new Date(),hm=p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());
+  if(u&&!otOk(u)){m.className='tms bad';m.textContent='⚠ 서버 주소는 https://script.google.com/macros/s/…/exec 모양이어야 합니다';return}
+  const ch=[];if(u!==S.T.url)ch.push('서버 주소');if(k!==S.T.key)ch.push('키');S.T.url=u;S.T.key=k;S.T.err='';otKeep();m.className='tms';m.textContent='저장 중 · 서버 연결 확인 중…';
+  await otLoad(true);if(!$('#tms'))return;const ok=otOn()&&!S.T.err;m.className='tms '+(ok?'ok':'bad');
+  m.textContent=(ok?'✓ ':'⚠ ')+'저장했습니다'+(ch.length?' · 바뀐 항목: '+ch.join(', '):' · 바뀐 내용 없음')+' · '+hm+(ok?' · 서버 연결됨 · 할 일 '+S.T.rows.length+'건':' · 연결 확인 필요 — '+(S.T.err||(!k?'키가 비어 있습니다':'서버 주소가 없습니다')));draw()};
+ F.elements[S.T.url||!otUrl()?'u':'k'].focus()}
+function otModal(id){if(!otOn()){otCfgModal();return}const o=id?Object.assign({},S.T.rows.find(x=>x.id===id)||{}):{type:OTY[0],st:'접수'};
+ const lg=id?(S.T.logs[id]||[]).slice().sort((a,b)=>String(b.ts).localeCompare(String(a.ts))):[],op=(L,v)=>L.map(s=>'<option'+(s===v?' selected':'')+'>'+esc(s)+'</option>').join('');
+ const F=otShell(id?esc(id)+' · '+esc(o.type||''):'새 할 일','<div class="tg">'+
+  '<b>유형</b><div><select name="type">'+op(OTY,o.type)+'</select></div>'+
+  '<b>운송장번호</b><div><input name="wb" value="'+esc(o.wb||o.on||'')+'" placeholder="운송장번호 또는 주문번호" style="width:200px"> <span id="tlk"></span></div>'+
+  '<b>내용</b><div><textarea name="body" rows="3">'+esc(o.body||'')+'</textarea></div>'+
+  '<b>담당</b><div><input name="who" value="'+esc(o.who||'')+'" style="width:160px"></div><b>기한</b><div><input type="date" name="due" value="'+esc(o.due||'')+'"></div>'+
+  '<b>상태</b><div><select name="st">'+op(OTS,o.st)+'</select></div>'+
+  '<b>이번 기록</b><div><input name="note" placeholder="예) 12-17 거래처 CS에 사진 전달" style="width:100%"></div>'+
+  '<b>기록자</b><div><input name="by" value="'+esc(S.T.who||'')+'" style="width:160px" placeholder="이름"></div></div>'+
+  (lg.length?'<div class="tlg"><b>진행 기록</b>'+lg.map(l=>'<div><span class="ut">'+esc(otTs(l.ts))+' · '+esc(l.by||'-')+'</span> <span class="pill ot'+(OTC[l.st]||'')+'">'+esc(l.st||'')+'</span> '+esc(l.note||'')+'</div>').join('')+'</div>':'')+
+  '<p class="tms" id="tms"></p><div class="tbt"><button type="button" data-tx="1">닫기</button> <button class="sv">저장</button></div>');
+ const E=n=>F.elements[n],lk=()=>{const x=otFind(E('wb').value);$('#tlk').innerHTML=x?'<span class="otok">✓ '+esc(x.on||'-')+' · '+esc(x.v)+' · '+esc(x.rc||'-')+' · '+esc(x.c)+' · '+esc(x.m)+' · '+esc(wsl(x.w))+(x.d?' · '+esc(x.d):'')+'</span>':E('wb').value.trim()?'<span class="ut">대시보드 기간 안에서 못 찾음(그대로 저장됨)</span>':''};lk();E('wb').oninput=lk;
+ F.onsubmit=async e=>{e.preventDefault();const by=E('by').value.trim(),m=$('#tms');if(!by){m.className='tms bad';m.textContent='기록자 이름을 넣어 주세요';E('by').focus();return}S.T.who=by;otKeep();
+  const x=otFind(E('wb').value),t=Object.assign({},o,{type:E('type').value,wb:E('wb').value.trim(),body:E('body').value.trim(),who:E('who').value.trim(),due:E('due').value,st:E('st').value});
+  if(x){t.wb=x.wb||t.wb;t.on=x.on||'';t.v=x.v;t.rc=x.rc;t.c=x.c;t.m=x.m}if(!t.body&&!t.wb){m.className='tms bad';m.textContent='내용이나 운송장번호를 넣어 주세요';return}
+  if(!id)t.by=by;t.done=t.st==='완료'?(o.done||today()):'';
+  const chg=[];if(!id)chg.push('등록');else{if(o.st!==t.st)chg.push(o.st+' → '+t.st);if((o.due||'')!==(t.due||''))chg.push('기한 '+(t.due||'없음'));if((o.who||'')!==(t.who||''))chg.push('담당 '+(t.who||'없음'))}
+  const note=[chg.join(', '),E('note').value.trim()].filter(Boolean).join(' · ');if(id&&!note&&JSON.stringify(o)===JSON.stringify(Object.assign({},o,t))){$('#tmd').remove();return}
+  const b=F.querySelector('.sv');b.disabled=true;m.className='tms';m.textContent='저장 중…';
+  try{const j=await otPost({a:'tsave',k:S.T.key,task:t,note:note||'수정',who:by});t.id=j.id;t.ts=j.ts;t.last=j.last||note||'수정';if(!t.at)t.at=today();
+   const i=S.T.rows.findIndex(z=>z.id===t.id);if(i>=0)S.T.rows[i]=t;else S.T.rows.push(t);otKeep();(S.T.logs[t.id]=S.T.logs[t.id]||[]).push({id:t.id,ts:j.ts,by:by,st:t.st,note:note||'수정'});
+   $('#tmd').remove();draw();otSay('✓ 저장했습니다 · '+t.id+(id?'':' 등록')+' · '+String(new Date().toTimeString()).slice(0,8))}
+  catch(err){b.disabled=false;m.className='tms bad';m.textContent='⚠ 저장하지 못했습니다: '+(err.message||err)}};
+ (id?E('note'):E('wb')).focus()}
+// 저장 뒤 표 위에 확인 표시(v68 저장 확인 표시와 같은 식, 8초)
+function otSay(t){const h=$('#odt h2');if(!h)return;let s=$('#otmsg');if(!s){h.insertAdjacentHTML('beforeend','<span id="otmsg"></span>');s=$('#otmsg')}s.textContent=t;s.className='otf';clearTimeout(otSay.t);otSay.t=setTimeout(()=>{const q=$('#otmsg');if(q)q.remove()},8000)}
 function token(){if(TA)return 'ext';const c=document.cookie.split(';').map(x=>x.trim()).find(x=>x.indexOf(CK+'=')===0);return c?decodeURIComponent(c.slice(CK.length+1)):''}
 function ptype(r){const v=String(r.orderSpecificationType||'').trim(),M={TIRE:'타이어',ENGINE_OIL:'엔진오일',ENGINEOIL:'엔진오일',OIL:'엔진오일',BATTERY:'배터리',ETC:'기타',OTHER:'기타',OTHERS:'기타'};return v?(M[v.toUpperCase()]||v):'품목 미지정'}
 function adOf(r){if(S.adk===undefined||S.adk===null){for(const k in r){if(k!=='assignedToDriver'&&/assign/i.test(k)&&/(date|at|time)$/i.test(k)&&(r[k]==null||/^\d{4}-\d\d-\d\d/.test(String(r[k])))){S.adk=k;break}}if(S.adk===undefined)S.adk=null}return S.adk?d10(r[S.adk]):''}
@@ -181,7 +254,7 @@ async function load(force){
  try{S.part=0;const run=async()=>{await (S.from||S.to?loadRange():loadAll(force));S.part=1;await lkLoad();if((S.from||S.to)&&!S.tdLeak&&S.lkRows){const y=addD(today(),-1),t0=today();S.tdRows=S.lkRows.filter(r=>r.ap===y||r.ap===t0)}};try{await run()}catch(e){if(e.message!=='CENTER')throw e;S.cache=null;await run()}
   fixA(S.rows);fixA(S.tdRows);fixA(S.dvRows);fixA(S.lkRows);S.lc=sc();if(S.d1&&S.d2&&S.d1<=S.d2&&(S.from||S.to))setTimeout(detail,0);S.last=new Date();if(!S.seller)S.ALL=S.capHit?null:{k:allKey(S.lc),rows:S.rows,td:S.tdRows,lk:S.lkRows,last:S.last,pg:S.pgInfo,cache:S.cache,tdLeak:S.tdLeak,lc:S.lc};S.fresh=true;S.doneAt=Date.now();setTimeout(tick,2600)}
  catch(e){const ab=e.name==='AbortError'||e.message==='ABORT';if(ab){S.cache=null}S.err=ab?(S.part?'불러오기를 중단했습니다. 주문 데이터는 새 조건으로 받았지만 연계주문 점검은 받지 못해, 연계주문 누락·오늘·전일 현황은 비어 있을 수 있습니다. [새로고침]을 누르세요.':S.rows.length?'불러오기를 중단했습니다. 화면은 이전에 받은 데이터입니다. 거래처·기간·센터를 확인한 뒤 [새로고침]을 누르세요.':'불러오기를 중단했습니다. 거래처·기간·센터를 확인한 뒤 [새로고침]을 누르세요.'):e.message==='LOGIN'?'로그인이 만료되었습니다. FlowFix 관리자 화면에 다시 로그인한 뒤 [새로고침]을 눌러주세요.':'데이터를 불러오지 못했습니다 ('+e.message+'). 이전 수치를 그대로 표시합니다.'}
- S.busy=false;S.ac=null;$('#re').disabled=false;$('#app').classList.remove('dim');arm();draw()}
+ S.busy=false;S.ac=null;$('#re').disabled=false;$('#app').classList.remove('dim');arm();draw();otLoad()}
 async function detail(){
  const my=S.dvSeq=(S.dvSeq||0)+1,D1=S.d1,D2=S.d2;S.dvRows=null;S.dvMsg='';if(!(D1&&D2&&D1<=D2)||!(S.from||S.to)){draw();return}
  {const a=addD(today(),-LKD[0]),b=addD(today(),LKD[1]);if(S.lkRows&&S.lc===sc()&&S.d1>=a&&S.d2<=b){S.dvRows=S.lkRows.filter(r=>r.ap&&r.ap>=S.d1&&r.ap<=S.d2);S.dvC=sc();draw();return}}
@@ -316,7 +389,7 @@ function draw(){if(S.dead)return;
    cell('a','경과 · 기사 미배정',CW.a,top(CW.a),'pr:a',null,1)+cell('b','경과 · 일정 미확정',CW.b,top(CW.b),'pr:b',null,1)+
    (S.tk?'':cell('lk','연계주문 누락',lkAll,'배정 누락 '+f(LKA.length)+' · 출고 누락 '+f(LKG.length),'kpi:lk',{t:1,lk:1},1))+
    cell('h','오늘 약속 · 미출고',CW.h,'오늘 약속 '+f(TA)+'건 중 · 배정·확정 후 대기 '+f(CW.h.filter(r=>r.a&&r.s).length)+(HOT?'':' · 10시 전'),'pr:h',null,HOT)+cell('tn','오늘 약속 · 미배정',TN,'오늘 약속 '+f(TA)+'건 중','td:tn',{t:1},0)+
-   cell('df','출고 후 미완료',DF,'어제까지 출고 · 출고 '+f(CW.d.length)+' · 회수 '+f(CW.f.length),'td:df',{t:1},1)+'</div></div>')}
+   cell('df','출고 후 미완료',DF,'어제까지 출고 · 출고 '+f(CW.d.length)+' · 회수 '+f(CW.f.length),'td:df',{t:1},1)+otCell()+'</div></div>'+otSection())}
  const pr=(k,l,sub,cls)=>'<div class="pr '+(CW[k].length?cls:'none')+'"><span>'+l+'<small>'+sub+'</small></span><b>'+(CW[k].length?N('pr:'+k,'지금 문제 · '+l,CW[k])+'<small>\u0001</small>'+dl(k):'없음')+'</b></div>';
  const oc={g:[],na:[],ns:[],sc:[]};for(const r of OLD)oc[stg(r)].push(r);
  const ML=W.filter(r=>!r.x&&!r.e&&!r.g&&r.rq&&r.rq!==r.ap);
@@ -496,6 +569,8 @@ function tick(){if(S.dead)return;const el=$('#stamp'),pb=$('#pb');if(!el)return;
 const reset=()=>{S.pq=S.cq=null};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-stop]'))stopLoad()});
 $('#re').onclick=()=>{const a=$('#df').value,b=$('#dt').value;if(rT&&(a!==S.from||b!==S.to)&&!((a&&a<'2020-01-01')||(b&&b<'2020-01-01')||(a&&b&&a>b))){clearTimeout(rT);rT=0;setRange(a,b)}else load()};
+// v69 처리할 일: 거르기·새 할 일·연결 설정·줄 눌러 열기
+$('#app').addEventListener('click',e=>{const b=e.target.closest('[data-otf],[data-otn],[data-otc],[data-otid]');if(!b)return;if(b.dataset.otf){const i=b.dataset.otf.indexOf('|');S.T.f[b.dataset.otf.slice(0,i)]=b.dataset.otf.slice(i+1);draw()}else if(b.dataset.otn)otModal('');else if(b.dataset.otc)otCfgModal();else if(b.dataset.otid)otModal(b.dataset.otid)});
 $('#app').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.seg){S[b.dataset.seg]=b.dataset.v==='1';S.dd=null;reset();draw()}
  else if(b.dataset.p!==undefined){S.prod=b.dataset.p;reset();draw()}
@@ -536,7 +611,7 @@ $('#cen').onchange=async e=>{const v=e.target.value;if(S.busy){await stopLoad();
 $('#iv').onchange=e=>{S.min=+e.target.value;try{localStorage.setItem('rcDashMin2',String(S.min))}catch(x){}arm();if(S.rows.length)draw();else tick()};
 $('#snap').onclick=()=>{const sb=$('#snap'),sm=$('#snapmsg'),p2=n=>String(n).padStart(2,'0'),now=new Date(),hm=p2(now.getHours())+':'+p2(now.getMinutes())+':'+p2(now.getSeconds()),say=(k,t)=>{if(!sm)return;clearTimeout(sm._t);sm.className=k;sm.textContent=t;void sm.offsetWidth;sm.classList.add('fl');sm._t=setTimeout(()=>{sm.textContent='';sm.className=''},k==='bad'?15000:8000)};
  if(!S.rows.length&&!S.last){say('bad','⚠ 아직 불러온 자료가 없어 저장하지 않았습니다');return}
- sb.disabled=true;try{const d=document.documentElement.cloneNode(true);d.querySelectorAll('script,.ctl,.tabs,.lnk,.dv,#ddl,#pane,#pb').forEach(n=>n.remove());d.querySelectorAll('.tp').forEach(n=>{n.removeAttribute('hidden');const t=n.querySelector('h3');if(t)t.style.display='block'});
+ sb.disabled=true;try{const d=document.documentElement.cloneNode(true);d.querySelectorAll('script,.ctl,.tabs,.lnk,.dv,#ddl,#pane,#pb,#odt,.odtc,#tmd').forEach(n=>n.remove());d.querySelectorAll('.tp').forEach(n=>{n.removeAttribute('hidden');const t=n.querySelector('h3');if(t)t.style.display='block'});
  const st=d.querySelector('#stamp');if(st&&S.last)st.textContent='스냅샷 '+S.last.toLocaleString('ko-KR',{hour12:false})+(S.center?' · '+S.center:'');
  const a=document.createElement('a'),p=n=>String(n).padStart(2,'0'),t=S.last||new Date();a.href=URL.createObjectURL(new Blob(['<!doctype html>'+d.outerHTML],{type:'text/html'}));a.download=sname().replace(/[^0-9A-Za-z가-힣]+/g,'')+'_대시보드_'+t.getFullYear()+p(t.getMonth()+1)+p(t.getDate())+'_'+p(t.getHours())+p(t.getMinutes())+'.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
  say('ok','✓ 저장했습니다 · '+a.download+' · '+hm+' (내려받기 폴더)')}catch(e){say('bad','⚠ 저장하지 못했습니다: '+(e&&e.message||e))}finally{setTimeout(()=>{sb.disabled=false},800)}};
