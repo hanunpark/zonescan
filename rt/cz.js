@@ -1,10 +1,10 @@
-/* 컴퓨존 진도 대시보드 v30 · 2026-12-18 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 컴퓨존 진도 대시보드 v31 · 2026-12-18 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function czdash(){
 // v21(대표 2026-12-15): 루티 권한 없는 외부인용 — PUB = 수집 PC에서 불러온 뒤 서버로 게시, VIEW = 외부 화면(서버 자료만 보여 줌). 같은 코드 하나로 그림
 const VIEW=window.__CZ_VIEW||null,PUB=window.__CZ_PUB||null;
 const RUN=Date.now()+Math.random();window.__czRun=RUN;if(window.__czT)clearInterval(window.__czT);const alive=()=>window.__czRun===RUN;
 // 컴퓨존 전용 진도 대시보드 — 접수일 기준, 준수기한 수도권(강서직영FDC) D+2 · 지방 D+3 (일요일·공휴일 제외 영업일)
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v30",VDATE="2026-12-18";
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v31",VDATE="2026-12-18";
 const MAXD=60,MAIN='강서직영FDC',SECOND='S-2-중앙';
 // v14(대표 2026-12-11): 기한 일수를 화면에서 고름(이 PC에 기억). 기본 수도권 D+2 · 지방 D+3
 let LIM_MAIN=2,LIM_LOCAL=3;const LIMS={m:[1,2,3],l:[2,3,4]};
@@ -151,7 +151,8 @@ async function pubPost(){const R={at:new Date().toISOString()};
   const rec={};for(const k in S.rec){const r=S.rec[k];if(r&&(r.sh===true||r.sh==='Y'||r.sh==='TRUE'))rec[k]={on:r.on||k,eta:r.eta||'',rs:r.rs||'',sh:true}}
   const urec={};for(const k in S.urec||{}){const r=S.urec[k];if(r&&r.st)urec[k]={v:k,st:r.st}}
   const snap={ver:VER,at:S.last.toISOString(),from:S.from,to:S.to,ranged:S.ranged,rows,rtv,un:S.un?S.un.map(u=>{const y=Object.assign({},u);delete y.by;return y}):null,unFrom:S.unFrom||'',vr:S.vr||null,vrc:S.vrc||null,cxPre:S.cxPre||0,warn:S.warn||'',exErr:S.exErr||'',sname:S.sname||'',lim:{m:LIM_MAIN,l:LIM_LOCAL},hol:[...S.hol],rec,urec};
-  const r=await fetch(PUB.gas,{method:'POST',body:JSON.stringify({a:'put',k:PUB.key,snap})});const j=await r.json();Object.assign(R,j,{n:rows.length});delete R.enc;
+  let acc=null;try{acc=accTable(true,true)}catch(e){R.accErr=e.message}
+  const r=await fetch(PUB.gas,{method:'POST',body:JSON.stringify({a:'put',k:PUB.key,snap:Object.assign({},snap,{acc})})});const j=await r.json();Object.assign(R,j,{n:rows.length});delete R.enc;
   if(j.ok&&j.enc){try{const es=await ENC.seal(j.enc,'snap',snap),et=await ENC.seal(j.enc,'tasks',j.enc.tasks||[]);const r2=await fetch(PUB.gas,{method:'POST',body:JSON.stringify({a:'putenc',k:PUB.key,snap:es,tasks:et})});const j2=await r2.json();R.same=j2.ok?j2.gh:('실패: '+(j2.err||''))}catch(e){R.same='실패: '+e.message}}}
  catch(e){R.ok=false;R.err=e.message;R.login=!R.zero&&/로그인/.test(e.message)}
  window.__CZ_PUB_RES=R}
@@ -495,12 +496,16 @@ function accSection(ov,dl){let G=accGroups(ov,dl);const n=G.length,nr=G.filter(g
  G.slice(0,400).map(g=>{const x=g.x,dr=S.draft[g.on],r=Object.assign({},S.rec[g.on]||{},dr||{}),sts=[...new Set(g.L.map(y=>WS[y.w]||y.w))].join('·');return '<tr data-on="'+esc(g.on)+'"'+(S.rec[g.on]?' class="rcd"':'')+'><td><b>'+([...new Set(g.L.map(y=>y.ext).filter(Boolean))].map(esc).join('<br>')||'-')+'</b></td><td>'+esc(g.on)+'</td><td>'+esc(x.c)+'<span class="sub">'+limL(x.metro)+'</span></td><td>'+x.rd+'<span class="sub">기한 '+x.due+'</span></td><td>'+stp(x)+'</td><td>'+esc(x.g||'-')+'</td><td>'+esc(x.m)+'</td><td>'+N('a:'+g.on,'주문 '+g.on,g.L)+'건<span class="sub">'+esc(sts)+'</span></td><td>'+esc(x.drv||'미배정')+'<span class="sub">'+(x.ad?'배정 '+x.ad:'')+(x.od?' · 출고 '+x.od:'')+'</span></td>'+
   '<td><select data-f="tg"><option value="">선택</option>'+tg.map(v=>'<option'+(r.tg===v?' selected':'')+'>'+v+'</option>').join('')+'</select></td><td><input type="date" data-f="eta" value="'+esc(r.eta||'')+'"></td><td><select data-f="rs"><option value="">선택</option>'+REASONS.map(v=>'<option'+(r.rs===v?' selected':'')+'>'+v+'</option>').join('')+'</select></td><td><input type="text" data-f="memo" value="'+esc(r.memo||'')+'" placeholder="통화 내용"></td><td><input type="checkbox" data-f="sh"'+(r.sh?' checked':'')+'></td><td><button class="sv">저장</button>'+(r.by?'<span class="by">'+esc(r.by)+' · '+esc(lts(r.ts))+(r.pend?' · 시트 미전송':'')+'</span>':'')+'<span class="sm">'+(S.accMsg&&S.accMsg.on===g.on&&!dr?esc(S.accMsg.m):'')+(dr?'<b style="color:var(--warn)">저장 안 됨</b>':'')+'</span></td></tr>'}).join('')+'</tbody></table></div>'+(G.length>400?'<p class="note">앞의 400건만 표시합니다. 거점을 골라 나눠 보세요.</p>':'')+'</section>';
  return h}
-function csv(){if(S.jk!==today()){judge(S.rows.concat(S.rtv||[]));S.jk=today()}const V=view().filter(x=>!x.x&&!x.done&&x.st==='ov');const G=accGroups(V,[]);const q=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+// v31(대표 2026-12-18): 사고건 표 — 사내 엑셀·외부 엑셀·외부용 구글시트(수집 PC 게시 때 서버가 덮어씀)가 같은 함수를 씀
+// ext=true: 통화 대상·메모·원처 공유·기록자·기록시각 빼고, 예정일·지연사유는 '원처 공유' 체크한 건만. all=true: 거점·작업유형 거르기 없이 전체
+function accTable(ext,all){if(S.jk!==today()){judge(S.rows.concat(S.rtv||[]));S.jk=today()}const V=(all?S.rows:view()).filter(x=>!x.x&&!x.done&&x.st==='ov');const G=accGroups(V,[]);
  const L=[['운송장번호(외부)','주문번호','거점','구분','접수일','기한','초과 영업일','집하지','작업유형','운송장 수','운송장번호','운송장상태','기사','기사배정일','출고일','통화 대상','예정일','지연사유','메모','원처 공유','기록자','기록시각']];
- const XV=VIEW?[15,18,19,20,21]:[];// v29: 외부 엑셀엔 통화 대상·메모·원처 공유·기록자·기록시각 없음
- for(const g of G){const x=g.x,r=S.rec[g.on]||{};L.push([[...new Set(g.L.map(y=>y.ext).filter(Boolean))].join(' '),g.on,x.c,x.metro?'수도권':'지방',x.rd,x.due,x.ov,x.g,x.m,g.L.length,g.L.map(y=>y.wb).join(' '),[...new Set(g.L.map(y=>WS[y.w]||y.w))].join('·'),x.drv||'미배정',x.ad,x.od,r.tg,r.eta,r.rs,r.memo,r.sh?'Y':'',r.by,lts2(r.ts)])}
+ const XV=ext?[15,18,19,20,21]:[],shr=r=>r&&(r.sh===true||r.sh==='Y'||r.sh==='TRUE');
+ for(const g of G){const x=g.x,r0=S.rec[g.on]||{},r=ext&&!shr(r0)?{}:r0;L.push([[...new Set(g.L.map(y=>y.ext).filter(Boolean))].join(' '),g.on,x.c,x.metro?'수도권':'지방',x.rd,x.due,x.ov,x.g,x.m,g.L.length,g.L.map(y=>y.wb).join(' '),[...new Set(g.L.map(y=>WS[y.w]||y.w))].join('·'),x.drv||'미배정',x.ad,x.od,r.tg,r.eta,r.rs,r.memo,r.sh?'Y':'',r.by,lts2(r.ts)])}
  if(XV.length)for(let i=0;i<L.length;i++)L[i]=L[i].filter((_,k)=>!XV.includes(k));
- const b=new Blob(['﻿'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='컴퓨존_사고건_'+today().replace(/-/g,'')+'_'+p2(new Date().getHours())+p2(new Date().getMinutes())+(S.center?'_'+S.center:'')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+ return L.map(r=>r.map(v=>v==null?'':v))}
+function csv(){const L=accTable(!!VIEW,false);const q=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const b=new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='컴퓨존_사고건_'+today().replace(/-/g,'')+'_'+p2(new Date().getHours())+p2(new Date().getMinutes())+(S.center?'_'+S.center:'')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 // ---------- 데이터 점검 · 설정 ----------
 function cxSection(V){const C=V.filter(x=>x.x&&x.cs),A=C.filter(x=>x.act),E=C.filter(x=>x.cs==='end'),t0=today(),gt=offG(t0)?nextGD(t0):t0,P=C.filter(x=>x.cs==='pre'&&!x.rv&&x.gd===gt),P2=C.filter(x=>x.cs==='pre'&&!x.rv&&!x.pre&&x.gd&&x.gd<gt),P2c=P2.filter(cxFin),P2r=P2.filter(x=>!cxFin(x));S.cxN=A.length;
  const L=A.slice().sort((a,b)=>CXR[a.cs]-CXR[b.cs]||String(b.rd).localeCompare(String(a.rd))),k=s=>A.filter(x=>x.cs===s),MX=200;
