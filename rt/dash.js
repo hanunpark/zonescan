@@ -1,7 +1,8 @@
-/* 루티 주문현황 대시보드 v81 · 2026-12-23 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 루티 주문현황 대시보드 v82 · 2026-12-23 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function dash(){
 try{if(window.__rcKill)window.__rcKill()}catch(e){}
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SELLER=62,SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token';
+const RTSTG=/^admin-staging\.flowfix\.co\.kr$/.test(location.hostname),RTH=RTSTG?'https://api-staging.flowfix.co.kr':'https://api-prod.flowfix.co.kr',ADM=RTSTG?'https://admin-staging.flowfix.co.kr':'https://admin.flowfix.co.kr';// v82: 루티 스테이징(시험용)에서 열면 스테이징 API
+const API=RTH+'/api/v1/admin/orders',SELLER=62,SUP=RTH+'/api/v1/suppliers',ASG=RTH+'/api/v1/admin/assignments',CK='flowfix-admin-access-token';
 const WS={PENDING_RECEIPT:'접수대기',RECEIPT_CONFIRMED:'접수확정',GATHERING_INBOUND_COMPLETED:'집하입고완료',INBOUND_COMPLETED:'입고완료',DRIVER_OUTBOUND_WAITING:'기사출고대기',CENTER_OUTBOUND_COMPLETED:'센터출고',DRIVER_OUTBOUND_COMPLETED:'기사출고',WORK_IN_PROGRESS:'작업중',WORK_COMPLETED:'작업완료',COLLECTING:'회수중',RETURNING:'반납중',COLLECTION_COMPLETED:'회수완료',RETURN_COMPLETED:'반납완료',CANCELLED:'취소',CANCELLATION_REQUESTED:'취소요청',CANCELLED_AFTER_COMPLETION:'완료 후 취소',COMPLETED:'완료',CONFIRMED:'일정확정',DELIVERY_COMPLETED:'택배사완료',DIRECT_RECEIPT:'직송대기',DRIVER_ASSIGNED:'기사배정',GATHERING_COMPLETED:'집하완료',GATHERING_CONFIRMED:'집하확정',GATHERING_WAITING:'집하대기',PACKING_COMPLETED:'패킹완료',PENDING_PURCHASE_ORDER:'발주대기',PENDING_TRUNK_OUTBOUND:'간선출고대기',PICKUP_COMPLETED:'픽업완료',PICKUP_IN_PROGRESS:'픽업중',PICKUP_OUTBOUND_WAITING:'픽업대기',PURCHASE_ORDER_CONFIRMED:'발주확정',RECEIPT_COMPLETED:'접수완료',RECEIPT_FINALIZED:'직송확정',RECEPTION_CANCELLED:'접수취소',RECEPTION_HOLD:'접수보류',REDISPATCH_WAITING:'재출고대기',RESCHEDULED:'재약속',SCHEDULE_CONFIRMED:'일정확정',TRUNK_PICKING_COMPLETED:'피킹완료',TRUNK_PICKING_IN_PROGRESS:'피킹중',UNASSIGNED:'미배정',UNCONFIRMED:'일정미확정',VENDOR_RETURN_COMPLETED:'반품완료',VENDOR_RETURN_OUTBOUND:'반품출고'};
 const OS={PENDING_RECEIPT:'접수대기',GATHERING_WAITING:'집하대기',GATHERING_CONFIRMED:'집하확정',DIRECT_RECEIPT:'직송접수',RECEIPT_COMPLETED:'접수완료',RECEIPT_FINALIZED:'직송확정',PURCHASE_ORDER_REQUESTED:'발주요청',PURCHASE_ORDER_CONFIRMED:'발주확정',CANCEL_REQUESTED:'취소요청',CANCELLATION_REQUESTED:'취소요청',RESCHEDULED:'재약속',COMPLETED:'완료',CANCELLED:'취소',PENDING_PURCHASE_ORDER:'발주대기',RECEPTION_HOLD:'접수보류',RECEPTION_CANCELLED:'접수취소',CANCELLED_AFTER_COMPLETION:'완료 후 취소'};
 const LKD=[10,3];const PAST_OUT=['DRIVER_OUTBOUND_COMPLETED','WORK_IN_PROGRESS','WORK_COMPLETED','COLLECTING','COLLECTION_COMPLETED','RETURN_COMPLETED'];
@@ -41,7 +42,7 @@ header b{font-size:15px;margin-right:4px}#ver{font-size:11px;color:#8f95b8;margi
 @keyframes rot{to{transform:rotate(360deg)}}.ldsp{width:13px;height:13px;border-radius:50%;border:2px solid #e3c98a;border-top-color:#8a5a00;display:inline-block;animation:rot .8s linear infinite}
 #pb{position:absolute;left:0;right:0;bottom:-4px;height:4px;background:#30334a}#pb[hidden]{display:none}#pb i{display:block;height:100%;width:3%;background:#f5b93a;transition:width .3s}
 #stamp{font-size:12.5px;gap:6px;white-space:nowrap}.lut{font-size:14px;color:#fff;font-variant-numeric:tabular-nums}.ago{background:#2f3354;border-radius:999px;padding:1px 8px;font-size:11.5px}.nx{color:#8f95b8;font-size:11.5px}#stamp.old{background:#fff4d6;color:#8a5a00;border-radius:999px;padding:3px 8px}#stamp.old .lut{color:#5c3b00}#stamp.old .ago{background:#f5b93a;color:#3d2800;font-weight:700}#stamp.old .nx{color:#8a5a00}
-#pwm{position:fixed;inset:0;background:rgba(15,17,30,.55);display:grid;place-items:center;z-index:50}#pwm form{background:#fff;border-radius:12px;padding:22px;width:min(380px,90vw);display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)}#pwm h3{margin:0;font-size:16px}#pwm p{margin:0;font-size:12.5px;color:#565b70}#pwm input{padding:8px 10px;font-size:14px;border:1px solid #c9cde0;border-radius:8px}#pwm .er{color:#c0392b;min-height:18px}#pwm div{display:flex;gap:8px;justify-content:flex-end}
+#pwm{position:fixed;inset:0;background:rgba(15,17,30,.55);display:grid;place-items:center;z-index:50}#c14m{position:fixed;inset:0;background:rgba(15,17,30,.55);display:grid;place-items:center;z-index:60}#c14m .c14b{background:#fff;border-radius:12px;padding:26px 30px;min-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center}#c14m h3{margin:0 0 10px;font-size:20px;color:var(--crit)}#c14m p{margin:0 0 18px;color:var(--ink2)}#c14m button{padding:8px 34px;font-size:15px;font-weight:700;background:var(--acc);color:#fff;border:0;border-radius:8px;cursor:pointer}#pwm form{background:#fff;border-radius:12px;padding:22px;width:min(380px,90vw);display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)}#pwm h3{margin:0;font-size:16px}#pwm p{margin:0;font-size:12.5px;color:#565b70}#pwm input{padding:8px 10px;font-size:14px;border:1px solid #c9cde0;border-radius:8px}#pwm .er{color:#c0392b;min-height:18px}#pwm div{display:flex;gap:8px;justify-content:flex-end}
 .dupn{max-width:560px;margin:80px auto;text-align:center;line-height:1.7}.dupn h3{font-size:17px;margin:0 0 8px}
 #stamp.busy{white-space:nowrap}@media(max-width:1500px){.ldx,.nx{display:none}}
 #app.dim{opacity:.45;pointer-events:none;transition:opacity .2s}.stopb{margin-top:6px;font-size:14px;font-weight:700;padding:8px 22px;border-radius:8px;border:1px solid #c0302f;background:#fff;color:#c0302f;cursor:pointer}.stopb:hover{background:#fdeaea}#stamp .stopx{border:1px solid #c0302f;background:#c0302f;color:#fff;border-radius:999px;padding:1px 10px;font-size:11.5px;font-weight:700;cursor:pointer;margin-right:2px}
@@ -107,7 +108,7 @@ th.lkc,td.lkc{background:var(--critbg)}
 .pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--sub);color:var(--ink2)}.pill.crit{background:var(--critbg);color:var(--crit)}.pill.now{background:var(--acc);color:#fff}
 .rate{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600}.rate i{display:inline-block;width:80px;height:8px;border-radius:4px;background:var(--sub);overflow:hidden}.rate u{display:block;height:100%;background:var(--good)}
 .msg.dvb{border-color:var(--acc);background:var(--soft);color:var(--ink);font-weight:500;margin:0 0 12px}
-.dv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.drc{padding:12px 0 4px}.drc h2{align-items:center}.dcb td b{font-size:16px;color:var(--ink)}.dcb td b small{font-size:11px;color:var(--mute);font-weight:400;margin-left:1px}.dcb td{height:38px}.dcw{display:inline-flex;flex-direction:row;align-items:center;gap:8px}/* v81 대표 샘플: N명은 막대 왼쪽 */.dcw>b{min-width:34px;text-align:right}.dcb .drb .lb{justify-content:flex-start}.shid>*:not(h2){display:none!important}.shid>h2{opacity:.75}.bd td .bdn{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}.bd td .bdn small{display:inline;margin:0}.bd td.ok .bdn b{color:var(--mute);font-weight:500}/* v81 대표: 모든 구역 사이 간격 */#app section,#app .todo,#app .top{margin-top:14px}#app .tdy,#app .drc,#app .ds,#app .top{border-top:1px solid var(--line);padding-top:18px}.shid{padding-bottom:4px!important}.dcb td b{line-height:1.1}.drb{display:inline-flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.2;text-align:left;white-space:nowrap}.drb .br{display:flex;height:8px;border-radius:2px;overflow:hidden;background:var(--line)}.drb .br span{display:block;height:100%}.drb .e{color:#16a34a}.drb .br .e{background:#4caf5c}.drb .g{color:#2563eb}.drb .br .g{background:#93c5e8}.drb .m{color:#dc2626}.drb .br .m{background:#ef3b2c}.drb .lb{display:flex;flex-wrap:wrap;justify-content:center;gap:0 3px;letter-spacing:-.4px}.dcb th,.dcb td{padding:4px 3px}.drb.fu .lb span{color:var(--mute)}.drb.fu .br .e{background:#6b7280}.drb.fu .br .g{background:#a3a9b3}.drb.fu .br .m{background:#dde0e5}td.ngc{background:var(--critbg)!important}td.ngc.cold{background:var(--warnbg)!important}em.bdr{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--crit)}em.bdr .num{color:var(--crit)}td.warn em.bdr,td.warn em.bdr .num{color:var(--warn)}th.hk,td.hk{background:var(--critbg)}th.hk{color:var(--crit);font-weight:700}td.hk.cold{background:var(--warnbg)}th.hk.cold{color:var(--warn);background:var(--warnbg)}td.hk small{display:block;font-size:10.5px;color:var(--mute);font-weight:400}.rk{display:inline-block;margin-left:4px;font-size:11px;font-weight:700;padding:0 6px;border-radius:999px;background:var(--critbg);color:var(--crit)}.rk .num{color:var(--crit)}tr.risk td:first-child{box-shadow:inset 3px 0 var(--crit);padding-left:8px}.sbar{display:inline-flex;width:90px;height:8px;border-radius:4px;background:var(--sub);overflow:hidden;vertical-align:middle}.sbar i{display:block;height:100%}.sbar .e{background:var(--good)}.sbar .g{background:#8fb7ff}.sbar .r{background:var(--crit)}.ds{padding-top:4px}.ds .chips{display:inline-flex;gap:4px;margin-left:6px}.ds .chips button{border-radius:999px;padding:2px 10px;font-size:12px}.ds .chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}.dsx{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}.dsn td{background:var(--sub)!important;padding:8px 10px 10px 18px}.dsn table{width:auto;min-width:640px}.dsn table td{background:transparent!important}.idle{display:inline-block;font-size:11px;padding:1px 7px;margin:2px 3px 0 0;border-radius:999px;background:var(--goodbg);color:var(--good)}.dv small{color:var(--mute)}.dv input.dfl{color:var(--mute);background:var(--sub)}
+.dv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.drc{padding:12px 0 4px}.drc h2{align-items:center}.dcb td b{font-size:16px;color:var(--ink)}.dcb td b small{font-size:11px;color:var(--mute);font-weight:400;margin-left:1px}.dcb td{height:38px}.dcw{display:inline-flex;flex-direction:row;align-items:center;gap:8px}/* v81 대표 샘플: N명은 막대 왼쪽 */.dcw>b{min-width:34px;text-align:right}.dcb .drb .lb{justify-content:flex-start}.shid>*:not(h2){display:none!important}.shid>h2{opacity:.75}.asbar em.avn{font-style:normal;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}.asbar em.ok,.dtt td.avc.ok select{background:#e7f6ec;color:#15803d}.asbar em.warn,.dtt td.avc.warn select{background:#fff5d6;color:#a16207}.asbar em.crit,.dtt td.avc.crit select{background:#fde8e8;color:#b91c1c}.asbar .bad{color:var(--crit)}.dtt td.avc select{font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 4px}.dtt td.spc{max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dtt td.spc .spt{color:var(--ink2);font-size:12px}#spm{position:fixed;inset:0;background:rgba(15,17,30,.5);display:grid;place-items:center;z-index:55}#spm .spb{background:#fff;border-radius:10px;padding:18px 22px;width:min(560px,92vw);display:grid;gap:6px;box-shadow:0 10px 40px rgba(0,0,0,.25)}#spm h3{margin:0;font-size:16px}#spm h3 small{font-weight:400;color:var(--mute)}#spm p{margin:0 0 4px;font-size:12px}#spm .spcur{margin:0;max-height:180px;overflow:auto;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px/1.5 inherit}#spm textarea{width:100%;font:inherit}#spm .spmsg.ok{color:#15803d;font-weight:600}#spm .spmsg.bad{color:var(--crit);font-weight:600}#spm .spbt{display:flex;gap:8px;justify-content:flex-end}#spm .pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 14px;font-weight:700}#agm{position:fixed;inset:0;background:rgba(15,17,30,.5);display:grid;place-items:center;z-index:55}#agm .spb{background:#fff;border-radius:10px;padding:18px 22px;width:min(640px,94vw);max-height:92vh;overflow:auto;display:grid;gap:6px;box-shadow:0 10px 40px rgba(0,0,0,.25)}#agm h3{margin:0;font-size:16px}#agm h3 small{font-weight:400;color:var(--mute)}#agm p{margin:0;font-size:12px}#agm .agl{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:13px}#agm .agr{display:block;padding:3px 0}#agm .agok{background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:10px;line-height:1.7;font-size:13px}#agm .spmsg.ok{color:#15803d;font-weight:600}#agm .spmsg.bad,#agm .bad{color:var(--crit);font-weight:600}#agm .spbt{display:flex;gap:8px;justify-content:flex-end}#agm .pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 14px;font-weight:700}.bd td .bdn{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}.bd td .bdn small{display:inline;margin:0}.bd td.ok .bdn b{color:var(--mute);font-weight:500}/* v81 대표: 모든 구역 사이 간격 */#app section,#app .todo,#app .top{margin-top:14px}#app .tdy,#app .drc,#app .ds,#app .top{border-top:1px solid var(--line);padding-top:18px}.shid{padding-bottom:4px!important}.dcb td b{line-height:1.1}.drb{display:inline-flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.2;text-align:left;white-space:nowrap}.drb .br{display:flex;height:8px;border-radius:2px;overflow:hidden;background:var(--line)}.drb .br span{display:block;height:100%}.drb .e{color:#16a34a}.drb .br .e{background:#4caf5c}.drb .g{color:#2563eb}.drb .br .g{background:#93c5e8}.drb .m{color:#dc2626}.drb .br .m{background:#ef3b2c}.drb .lb{display:flex;flex-wrap:wrap;justify-content:center;gap:0 3px;letter-spacing:-.4px}.dcb th,.dcb td{padding:4px 3px}.drb.fu .lb span{color:var(--mute)}.drb.fu .br .e{background:#6b7280}.drb.fu .br .g{background:#a3a9b3}.drb.fu .br .m{background:#dde0e5}td.ngc{background:var(--critbg)!important}td.ngc.cold{background:var(--warnbg)!important}em.bdr{display:block;font-style:normal;font-size:11.5px;font-weight:700;color:var(--crit)}em.bdr .num{color:var(--crit)}td.warn em.bdr,td.warn em.bdr .num{color:var(--warn)}th.hk,td.hk{background:var(--critbg)}th.hk{color:var(--crit);font-weight:700}td.hk.cold{background:var(--warnbg)}th.hk.cold{color:var(--warn);background:var(--warnbg)}td.hk small{display:block;font-size:10.5px;color:var(--mute);font-weight:400}.rk{display:inline-block;margin-left:4px;font-size:11px;font-weight:700;padding:0 6px;border-radius:999px;background:var(--critbg);color:var(--crit)}.rk .num{color:var(--crit)}tr.risk td:first-child{box-shadow:inset 3px 0 var(--crit);padding-left:8px}.sbar{display:inline-flex;width:90px;height:8px;border-radius:4px;background:var(--sub);overflow:hidden;vertical-align:middle}.sbar i{display:block;height:100%}.sbar .e{background:var(--good)}.sbar .g{background:#8fb7ff}.sbar .r{background:var(--crit)}.ds{padding-top:4px}.ds .chips{display:inline-flex;gap:4px;margin-left:6px}.ds .chips button{border-radius:999px;padding:2px 10px;font-size:12px}.ds .chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}.dsx{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer}.dsn td{background:var(--sub)!important;padding:8px 10px 10px 18px}.dsn table{width:auto;min-width:640px}.dsn table td{background:transparent!important}.idle{display:inline-block;font-size:11px;padding:1px 7px;margin:2px 3px 0 0;border-radius:999px;background:var(--goodbg);color:var(--good)}.dv small{color:var(--mute)}.dv input.dfl{color:var(--mute);background:var(--sub)}
 .tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px}.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 12px;color:var(--ink2);font-size:13px}.tabs button.on{color:var(--acc);border-color:var(--acc);font-weight:700}
 .tp h3{display:none;font-size:13px;margin:16px 0 8px}
 .fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}.fl h4{font-size:12.5px;margin:0 0 4px;color:var(--ink2)}
@@ -116,7 +117,7 @@ th.lkc,td.lkc{background:var(--critbg)}
 .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}.chk b{display:block;font-size:18px}.chk small{color:var(--mute);font-size:11.5px}
 @media print{header .ctl,.tabs{display:none}.tp[hidden]{display:block!important}.tp h3{display:block}}`;
 document.head.insertAdjacentHTML('beforeend','<meta name="viewport" content="width=device-width,initial-scale=1"><style>'+CSS+'</style>');
-document.body.innerHTML='<header><b>루티 현황</b><span id="ver" title="대시보드 버전">v81 · 2026-12-23</span><div class="ctl"><label>거래처 <select id="sel"></select></label><label title="기간 기준 — 약속일 또는 접수일"><select id="pbs"><option value="ap">약속일</option><option value="dt">접수일</option></select> <input type="date" id="df"> ~ <input type="date" id="dt"></label><button id="dx" title="전체 기간 조회 — 서버 부담이 커서 마스터 관리자 비밀번호가 필요합니다">전체 🔒</button><label title="센터를 고르면 그 센터만 서버에서 받아옵니다">센터 <select id="cen"></select></label></div><span id="pb" hidden><i></i></span><span id="stamp"><i></i>불러오는 중…</span><div class="ctl"><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><span class="snapw"><button id="snap" title="지금 화면을 html 파일로 내려받습니다">스냅샷 저장</button><span id="snapmsg" role="status" aria-live="polite"></span></span><button class="pri" id="re">새로고침</button></div></header><main id="app"></main>';
+document.body.innerHTML='<header><b>루티 현황</b><span id="ver" title="대시보드 버전">v82 · 2026-12-23</span><div class="ctl"><label>거래처 <select id="sel"></select></label><label title="기간 기준 — 약속일 또는 접수일"><select id="pbs"><option value="ap">약속일</option><option value="dt">접수일</option></select> <input type="date" id="df"> ~ <input type="date" id="dt"></label><button id="dx" title="전체 기간 조회 — 서버 부담이 커서 마스터 관리자 비밀번호가 필요합니다">전체 🔒</button><label title="센터를 고르면 그 센터만 서버에서 받아옵니다">센터 <select id="cen"></select></label></div><span id="pb" hidden><i></i></span><span id="stamp"><i></i>불러오는 중…</span><div class="ctl"><label>자동 <select id="iv"><option value="0">끄기</option><option value="30">30분</option><option value="60">60분</option></select></label><span class="snapw"><button id="snap" title="지금 화면을 html 파일로 내려받습니다">스냅샷 저장</button><span id="snapmsg" role="status" aria-live="polite"></span></span><button class="pri" id="re">새로고침</button></div></header><main id="app"></main>';
 const $=s=>document.querySelector(s);
 $('#iv').value=String(S.min);
 const mx=()=>70,PBL=()=>S.pb==='ap'?'약속일':'접수일',pk=r=>S.pb==='ap'?r.ap:r.dt,addM=(d,n)=>{const [y,m,dd]=d.split('-').map(Number),t=new Date(y,m-1+n,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),x=new Date(t.getFullYear(),t.getMonth(),Math.min(dd,last));return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},defR=pb=>{const t=today();return pb==='ap'?[addM(t,-1),addM(t,1)]:[addD(t,-10),t]};
@@ -198,7 +199,7 @@ function fixA(L){if(!L)return;const md=S.mdk&&S.adk?2:S.mdk?1:0;S.amd=md;for(con
 const SIDO={'충청북도':'충북','충청남도':'충남','전라북도':'전북','전북특별자치도':'전북','전라남도':'전남','경상북도':'경북','경상남도':'경남','서울시':'서울','인천시':'인천','부산시':'부산','대구시':'대구','대전시':'대전','울산시':'울산','세종시':'세종'};
 const area=v=>{const t=String(v||'').trim().split(/\s+/).filter(Boolean);if(!t.length)return '';const a=[SIDO[t[0]]||t[0].replace(/(통합특별시|특별자치시|특별자치도|특별시|광역시|도)$/,'')||t[0]];if(t[1]&&/[시군구]$/.test(t[1])){a.push(t[1]);if(/[시군]$/.test(t[1])&&t[2]&&/구$/.test(t[2]))a.push(t[2])}return a.join(' ')};
 function slim(r){if('mainDriver' in r||'mainDriverName' in r)S.mdk=true;const mdn=String((r.mainDriver&&r.mainDriver.name)||r.mainDriverName||'').trim(),lp=String((r.lastProcessor&&r.lastProcessor.name)||r.lastProcessorName||'').trim(),ad=adOf(r),m=r.serviceMethod,w=r.waybillStatus,o=r.orderStatus,t0=(r.serviceCategory==='회수'||/회수/.test(m||''))?'col':'out',t=/^택배/.test(m||'')?t0:(DLV.has(String(m||'').replace(/\s+/g,''))?'out':'col');
- const X={id:String(r.key??r.waybillId??r.rowNum),rn:+r.rowNum||0,c:r.centerName||'센터 미지정',t:t,m:m||'미지정',o:o,w:w,on:r.orderNumber,wn:!!r.waybillNumber,wb:r.waybillNumber==null?'':String(r.waybillNumber),at:r.waybillAttribute,d:mdn||r.driverName||'',mdn:mdn,ad:ad,cd:r.workCompletedDate?(lp||cdOf(r)||String(r.driverName||'').trim()):'',lp:lp,la:r.assignedToDriver==='ASSIGNED',rc:r.recipientName||'',ra:area(r.recipientAddress),k:/^택배/.test(m||''),dco:String(r.deliveryCompany||'').trim(),dwn:String(r.deliveryWaybillNumber||'').trim(),dts:String(r.deliveryTrackingStatus||'').trim(),rs:+r.rescheduleTimes||0,inb:r.inboundStatus==null?'':String(r.inboundStatus),il:String(r.inventoryLocation||'').trim(),wt:wterm(m,t0,w),v:r.sellerName||(r.seller&&r.seller.name)||r.supplierName||'거래처 미지정',sid:String(r.sellerId??(r.seller&&r.seller.id)??r.supplierId??''),p:ptype(r),dt:d10(r.receiptDate||r.orderDate),ord:d10(r.orderDate),
+ const X={id:String(r.key??r.waybillId??r.rowNum),odi:r.orderDetailItemId==null?'':String(r.orderDetailItemId),wid:r.waybillId==null?'':String(r.waybillId),oid:r.orderId==null?'':String(r.orderId),rn:+r.rowNum||0,c:r.centerName||'센터 미지정',t:t,m:m||'미지정',o:o,w:w,on:r.orderNumber,wn:!!r.waybillNumber,wb:r.waybillNumber==null?'':String(r.waybillNumber),at:r.waybillAttribute,d:mdn||r.driverName||'',mdn:mdn,ad:ad,cd:r.workCompletedDate?(lp||cdOf(r)||String(r.driverName||'').trim()):'',lp:lp,la:r.assignedToDriver==='ASSIGNED',rc:r.recipientName||'',ra:area(r.recipientAddress),k:/^택배/.test(m||''),dco:String(r.deliveryCompany||'').trim(),dwn:String(r.deliveryWaybillNumber||'').trim(),dts:String(r.deliveryTrackingStatus||'').trim(),rs:+r.rescheduleTimes||0,inb:r.inboundStatus==null?'':String(r.inboundStatus),il:String(r.inventoryLocation||'').trim(),wt:wterm(m,t0,w),v:r.sellerName||(r.seller&&r.seller.name)||r.supplierName||'거래처 미지정',sid:String(r.sellerId??(r.seller&&r.seller.id)??r.supplierId??''),p:ptype(r),dt:d10(r.receiptDate||r.orderDate),ord:d10(r.orderDate),
  ap:d10(r.orderAppointedDate),rq:d10(r.orderRequestedDate),od:d10(r.driverOutboundCompletedDate),wd:d10(r.workCompletedDate),
  x:w==='CANCELLED'||o==='CANCELLED',s:r.scheduleConfirmStatus==='CONFIRMED',a:r.assignedToDriver==='ASSIGNED',
  g:!!r.driverOutboundCompletedDate||PAST_OUT.indexOf(w)>=0||CR.test(w),e:(o==='COMPLETED'&&(wterm(m,t,w)||!!r.workCompletedDate))||(m==='교체출고'&&w==='RETURN_COMPLETED')};X.rb=rbOf(X);X.rtc=w==='RETURN_COMPLETED';X.pk=/픽업/.test(m||'');X.stk=stkOf(X);return X}
@@ -210,6 +211,347 @@ const AS_DN=/^(배송완료|배달완료|도착완료|도착)\s*(\(|$)/,AS_RC=['
 function asMax(){const t=new Date(today()+'T00:00:00'),p=x=>String(x).padStart(2,'0');t.setMonth(t.getMonth()+3);return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())}
 const asK=r=>r.v+'|'+String(r.rc||'').replace(/[\s-]/g,'').toUpperCase()+'|'+String(r.ap||'').slice(0,10);
 function asIdx(){const A=S.rows,B=S.asRows,C=S.lkRows,ck=(A||[]).length+'|'+(B||[]).length+'|'+(C||[]).length+'|'+(S.last||'');if(S.asIxA===A&&S.asIxB===B&&S.asIxC===C&&S.asIxK===ck&&S.asIx)return S.asIx;S.asIxC=C;S.asIxK=ck;const X=new Set();for(const L of [A||[],B||[],C||[]])for(const r of L)if(r.m==='교체출고'&&r.rc&&!r.x&&!r.rb&&r.w!=='RETURNING'&&r.w!=='RETURN_COMPLETED'&&!/^CANCEL/.test(r.o||'')&&!/^CANCEL/.test(r.w||''))X.add(asK(r));S.asIxA=A;S.asIxB=B;return S.asIx=X}
+/* v82 담당의견 → 루티 특이사항: 저장 본문 만들기는 '루티 상세보기 일괄 수정' v0.10(zonescan rt/bulk-v0.10.js, 관리자 화면 2026-12-14 배포본 변환을 옮긴 것)에서 그대로 가져옴 */
+const RTE=(function(){'use strict';
+  var ETC = '기타';
+
+  /* ---------- 수정할 수 있는 칸 (시트 머리글 → 화면 폼 경로) ---------- */
+  var FIELDS = {
+    '비고1': ['remarkInfo', 'remark1'], '비고2': ['remarkInfo', 'remark2'],
+    '비고3': ['remarkInfo', 'remark3'], '비고4': ['remarkInfo', 'remark4'],
+    '비고5': ['remarkInfo', 'remark5'], '비고6': ['remarkInfo', 'remark6'],
+    '비고7': ['remarkInfo', 'remark7'], '비고8': ['remarkInfo', 'remark8'],
+    '고객요청사항': ['otherInfo', 'customerRequests'],
+    '특이사항': ['otherInfo', 'specialRequirements'],
+    // [폼 구역, 폼 칸, 저장 본문에서의 위치, 값 종류]
+    '판매지점': ['basicOrderInfo', 'salesBranch', 'sales.salesBranch'],
+    '주문번호(외부)': ['basicOrderInfo', 'externalOrderNumber', 'externalOrderNumber'],
+    '누적주행거리': ['vehicleInfo', 'mileage', 'mileage', 'int'],
+    // 지정일: 날짜만 바꾸면 시간은 그대로. 비우면 화면처럼 지정 시간도 함께 비운다.
+    '지정일': ['scheduledInfo', 'requestedDate', 'scheduled.requestedDate', 'date']
+  };
+  var ALIAS = { '외부주문번호': '주문번호(외부)', '주행거리': '누적주행거리' };
+  function reqPath(path) { return path[2] || (path[0] === 'remarkInfo' ? 'remarks.' + path[1] : path[1]); }
+  function toFormValue(path, v) {
+    if (path[3] === 'int') return v === '' || v == null ? null : Number(v);
+    if (path[3] === 'date') return v === '' || v == null ? null : toDate(v);
+    return v;
+  }
+  function formText(path, v) { return path[3] === 'date' ? (ymd(v) || '') : v == null ? '' : String(v); }
+  // 이 칸을 바꿀 때 저장 본문에서 달라져도 되는 위치
+  function allowedPaths(path, v) {
+    var a = [reqPath(path)];
+    if (path[1] === 'requestedDate' && v === '') a.push('scheduled.requestedTime');
+    return a;
+  }
+  // 시트 날짜 → YYYY-MM-DD. 2026-12-20, 2026.12.20, 2026/12/20, 20261220, 2026-12-20(토) 허용
+  function parseYmd(v) {
+    var t = String(v).trim().replace(/\s*\([^)]*\)$/, '').replace(/\.$/, '');
+    var m = /^(\d{4})[-./\s]+(\d{1,2})[-./\s]+(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3], dt = new Date(y, mo - 1, d);
+    if (y < 2000 || y > 2100 || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return ymd(dt);
+  }
+  var CLEAR = '(삭제)';
+  /* 운송장 상태 코드 → 루티 화면 이름 (관리자 화면 코드 2026-12-11 추출, 인계문서 4장) */
+  var STATUS = {PENDING_RECEIPT:'접수대기',RECEIPT_COMPLETED:'접수완료',RECEIPT_CONFIRMED:'접수확정',RECEPTION_HOLD:'접수보류',RECEPTION_CANCELLED:'접수취소',DIRECT_RECEIPT:'직송대기',RECEIPT_FINALIZED:'직송확정',PENDING_PURCHASE_ORDER:'발주대기',PURCHASE_ORDER_CONFIRMED:'발주확정',CANCELLATION_REQUESTED:'취소요청',CANCELLED:'취소완료',CANCELLED_AFTER_COMPLETION:'완료 후 취소',GATHERING_WAITING:'집하대기',GATHERING_COMPLETED:'집하완료',GATHERING_CONFIRMED:'집하확정',GATHERING_INBOUND_COMPLETED:'집하입고완료',PENDING_TRUNK_OUTBOUND:'간선출고대기',TRUNK_PICKING_IN_PROGRESS:'피킹중',TRUNK_PICKING_COMPLETED:'피킹완료',PACKING_COMPLETED:'패킹완료',CENTER_OUTBOUND_COMPLETED:'간선출고중',INBOUND_COMPLETED:'입고완료',UNASSIGNED:'미배정',DRIVER_ASSIGNED:'기사배정',UNCONFIRMED:'일정미확정',CONFIRMED:'일정확정',SCHEDULE_CONFIRMED:'일정확정',RESCHEDULED:'재약속',DRIVER_OUTBOUND_WAITING:'기사출고대기',DRIVER_OUTBOUND_COMPLETED:'기사출고',REDISPATCH_WAITING:'재출고대기',WORK_IN_PROGRESS:'작업중',WORK_COMPLETED:'작업완료',COMPLETED:'완료',DELIVERY_COMPLETED:'택배사완료',PICKUP_OUTBOUND_WAITING:'픽업대기',PICKUP_IN_PROGRESS:'픽업중',PICKUP_COMPLETED:'픽업완료',COLLECTING:'회수중',COLLECTION_COMPLETED:'회수완료',RETURNING:'반납중',RETURN_COMPLETED:'반납완료',VENDOR_RETURN_OUTBOUND:'반품출고',VENDOR_RETURN_COMPLETED:'반품완료'};
+  function statusName(c) { return STATUS[c] || c || ''; }
+
+  /* ---------- 날짜: dayjs(x).toDate() / format('YYYY-MM-DD') 와 같게 ---------- */
+  function toDate(s) {
+    if (s == null || s === '') return null;
+    if (s instanceof Date) return s;
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(String(s));
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    return new Date(s);
+  }
+  function ymd(d) {
+    d = toDate(d); if (!d) return null;
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function nn(v, d) { return v != null ? v : d; }
+  function at(o, k) { return o == null ? undefined : o[k]; }   // 화면 코드의 null==o?void 0:o.k 와 같게
+
+  /* ---------- 상세 응답 → 수정 폼 (adaptDetailResponseToForm) ---------- */
+  function detailToForm(e) {
+    var eG = e.scheduled || {}, eL = e.sales || {}, ep = e.orderer, eW = e.goodsInfo, eJ = e.recipient || {},
+      eV = e.orderItems || [], ek = e.driverDetail, eZ = e.service || {}, sm = e.specificationMetadata,
+      crc = e.collectionReturnCenter, pp = e.pickupPlace, gp = e.gatheringPlace, ac = e.additionalCosts, rm = e.remarks;
+    var lv = function (v) { return { label: v, value: v }; };
+    var di = eV.find(function (z) { return z.orderDetailItemId === e.orderDetailItemId; });
+    return {
+      basicOrderInfo: {
+        orderDate: toDate(eG.orderDate), externalOrderNumber: nn(e.externalOrderNumber, ''), operator: eL.operator,
+        supplierName: lv(eL.supplierName), salesBranch: nn(eL.branch, ''), salesChannel: lv(eL.channel), salesType: lv(eL.type),
+        category: lv(eZ.category), method: lv(eZ.method),
+        paymentMethod: e.paymentMethod ? { label: e.paymentMethod, value: e.paymentMethod } : null
+      },
+      recipientInfo: { name: eJ.name, phoneNumber1: eJ.phoneNumber1, phoneNumber2: nn(eJ.phoneNumber2, ''), zipcode: eJ.zipcode, address: eJ.address, detailAddress: nn(eJ.detailAddress, '') },
+      ordererInfo: {
+        name: nn(ep && ep.name, ''), phoneNumber1: nn(ep && ep.phoneNumber1, ''), phoneNumber2: nn(ep && ep.phoneNumber2, ''),
+        zipcode: nn(ep && ep.zipcode, ''), address: nn(ep && ep.address, ''), detailAddress: nn(ep && ep.detailAddress, '')
+      },
+      goodsItemsInfo: eV,
+      goodsInfo: {
+        goodsId: nn(eW && eW.goodsId, null), goodsCode: nn(eW && eW.goodsCode, '상품 정보 검색'), externalGoodsCode: nn(eW && eW.externalGoodsCode, ''),
+        name: nn(nn(eW && eW.goodsName, e.orderDisplayName), ''),
+        quantity: nn(eW && eW.productCount != null ? String(eW.productCount) : null, '1'),
+        specificationTypeCount: nn(e.specificationTypeCount != null ? String(e.specificationTypeCount) : null, '0'),
+        totalComponentQuantity: nn(eW && eW.totalComponentQuantity != null ? String(eW.totalComponentQuantity) : null, String(eV.length)),
+        orderTitle: e.orderDisplayName || '-',
+        supplyPrice: nn(eW && eW.supplyPrice != null ? String(eW.supplyPrice) : null, null),
+        deliveryPrice: nn(eW && eW.deliveryPrice != null ? String(eW.deliveryPrice) : null, null)
+      },
+      scheduledInfo: {
+        receiptDate: eG.receiptDate ? toDate(eG.receiptDate) : null, requestedDate: eG.requestedDate ? toDate(eG.requestedDate) : null,
+        requestedTime: nn(eG.requestedTime, null), appointedDate: eG.appointedDate ? toDate(eG.appointedDate) : null,
+        appointedTime: nn(eG.appointedTime, null), dueDate: eG.dueDate ? toDate(eG.dueDate) : null,
+        assignmentDate: eG.assignmentDate ? toDate(eG.assignmentDate) : null,
+        driverOutboundCompletedDate: eG.driverOutboundCompletedDate ? toDate(eG.driverOutboundCompletedDate) : null,
+        workStartedDate: nn(eG.workStartedDate, null), workCompletedDate: eG.workCompletedDate ? toDate(eG.workCompletedDate) : null,
+        workCompletedTime: nn(eG.workCompletedTime, null)
+      },
+      deliveryInfo: {
+        deliveryCompany: di && di.deliveryCompany ? lv(di.deliveryCompany) : null,
+        deliveryCompanyEtc: nn(di && di.deliveryCompanyEtc, ''), courierTrackingNumber: nn(di && di.deliveryWaybillNumber, null)
+      },
+      vehicleInfo: {
+        vehicleNumber: at(sm, 'vehicleNumber'), vehicleModel: at(sm, 'vehicleModel'), vehicleOption: at(sm, 'vehicleOption'),
+        vehicleYear: at(sm, 'vehicleYear'), vinNumber: at(sm, 'vinNumber'),
+        notes: nn(e.collectedItems && e.collectedItems[0] && e.collectedItems[0].notes, ''), mileage: nn(ek && ek.mileage, null)
+      },
+      otherInfo: { customerRequests: e.customerRequests, specialRequirements: e.specialRequirements, promotionId: e.promotionId, customerInfoUrls: nn(e.customerInfoUrls, []) },
+      additionalCostsInfo: {
+        exchangeCost1: nn(ac && ac.exchangeCost1, null), exchangeCost2: nn(ac && ac.exchangeCost2, null),
+        resonanceWheelCost: nn(ac && ac.resonanceWheelCost, null), rotationCost: nn(ac && ac.rotationCost, null), etcCost: nn(ac && ac.etcCost, null)
+      },
+      remarkInfo: (function () { var o = {}; for (var k = 1; k <= 8; k++) o['remark' + k] = nn(rm && rm['remark' + k], ''); return o; })(),
+      driverInfo: {
+        id: at(ek, 'id'), name: nn(ek && ek.name, ''), grade: nn(ek && ek.grade, ''), phoneNumber: nn(ek && ek.phoneNumber, ''),
+        notes: nn(ek && ek.notes, []), completedNote: nn(ek && ek.completedNote, null), customerDeliveryMemo: nn(ek && ek.customerDeliveryMemo, null),
+        subDrivers: nn(ek && ek.subDrivers && ek.subDrivers.map(function (s) { return { label: s.name, value: String(s.id) }; }), [])
+      },
+      centerInfo: { id: e.centerId, name: e.centerId && e.centerName ? lv(e.centerName) : null },
+      pickupInfo: {
+        courier: pp && pp.courierId != null && pp.courierName != null ? { label: pp.courierName, value: String(pp.courierId) } : null,
+        pickupPlace: pp && pp.id != null && pp.name != null ? { label: pp.name, value: String(pp.id) } : null
+      },
+      gatheringInfo: { gatheringPlace: gp && gp.id != null && gp.name != null ? { label: gp.name, value: String(gp.id) } : null },
+      collectionReturnInfo: {
+        centerType: crc && crc.type ? crc.type : null,
+        center: crc && crc.id != null && crc.name != null ? { label: crc.name, value: String(crc.id) } : null
+      },
+      supplierInfo: {
+        purchaseSupplier: e.purchaseSupplierId != null && e.purchaseSupplierName != null ? { label: e.purchaseSupplierName, value: String(e.purchaseSupplierId) } : null,
+        desiredInboundDate: e.desiredInboundDate ? toDate(e.desiredInboundDate) : null
+      }
+    };
+  }
+
+  /* ---------- 수정 화면 검증 스키마의 키 목록 (zod object 는 모르는 키를 버림) ---------- */
+  var SCHEMA = {
+    basicOrderInfo: ['externalOrderNumber', 'operator', 'supplierName', 'salesChannel', 'salesType', 'salesBranch', 'category', 'method', 'paymentMethod', 'orderDate'],
+    recipientInfo: ['name', 'phoneNumber1', 'phoneNumber2', 'zipcode', 'address', 'detailAddress'],
+    ordererInfo: ['name', 'phoneNumber1', 'phoneNumber2', 'zipcode', 'address', 'detailAddress'],
+    goodsInfo: ['goodsId', 'goodsCode', 'externalGoodsCode', 'name', 'quantity', 'totalComponentQuantity', 'specificationTypeCount', 'orderTitle', 'supplyPrice', 'deliveryPrice'],
+    goodsItemsInfo: ['productId', 'waybillNumber', 'externalWaybillNumber', 'waybillAttribute', 'sku', 'externalSku', 'productCategory', 'productName', 'largeCategoryCode', 'mediumCategoryCode', 'smallCategoryCode', 'modelName', 'standardSpec', 'kanCode', 'barcode1', 'barcode2', 'widthMm', 'heightMm', 'depthMm', 'capacity', 'weight', 'note1', 'note2', 'note3', 'supplyPrice', 'deliveryPrice', 'productSupplyPrice', 'productSellingPrice', 'orderDetailItemId'],
+    scheduledInfo: ['receiptDate', 'requestedDate', 'requestedTime', 'appointedDate', 'appointedTime', 'dueDate', 'assignmentDate', 'driverOutboundCompletedDate', 'workStartedDate', 'workCompletedDate', 'workCompletedTime'],
+    deliveryInfo: ['deliveryCompany', 'deliveryCompanyEtc', 'courierTrackingNumber'],
+    vehicleInfo: ['vehicleNumber', 'vehicleModel', 'vehicleOption', 'vehicleYear', 'vinNumber', 'notes', 'mileage'],
+    otherInfo: ['customerRequests', 'specialRequirements', 'promotionId', 'customerInfoUrls'],
+    additionalCostsInfo: ['exchangeCost1', 'exchangeCost2', 'resonanceWheelCost', 'rotationCost', 'etcCost'],
+    centerInfo: ['id', 'name'],
+    pickupInfo: ['courier', 'pickupPlace'],
+    supplierInfo: ['purchaseSupplier', 'desiredInboundDate'],
+    gatheringInfo: ['gatheringPlace'],
+    collectionReturnInfo: ['centerType', 'center'],
+    remarkInfo: ['remark1', 'remark2', 'remark3', 'remark4', 'remark5', 'remark6', 'remark7', 'remark8'],
+    driverInfo: ['id', 'name', 'grade', 'phoneNumber', 'notes', 'completedNote', 'customerDeliveryMemo', 'subDrivers']
+  };
+  function pick(o, keys) {
+    if (o == null) return o; var r = {};
+    keys.forEach(function (k) { if (o[k] !== undefined) r[k] = o[k]; });
+    return r;
+  }
+  function stripForm(f) {
+    var r = {};
+    Object.keys(SCHEMA).forEach(function (sec) {
+      if (f[sec] === undefined) return;
+      r[sec] = sec === 'goodsItemsInfo' ? (f[sec] || []).map(function (it) { return pick(it, SCHEMA[sec]); }) : pick(f[sec], SCHEMA[sec]);
+    });
+    return r;
+  }
+
+  /* 화면 검증에서 막히는 경우(이때는 화면에서도 저장이 안 됨) */
+  var PHONE = /^0\d{1,3}-?\d{3,4}-?\d{4}$/;
+  function validate(f) {
+    var err = [], b = f.basicOrderInfo, r = f.recipientInfo, o = f.ordererInfo, g = f.goodsInfo;
+    if (!b.operator) err.push('운영사');
+    ['supplierName', 'salesChannel', 'salesType', 'category', 'method', 'paymentMethod'].forEach(function (k) { if (!(b[k] && b[k].value)) err.push('기본정보 ' + k); });
+    if (!b.orderDate) err.push('주문일');
+    if (!r.name) err.push('수취인 이름'); if (!r.zipcode) err.push('수취인 우편번호'); if (!r.address) err.push('수취인 주소');
+    if (!PHONE.test(r.phoneNumber1 || '')) err.push('수취인 전화1 형식');
+    if (r.phoneNumber2 && !PHONE.test(r.phoneNumber2)) err.push('수취인 전화2 형식');
+    if (o.phoneNumber1 && !PHONE.test(o.phoneNumber1)) err.push('주문자 전화1 형식');
+    if (o.phoneNumber2 && !PHONE.test(o.phoneNumber2)) err.push('주문자 전화2 형식');
+    var cr = f.collectionReturnInfo || {};
+    if ((b.category && b.category.value === '회수' || cr.centerType) && !(cr.center && cr.center.value)) err.push('회수/반납 센터');
+    if (!g.goodsCode) err.push('상품코드'); if (!g.name) err.push('상품명'); if (!g.orderTitle) err.push('주문명');
+    return err;
+  }
+
+  /* ---------- 폼 → 저장 요청 (adaptRegistFormToRequest + adaptUpdateFormToRequest) ---------- */
+  function dropPrices(it) { var r = {}; Object.keys(it).forEach(function (k) { if (k !== 'productSupplyPrice' && k !== 'productSellingPrice') r[k] = it[k]; }); return r; }
+  function deliveryOf(V) {
+    var n = V.deliveryCompany && V.deliveryCompany.value != null ? V.deliveryCompany.value : null;
+    return { deliveryCompany: n, deliveryCompanyEtc: (n === ETC && V.deliveryCompanyEtc && V.deliveryCompanyEtc.trim()) || null };
+  }
+  function registToRequest(f) {
+    var Z = f.basicOrderInfo, G = f.recipientInfo, L = f.ordererInfo, p = f.goodsInfo, J = f.scheduledInfo, V = f.deliveryInfo,
+      k = f.vehicleInfo, g = f.otherInfo, R = f.additionalCostsInfo, q = f.centerInfo, B = f.pickupInfo, F = f.supplierInfo,
+      E = f.gatheringInfo, I = f.collectionReturnInfo, U = f.remarkInfo;
+    var val = function (o) { return o == null ? undefined : o.value; };
+    return {
+      externalOrderNumber: Z.externalOrderNumber || null,
+      sales: { operator: Z.operator, supplierName: nn(val(Z.supplierName), ''), salesChannel: nn(val(Z.salesChannel), ''), salesType: nn(val(Z.salesType), ''), salesBranch: Z.salesBranch || null },
+      paymentMethod: val(Z.paymentMethod),
+      service: { deliveryCompany: nn(B && B.courier ? B.courier.label : undefined, ''), category: nn(val(Z.category), ''), method: nn(val(Z.method), '') },
+      recipient: G, orderer: L,
+      goods: p.goodsId != null && p.goodsId > 0 ? {
+        goodsId: p.goodsId, quantity: 1, fulfillmentType: val(Z.category) === '회수' ? 'Pickup' : 'Delivery',
+        supplyPrice: p.supplyPrice != null && p.supplyPrice !== '' ? Number(p.supplyPrice) : null,
+        deliveryPrice: p.deliveryPrice != null && p.deliveryPrice !== '' ? Number(p.deliveryPrice) : null
+      } : null,
+      collectedItems: [{ specType: 'TIRE', fulfillmentType: 'Pickup', notes: k.notes }],
+      scheduled: {
+        orderDate: ymd(Z.orderDate), requestedDate: J.requestedDate ? ymd(J.requestedDate) : null, requestedTime: nn(J.requestedTime, null),
+        appointedDate: J.appointedDate ? ymd(J.appointedDate) : null, appointedTime: nn(J.appointedTime, null),
+        dueDate: J.dueDate ? ymd(J.dueDate) : null, assignmentDate: J.assignmentDate ? ymd(J.assignmentDate) : null
+      },
+      orderSpecificationMetadata: { vehicleModel: k.vehicleModel, vehicleNumber: k.vehicleNumber, vehicleOption: k.vehicleOption, vehicleYear: k.vehicleYear, vinNumber: k.vinNumber },
+      orderTitle: p.orderTitle, customerRequests: g.customerRequests, specialRequirements: g.specialRequirements, promotionId: g.promotionId, customerInfoUrls: g.customerInfoUrls,
+      additionalCosts: R ? { exchangeCost1: nn(R.exchangeCost1, null), exchangeCost2: nn(R.exchangeCost2, null), resonanceWheelCost: nn(R.resonanceWheelCost, null), rotationCost: nn(R.rotationCost, null), etcCost: nn(R.etcCost, null) } : null,
+      centerId: nn(q && q.id, null),
+      pickupPlaceId: B && B.pickupPlace && B.pickupPlace.value ? Number(B.pickupPlace.value) : null,
+      gatheringPlaceId: E && E.gatheringPlace && E.gatheringPlace.value ? Number(E.gatheringPlace.value) : null,
+      collectionReturnCenterId: I && I.center && I.center.value ? Number(I.center.value) : null,
+      purchaseSupplierId: F && F.purchaseSupplier && F.purchaseSupplier.value ? Number(F.purchaseSupplier.value) : null,
+      desiredInboundDate: F && F.desiredInboundDate ? ymd(F.desiredInboundDate) : null,
+      remarks: U ? (function () { var o = {}; for (var i = 1; i <= 8; i++) o['remark' + i] = U['remark' + i] || null; return o; })() : null
+    };
+  }
+  function updateToRequest(form, odi) {
+    var x = {}; Object.keys(form).forEach(function (k) { if (k !== 'driverInfo' && k !== 'centerInfo') x[k] = form[k]; });
+    var v = form.driverInfo, r = form.centerInfo;
+    var base = registToRequest(Object.assign({}, x, { centerInfo: r }));
+    var dlv = deliveryOf(x.deliveryInfo);
+    return Object.assign(base, {
+      orderDetailItemId: odi,
+      orderItems: x.goodsItemsInfo.map(function (e) {
+        var z = e.orderDetailItemId, n = {}; Object.keys(e).forEach(function (k) { if (k !== 'orderDetailItemId') n[k] = e[k]; });
+        var f = dropPrices(n);
+        return Object.assign({}, f, {
+          externalWaybillNumber: f.externalWaybillNumber === '-' ? null : f.externalWaybillNumber,
+          waybillAttribute: f.waybillAttribute === '-' ? null : f.waybillAttribute,
+          orderDetailItemId: z
+        }, dlv, { deliveryWaybillNumber: x.deliveryInfo.courierTrackingNumber, fulfillmentType: 'Delivery' });
+      }),
+      driverId: v.id, centerId: r.id, customerDeliveryMemo: nn(v.customerDeliveryMemo, null), mileage: nn(x.vehicleInfo.mileage, null)
+    });
+  }
+  function emptyToNull(e) {
+    if (e == null) return e; if (e === '') return null;
+    if (Array.isArray(e)) return e.map(emptyToNull);
+    if (typeof e === 'object') { var l = {}; for (var t in e) if (Object.prototype.hasOwnProperty.call(e, t)) l[t] = emptyToNull(e[t]); return l; }
+    return e;
+  }
+  function keepWaybillAttr(cleaned, raw) {
+    return Object.assign({}, cleaned, { orderItems: cleaned.orderItems.map(function (e, i) { return Object.assign({}, e, { waybillAttribute: raw.orderItems[i] ? raw.orderItems[i].waybillAttribute : undefined }); }) });
+  }
+  /* 상세 응답 + 바꿀 칸 → 저장 요청 본문 (화면과 같은 순서) */
+  function buildRequest(detail, changes) {
+    var form = detailToForm(detail);
+    (changes || []).forEach(function (c) {
+      form[c.path[0]][c.path[1]] = toFormValue(c.path, c.value);
+      if (c.path[1] === 'requestedDate' && !form.scheduledInfo.requestedDate) form.scheduledInfo.requestedTime = '';   // 화면: 지정일이 비면 시간도 비움
+    });
+    var errs = validate(form);
+    var parsed = stripForm(form);
+    var n = updateToRequest(parsed, detail.orderDetailItemId);
+    return { body: keepWaybillAttr(emptyToNull(n), n), form: form, errors: errs };
+  }
+
+  function diffPaths(a, b, pre, out) {
+    out = out || []; pre = pre || '';
+    var ka = a && typeof a === 'object' ? Object.keys(a) : [], kb = b && typeof b === 'object' ? Object.keys(b) : [];
+    if (!ka.length && !kb.length) { if (JSON.stringify(a) !== JSON.stringify(b)) out.push(pre); return out; }
+    ka.concat(kb).filter(function (k, i, s) { return s.indexOf(k) === i; }).forEach(function (k) { diffPaths(a ? a[k] : undefined, b ? b[k] : undefined, pre ? pre + '.' + k : k, out); });
+    return out;
+  }
+
+  /* 저장되지 않은(또는 문제로 막힌) 줄: 조회 실패, 검증 막힘, 저장 실패, (저장을 시작했다면) 멈춰서 못 한 줄.
+     바뀌는 값 없음·저장 성공·묶여 저장된 줄은 제외 */
+  return {detailToForm:detailToForm,buildRequest:buildRequest,diffPaths:diffPaths};
+})();
+/* v82 대표 요청(2026-12-23) 기사배정 목록: ①'배정'(확정·보류·불가) — 처리할 일 서버 o1.1(모든 PC 공유), 키 = 주문번호(없으면 운송장) ②체크한 줄 일괄 전환 ③'담당의견' = 루티 특이사항 맨 위에 'MM-DD 이름: 내용' 덧붙임(대표 결정, 기존 내용 유지) ④배정 기사 새로 읽기(목록에 있는 줄만, 약속일 범위로 다시 조회) */
+const avKey=r=>r.on?'o:'+r.on:'w:'+(r.wb||r.id);S.AV={};S.AVat=0;S.AVerr='';S.SP={};S.ack=new Set();
+async function avLoad(force){if(!otOn()||S.AVbusy)return;if(!force&&Date.now()-S.AVat<60000)return;S.AVbusy=1;S.AVat=Date.now();try{const j=await otPost({a:'aget',k:S.T.key});S.AV=j.asg||{};S.AVerr=''}catch(e){S.AVerr=e.message||String(e)}S.AVbusy=0;if(S.dd&&ASM())drawPane()}
+async function avSet(rows,val){const keys=[...new Set(rows.map(avKey))],apm={};for(const r of rows)apm[avKey(r)]=r.ap||'';const j=await otPost({a:'aset',k:S.T.key,keys:keys,val:val,who:S.T.who||'',ap:apm});for(const k of keys){if(val)S.AV[k]={v:val,by:S.T.who||'',at:j.at};else delete S.AV[k]}return keys.length}
+async function rtGet(odi){const tk=token();if(!tk)throw new Error('루티 로그인이 필요합니다');const r=await rf(API+'/'+encodeURIComponent(odi),{headers:{Authorization:'Bearer '+tk}});if(r.status===401||r.status===403)throw new Error('루티 로그인이 만료되었습니다');if(!r.ok)throw new Error('상세 조회 실패 '+r.status);return (await r.json()).data}
+const rtPut=async(oid,body)=>{const r=await fetch(API+'/order-manage/edit/'+encodeURIComponent(oid),{method:'PUT',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error('저장 실패 '+r.status+(m?' — '+m:''))}return true};// RT-PUT
+async function spLoad(r){if(!r.odi)throw new Error('이 줄은 상세 번호가 없어 특이사항을 읽을 수 없습니다');const d=await rtGet(r.odi);if(String(d.orderDetailItemId)!==r.odi)throw new Error('상세 조회 결과가 다른 주문입니다');const t=RTE.detailToForm(d).otherInfo.specialRequirements||'';S.SP[r.odi]=t;return {d:d,t:t}}
+async function spSave(r,text,who){if(TA)throw new Error('담당의견 저장은 루티 관리자 화면에서 북마크로 연 대시보드에서만 됩니다');text=String(text||'').trim();who=String(who||'').trim();if(!text)throw new Error('의견을 넣어 주세요');if(!who)throw new Error('이름을 넣어 주세요');
+ const {d:d0,t:old}=await spLoad(r),n=new Date(),p=x=>String(x).padStart(2,'0'),line=p(n.getMonth()+1)+'-'+p(n.getDate())+' '+who+': '+text.replace(/\s*\n\s*/g,' '),nv=old?line+'\n'+old:line;
+ const req=RTE.buildRequest(d0,[{path:['otherInfo','specialRequirements'],value:nv}]);if(req.errors.length)throw new Error('루티 화면 검증에서 막힘: '+req.errors.join(', '));
+ const req0=RTE.buildRequest(d0,[]).body,ch=RTE.diffPaths(req0,req.body);if(ch.length!==1||!/specialRequirements$/.test(ch[0]))throw new Error('특이사항 말고 다른 칸까지 바뀌려 해서 멈췄습니다: '+ch.join(', '));
+ await rtPut(d0.orderId,req.body);await new Promise(z=>setTimeout(z,300));const d1=await rtGet(r.odi),df=RTE.diffPaths(req.body,RTE.buildRequest(d1,[]).body);if(df.length)throw new Error('저장 후 다시 읽어 보니 다릅니다: '+df.join(', ')+' — 루티에서 확인해 주세요');
+ S.SP[r.odi]=RTE.detailToForm(d1).otherInfo.specialRequirements||'';return S.SP[r.odi]}
+function spModal(r){const old=document.querySelector('#spm');if(old)old.remove();const m=document.createElement('div');m.id='spm';
+ m.innerHTML='<form class="spb"><h3>담당의견 · '+esc(r.wb||'')+' <small>'+esc(r.on||'')+' · '+esc(r.rc||'')+'</small></h3><p class="mute">저장하면 루티 상세보기 \'특이사항\' 맨 위에 「'+esc((()=>{const n=new Date(),p=x=>String(x).padStart(2,'0');return p(n.getMonth()+1)+'-'+p(n.getDate())})())+' 이름: 의견」 한 줄로 들어갑니다. 기존 내용은 그대로 남습니다. 특이사항은 주문 단위라 같은 주문의 다른 운송장에도 보일 수 있습니다.</p><b>지금 특이사항</b><pre class="spcur">불러오는 중…</pre><b>새 의견</b><textarea name="tx" rows="3" maxlength="300" placeholder="예) 내일 오전 배정 보류 — 고객 통화 후 확정"></textarea><b>이름</b><input name="who" value="'+esc(S.T.who||'')+'" placeholder="이름" style="width:160px"><div class="spmsg"></div><div class="spbt"><button type="submit" class="pri">루티 특이사항 맨 위에 저장</button> <button type="button" data-x="1">닫기</button></div></form>';
+ document.body.appendChild(m);const f=m.querySelector('form'),cur=m.querySelector('.spcur'),msg=m.querySelector('.spmsg'),sb=f.querySelector('button[type=submit]');
+ const close=()=>{if(f.tx.value.trim()&&!confirm('적은 의견이 저장되지 않았습니다. 닫을까요?'))return;m.remove()};m.addEventListener('click',e=>{if(e.target===m||e.target.dataset.x)close()});
+ spLoad(r).then(o=>{cur.textContent=o.t||'(비어 있음)'},e=>{cur.textContent='못 불러옴: '+e.message;sb.disabled=true});
+ f.onsubmit=async e=>{e.preventDefault();sb.disabled=true;msg.className='spmsg';msg.textContent='저장하는 중… (다시 읽어 확인까지)';try{const t=await spSave(r,f.tx.value,f.who.value);S.T.who=f.who.value.trim();otKeep();cur.textContent=t;f.tx.value='';msg.className='spmsg ok';msg.textContent='✓ 루티 특이사항에 저장·확인했습니다 '+new Date().toTimeString().slice(0,8);drawPane()}catch(x){msg.className='spmsg bad';msg.textContent='⚠ '+x.message}sb.disabled=false};f.tx.focus()}
+async function asDrv(btn){btn=btn||{};const e=S.DD[S.dd.k],L=(e&&e.rows)||[],ds=L.map(r=>r.ap).filter(Boolean).sort();if(!L.length||!ds.length)return;const a=ds[0],b=ds[ds.length-1];btn.disabled=true;const o=btn.textContent;btn.textContent='읽는 중…';
+ try{const M=new Map();let p=1,tp=1;do{if(p>1)await new Promise(z=>setTimeout(z,300));const d=await api('','?page='+p+'&size=1000&from='+a+'&to='+b+'&dateType=orderAppointedDate');tp=Math.min(d.totalPages||1,20);for(const it of d.items||[]){const x=slim(it);M.set(x.id,x)}p++}while(p<=tp);
+  let n=0;for(const r of L){const x=M.get(r.id);if(!x)continue;if(x.d!==r.d||x.mdn!==r.mdn){n++}r.d=x.d;r.mdn=x.mdn;r.la=x.la;r.a=x.a;r.ad=x.ad}S.asDrvAt=new Date();S.asDrvN=n;drawPane()}
+ catch(x){btn.disabled=false;btn.textContent='⚠ '+(x.message==='LOGIN'?'루티 로그인 필요':x.message);setTimeout(()=>{btn.textContent=o},4000);if(!btn.nodeType)throw x}}
+/* v82 대표 요청(2026-12-23): 기사배정 목록에서 루티 기사배정 — 루티 화면과 같은 순서(주문 체크 → 배정일 → 메인기사 1명 → 서브기사 또는 '선택안함'), 루티에 넣기 전 확인 창.
+   요청은 루티 화면과 같은 POST assignments/batch-create {waybillIds,driverId,subDriverIds,assignmentDate,includeSameOrderNumber:true}(스테이징에서 확인, 같은 주문번호 운송장은 함께 배정). 알림 없음(대표), 일괄 취소 없음 — 되돌리기는 루티 상세보기에서 한 건씩. */
+async function drvLoad(v){const tk=token();if(!tk)throw new Error('루티 로그인이 필요합니다');const r=await rf(ASG+'/drivers/search?type=name'+(v?'&value='+encodeURIComponent(v):''),{headers:{Authorization:'Bearer '+tk}});if(r.status===401||r.status===403)throw new Error('루티 로그인이 만료되었습니다');if(!r.ok)throw new Error('기사 목록 조회 실패 '+r.status);const j=await r.json();return ((j.data&&j.data.drivers)||[]).map(d=>({id:d.id,n:String(d.name||''),c:String(d.center||''),v:String(d.vehicleNumber||''),t:String(d.vehicleType||''),g:String(d.grade||'')}))}
+const rtAsg=async body=>{const r=await fetch(ASG+'/batch-create',{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify(body)});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error('기사배정 실패 '+r.status+(j&&j.message?' — '+j.message:''));return j};// RT-ASG
+function asgModal(){if(TA){alert('루티 기사배정은 루티 관리자 화면에서 북마크로 연 대시보드에서만 됩니다');return}
+ const L=S.ddL||[],sel=L.filter(r=>S.ack.has(r.id)),R=sel.filter(r=>!r.a&&r.wid),skip=sel.length-R.length;if(!R.length)return;
+ const ons=new Set(R.map(r=>r.on).filter(Boolean)),same=(S.asRows||[]).filter(x=>x.on&&ons.has(x.on)&&!x.a&&!R.some(y=>y.id===x.id)).length;
+ const old=document.querySelector('#agm');if(old)old.remove();const m=document.createElement('div');m.id='agm';m.className='spmw';
+ m.innerHTML='<form class="spb agb"><h3>루티 기사배정 · 운송장 '+f(R.length)+'건'+(ons.size?' <small>(주문 '+f(ons.size)+'건)</small>':'')+(RTSTG?' <span class="pill warn">스테이징</span>':'')+'</h3>'+(skip?'<p class="mute">체크한 줄 중 '+f(skip)+'건은 이미 기사가 있거나 운송장 번호가 없어 뺐습니다.</p>':'')+
+  '<b>1 기사 배정일</b> <input type="date" name="dt" required> <span class="mute">반드시 고른 뒤 기사를 선택</span>'+
+  '<b>2 메인기사 (1명)</b><div class="agsr"><input name="q" placeholder="기사 이름 검색"> <button type="button" data-q="1">검색</button></div><div class="agl" data-l="m">불러오는 중…</div>'+
+  '<b>3 서브기사</b> <label><input type="checkbox" name="nosub"> 서브기사 선택안함</label><div class="agl" data-l="s"></div>'+
+  '<div class="agcf"></div><div class="spmsg"></div><div class="spbt"><button type="button" class="pri" data-go="1">확인</button> <button type="button" data-x="1">닫기</button></div></form>';
+ document.body.appendChild(m);const fm=m.querySelector('form'),msg=m.querySelector('.spmsg'),cf=m.querySelector('.agcf'),lm=m.querySelector('[data-l="m"]'),ls=m.querySelector('[data-l="s"]');let D=[],main=null,sub=new Set(),busy=0;
+ const row=(d,k)=>'<label class="agr"><input type="'+(k==='m'?'radio':'checkbox')+'" name="'+k+'d" value="'+d.id+'"'+((k==='m'?main===d.id:sub.has(d.id))?' checked':'')+'> <b>'+esc(d.n)+'</b> <span class="mute">'+esc(d.c)+' · '+esc(d.v)+' · '+esc(d.t)+' '+esc(d.g)+'</span></label>';
+ let cap=0;const draw=()=>{lm.innerHTML=(D.length?D.map(d=>row(d,'m')).join(''):'기사가 없습니다')+(cap?'<div class="mute">루티가 처음 50명만 보냅니다 — 없는 기사는 이름으로 검색하세요</div>':'');ls.innerHTML=main==null?'<span class="mute">메인기사를 먼저 고르세요</span>':fm.nosub.checked?'<span class="mute">서브기사 없이 배정</span>':D.filter(d=>d.id!==main).map(d=>row(d,'s')).join('');cf.innerHTML=''};
+ const load=v=>{lm.textContent='불러오는 중…';drvLoad(v).then(x=>{cap=x.length>=50;const keep=D.filter(d=>d.id===main||sub.has(d.id));D=keep.concat(x.filter(d=>!keep.some(k=>k.id===d.id)));draw()},e=>{lm.textContent='⚠ '+e.message})};load('');
+ const close=()=>{if(busy)return;m.remove()};
+ m.addEventListener('click',e=>{const t=e.target;if(t===m||t.dataset.x)close();else if(t.dataset.q){load(fm.q.value.trim())}else if(t.dataset.go)check();else if(t.dataset.ok)send()});
+ fm.q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();load(fm.q.value.trim())}});
+ m.addEventListener('change',e=>{const t=e.target;if(t.name==='md'){main=+t.value;sub.delete(main);draw()}else if(t.name==='sd'){if(t.checked)sub.add(+t.value);else sub.delete(+t.value);if(sub.size)fm.nosub.checked=false;cf.innerHTML=''}else if(t.name==='nosub'){if(t.checked)sub.clear();draw()}else cf.innerHTML=''});
+ const nm=id=>(D.find(d=>d.id===id)||{}).n||String(id);
+ const check=()=>{msg.className='spmsg';msg.textContent='';if(!fm.dt.value){msg.className='spmsg bad';msg.textContent='⚠ 기사 배정일을 고르세요';return}if(main==null){msg.className='spmsg bad';msg.textContent='⚠ 메인기사를 고르세요';return}if(!sub.size&&!fm.nosub.checked){msg.className='spmsg bad';msg.textContent='⚠ 서브기사를 고르거나 \'서브기사 선택안함\'을 체크하세요';return}
+  cf.innerHTML='<div class="agok"><b>루티에 이렇게 넣습니다 — 확인해 주세요</b><br>운송장 '+f(R.length)+'건'+(ons.size?' · 주문 '+f(ons.size)+'건':'')+(same?' · <b>같은 주문번호의 다른 미배정 운송장 '+f(same)+'건도 함께 배정</b>':'')+'<br>배정일 <b>'+esc(fm.dt.value)+'</b> · 메인기사 <b>'+esc(nm(main))+'</b> · 서브기사 <b>'+(sub.size?[...sub].map(nm).map(esc).join(', '):'없음')+'</b><br><span class="bad">일괄 취소는 없습니다. 잘못 넣으면 루티 상세보기에서 한 건씩 기사명을 지우고 저장해야 합니다.</span><br><button type="button" class="pri" data-ok="1">루티에 기사배정</button></div>'};
+ const send=async()=>{if(busy)return;busy=1;const b=cf.querySelector('[data-ok]');if(b)b.disabled=true;msg.className='spmsg';msg.textContent='루티에 넣는 중…';
+  try{await rtAsg({waybillIds:R.map(r=>+r.wid),driverId:main,subDriverIds:[...sub],assignmentDate:fm.dt.value,includeSameOrderNumber:true});msg.textContent='넣었습니다. 배정 기사를 다시 읽는 중…';
+   try{await asDrv(null)}catch(x){}const bad=R.filter(r=>!r.a).length;S.ack.clear();msg.className='spmsg '+(bad?'bad':'ok');msg.textContent=bad?'⚠ 루티는 받았는데 다시 읽어 보니 '+f(bad)+'건이 아직 미배정입니다 — 루티에서 확인해 주세요':'✓ 루티 기사배정 완료·확인 '+f(R.length)+'건 ('+nm(main)+') '+new Date().toTimeString().slice(0,8);cf.innerHTML='';drawPane()}
+  catch(x){msg.className='spmsg bad';msg.textContent='⚠ '+x.message;if(b)b.disabled=false}busy=0}}
+function asBar(){const L=S.ddL||[],sel=L.filter(r=>S.ack.has(r.id)),on=otOn();if(on)avLoad(false);const ag={};for(const r of L){const v=(S.AV[avKey(r)]||{}).v||'미정';ag[v]=(ag[v]||0)+1}
+ return '<div class="fbar pf asbar"><span>배정</span>'+['확정','보류','불가','미정'].map(k=>'<em class="avn '+({'확정':'ok','보류':'warn','불가':'crit'}[k]||'')+'">'+k+' '+f(ag[k]||0)+'</em>').join('')+(on?'<span style="margin-left:14px">체크 '+f(sel.length)+'건 →</span>'+['확정','보류','불가'].map(k=>'<button data-asb="'+k+'"'+(sel.length?'':' disabled')+'>'+k+'</button>').join('')+'<button data-asb=""'+(sel.length?'':' disabled')+'>지우기</button>'+(S.AVerr?'<span class="bad">⚠ '+esc(S.AVerr)+'</span>':''):'<span class="mute">배정 값은 ⚙ 연결 설정에 처리할 일 키를 넣은 PC에서 저장·공유됩니다</span>')+'<button data-act="asg" style="margin-left:14px"'+(sel.some(r=>!r.a)?'':' disabled')+' title="체크한 줄 중 기사 미배정 운송장을 루티에 기사배정합니다(배정일·메인기사·서브기사)">체크한 줄 루티 기사배정 '+f(sel.filter(r=>!r.a).length)+'</button>'+'<button class="lnk" data-act="asd" style="margin-left:auto" title="이 목록 줄의 배정 기사만 루티에서 다시 읽습니다(약속일 범위로 조회)">배정 기사 새로 읽기</button>'+(S.asDrvAt?'<span class="mute">'+S.asDrvAt.toTimeString().slice(0,8)+' 읽음 · 바뀐 줄 '+f(S.asDrvN||0)+'</span>':'')+'</div>'}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;
+ if(t.dataset.asv!==undefined){const r=(S.ddL||[]).find(x=>x.id===t.dataset.asv);if(!r)return;t.disabled=true;avSet([r],t.value).then(()=>drawPane(),x=>{t.disabled=false;alert('배정 값 저장 실패: '+x.message)})}
+ else if(t.dataset.ack!==undefined){if(t.checked)S.ack.add(t.dataset.ack);else S.ack.delete(t.dataset.ack);drawPane()}
+ else if(t.dataset.acka!==undefined){for(const r of S.ddL||[]){if(t.checked)S.ack.add(r.id);else S.ack.delete(r.id)}drawPane()}});
 function asRule(r){const v=asRule0(r);r.asn='';if(v&&String(r.m||'').replace(/\s+/g,'')==='교체회수'&&!(r.rc&&asIdx().has(asK(r)))){r.asn='짝 교체출고 없음';return ''}return v}
 function asRule0(r){const m=String(r.m||'').replace(/\s+/g,'');if(/^택배/.test(m)||m==='이송보관'||r.x||r.e||r.g||/^CANCEL/.test(r.o||'')||/^CANCEL/.test(r.w||''))return null;if(r.ap&&String(r.ap).slice(0,10)>asMax())return null;
  if(r.w==='INBOUND_COMPLETED')return '입고완료';const rf=r.w==='RECEIPT_FINALIZED';if(r.w!=='RECEIPT_CONFIRMED'&&!rf)return '';
@@ -547,12 +889,14 @@ function draw(){if(S.dead)return;
 function secHide(){let H={};try{H=JSON.parse(localStorage.getItem('rcDashHide')||'{}')||{}}catch(e){}
  document.querySelectorAll('#app h2').forEach(h=>{const box=h.parentNode;if(!box||box.id==='app'||h.closest('#ddl')||h.querySelector('[data-act="drc"]'))return;const t=h.firstChild&&h.firstChild.nodeType===3?h.firstChild.textContent.trim():'';if(!t)return;const hid=!!H[t],b=document.createElement('button');b.className='lnk';b.dataset.sh=t;b.style.marginLeft=h.querySelector('.sfb,select,.seg')?'8px':'auto';b.textContent=hid?'▸ 보이기':'▾ 숨기기';h.appendChild(b);box.classList.toggle('shid',hid)})}
 /* v67 목록 보기 제목 눌러 정렬(기본 목록만). 빈 값은 방향과 상관없이 맨 아래 */
-const PSH=['운송장번호','주문번호','판매처','센터','수취인','주소','품목','작업유형','약속일','지정일','주문상태','운송장상태','배정·일정','배정 기사','기사배정일','출고일','완료일','완료 기사','접수일','주문일','택배사','택배 송장번호','배송조회','재약속','배정 조건']; const PSK=[r=>r.wb,r=>r.on,r=>r.v,r=>r.c,r=>r.rc,r=>r.ra,r=>r.p,r=>r.m,r=>r.ap,r=>r.rq,r=>OS[r.o]||r.o,r=>wsl(r.w),r=>r.x?'취소':!r.a?'미배정':!r.s?'일정미확정':'일정확정',r=>r.mdn||r.d,r=>r.ad,r=>r.od,r=>r.wd,r=>r.cd,r=>r.dt,r=>r.ord,r=>r.dco,r=>r.dwn,r=>r.dts,r=>r.rs||'',r=>r.as||r.asn||'조건 미충족']; const ASM=()=>!!(S.dd&&/^as:/.test(S.dd.k)),asPill=r=>ASM()&&r.ap&&r.ap<today()?' <span class="pill crit">사고건</span>':''; const KXC=L=>L.some(r=>r.dco||r.dwn||r.dts);
+const wsTxt=r=>{const t=wsl(r.w)||'-';return (!r.x&&!r.e&&!r.g&&!r.a&&!/미배정/.test(t))?t+' · 미배정':t};// 화면에 보이는 운송장상태 문구(정렬·엑셀 공통, v82)
+const PSH=['운송장번호','주문번호','판매처','센터','수취인','주소','품목','작업유형','약속일','지정일','주문상태','운송장상태','배정·일정','배정 기사','기사배정일','출고일','완료일','완료 기사','접수일','주문일','택배사','택배 송장번호','배송조회','재약속','배정 조건','배정','담당의견','선택']; const PSK=[r=>r.wb,r=>r.on,r=>r.v,r=>r.c,r=>r.rc,r=>r.ra,r=>r.p,r=>r.m,r=>r.ap,r=>r.rq,r=>OS[r.o]||r.o,r=>wsTxt(r),r=>r.x?'취소':!r.a?'미배정':!r.s?'일정미확정':'일정확정',r=>r.mdn||r.d,r=>r.ad,r=>r.od,r=>r.wd,r=>r.cd,r=>r.dt,r=>r.ord,r=>r.dco,r=>r.dwn,r=>r.dts,r=>r.rs||'',r=>r.as||r.asn||'조건 미충족',r=>(S.AV[avKey(r)]||{}).v||'',r=>S.SP[r.odi]||'',r=>S.ack.has(r.id)?'1':'']; const ASM=()=>!!(S.dd&&/^as:/.test(S.dd.k)),stdCols=KX=>ASM()?[27,0,1,2,3,4,5,6,7,8,9,10,11,13,14].concat(KX?[20,22]:[]).concat([23,24,25,26,18,19]):[...Array(20).keys()].concat(KX?[20,21,22]:[]),asPill=r=>ASM()&&r.ap&&r.ap<today()?' <span class="pill crit">사고건</span>':''; const KXC=L=>L.some(r=>r.dco||r.dwn||r.dts);
 function psort(L){const p=S.ps;if(!p||!PSK[p.i])return L;const k=PSK[p.i],v=r=>{const x=k(r);return x==null?'':String(x).trim()};return L.map((r,j)=>[v(r),j,r]).sort((a,b)=>(!a[0])-(!b[0])||p.d*a[0].localeCompare(b[0],'ko',{numeric:true})||a[1]-b[1]).map(x=>x[2])}
 function paneHTML(){const td=today(),nrc=x=>String(x).replace(/[\s-]/g,'').toUpperCase(),DD=S.DD;let h='';
  const SB=r=>{const c=r.x?'cx':r.e?'dn':r.g?'ou':r.a?'wt':'na',t=wsl(r.w)||'-';return '<span class="sb '+c+'">'+esc(t)+(c==='na'&&!/미배정/.test(t)?' · 미배정':'')+'</span>'};
  const tail=r=>'<td>'+esc(r.ra||'-')+'</td><td>'+esc(r.on||'-')+'</td><td>'+esc(r.v)+'</td><td>'+esc(r.p)+'</td><td>'+esc(r.rq||'-')+(r.rq&&r.rq!==r.ap?' <span class="pill crit">불일치</span>':'')+'</td><td>'+esc(OS[r.o]||r.o||'-')+'</td><td>'+(r.x?'취소':!r.a?'미배정':!r.s?'일정미확정':'일정확정')+'</td><td>'+esc(r.ad||'-')+'</td><td>'+esc(r.od||'-')+'</td><td>'+esc(r.wd||'-')+'</td><td>'+esc(r.cd||'-')+'</td><td>'+esc(r.dt||'-')+'</td><td>'+esc(r.ord||'-')+'</td>',tailH='<th>주소</th><th>주문번호</th><th>판매처</th><th>품목</th><th>지정일</th><th>주문상태</th><th>배정·일정</th><th>기사배정일</th><th>출고일</th><th>완료일</th><th>완료 기사</th><th>접수일</th><th>주문일</th>';
- const stdTab=L=>{const KX=KXC(L);return '<div class="tw"><table class="dtt"><thead><tr>'+PSH.map((n,i)=>[n,i]).filter(([n,i])=>i<20||(i<23?KX:ASM())).map(([n,i])=>'<th><button class="srt'+(S.ps&&S.ps.i===i?' on':'')+'" data-ps="'+i+'" title="눌러서 정렬: 오름차순 → 내림차순 → 기본 순서">'+n+'<i>'+(S.ps&&S.ps.i===i?(S.ps.d>0?'▲':'▼'):'↕')+'</i></button></th>').join('')+'</tr></thead><tbody>'+L.map(r=>'<tr><td>'+esc(r.wb||'미발번')+(S.ddNC&&S.ddNC.has(r.id)?(n=>' <span class="wn'+(n.length>1?' m':'')+'" title="같은 주문의 운송장 '+n.length+'개: '+esc(n.join(', '))+'">'+n.length+'</span>')(S.ddNC.get(r.id)):'')+'</td><td>'+esc(r.on||'-')+'</td><td>'+esc(r.v)+'</td><td>'+esc(r.c)+'</td><td>'+esc(r.rc||'-')+'</td><td>'+esc(r.ra||'-')+'</td><td>'+esc(r.p)+'</td><td>'+esc(r.m)+'</td><td>'+esc(r.ap||'미입력')+asPill(r)+'</td><td>'+esc(r.rq||'-')+(r.rq&&r.rq!==r.ap?' <span class="pill crit">불일치</span>':'')+'</td><td>'+esc(OS[r.o]||r.o||'-')+'</td><td>'+SB(r)+'</td><td>'+(r.x?'취소':!r.a?'미배정':!r.s?'일정미확정':'일정확정')+'</td><td>'+esc(r.mdn||r.d||'-')+'</td><td>'+esc(r.ad||'-')+'</td><td>'+esc(r.od||'-')+'</td><td>'+esc(r.wd||'-')+'</td><td>'+esc(r.cd||'-')+'</td><td>'+esc(r.dt||'-')+'</td><td>'+esc(r.ord||'-')+'</td>'+(KX?'<td>'+esc(r.dco||'-')+'</td><td>'+esc(r.dwn||'없음')+'</td><td>'+esc(r.dts||'없음')+'</td>':'')+(ASM()?'<td>'+(r.rs?r.rs+'회':'-')+'</td><td>'+esc(r.as||r.asn||'조건 미충족')+'</td>':'')+'</tr>').join('')+'</tbody></table></div>'};
+ /* v82 대표: 기사배정 목록(as:)만 컬럼 순서·항목 따로 — 배정·일정·출고일·완료일·완료 기사·택배 송장번호 뺌, 배송조회→택배상태, 접수일·주문일 맨 끝 */
+ const stdTab=L=>{const KX=KXC(L),AS=ASM(),O=stdCols(KX),HN=i=>AS&&i===22?'택배상태':PSH[i];const AVo=otOn(),AVC={'확정':'ok','보류':'warn','불가':'crit'};return '<div class="tw"><table class="dtt'+(AS?' asx':'')+'"><thead><tr>'+O.map(i=>i===27?'<th><input type="checkbox" data-acka="1" title="보이는 줄 모두 선택"'+(L.length&&L.every(r=>S.ack.has(r.id))?' checked':'')+'></th>':'<th><button class="srt'+(S.ps&&S.ps.i===i?' on':'')+'" data-ps="'+i+'" title="눌러서 정렬: 오름차순 → 내림차순 → 기본 순서">'+HN(i)+'<i>'+(S.ps&&S.ps.i===i?(S.ps.d>0?'▲':'▼'):'↕')+'</i></button></th>').join('')+'</tr></thead><tbody>'+L.map(r=>{const C=['<td>'+esc(r.wb||'미발번')+(S.ddNC&&S.ddNC.has(r.id)?(n=>' <span class="wn'+(n.length>1?' m':'')+'" title="같은 주문의 운송장 '+n.length+'개: '+esc(n.join(', '))+'">'+n.length+'</span>')(S.ddNC.get(r.id)):'')+'</td>','<td>'+esc(r.on||'-')+'</td>','<td>'+esc(r.v)+'</td>','<td>'+esc(r.c)+'</td>','<td>'+esc(r.rc||'-')+'</td>','<td>'+esc(r.ra||'-')+'</td>','<td>'+esc(r.p)+'</td>','<td>'+esc(r.m)+'</td>','<td>'+esc(r.ap||'미입력')+asPill(r)+'</td>','<td>'+esc(r.rq||'-')+(r.rq&&r.rq!==r.ap?' <span class="pill crit">불일치</span>':'')+'</td>','<td>'+esc(OS[r.o]||r.o||'-')+'</td>','<td>'+SB(r)+'</td>','<td>'+(r.x?'취소':!r.a?'미배정':!r.s?'일정미확정':'일정확정')+'</td>','<td>'+esc(r.mdn||r.d||'-')+'</td>','<td>'+esc(r.ad||'-')+'</td>','<td>'+esc(r.od||'-')+'</td>','<td>'+esc(r.wd||'-')+'</td>','<td>'+esc(r.cd||'-')+'</td>','<td>'+esc(r.dt||'-')+'</td>','<td>'+esc(r.ord||'-')+'</td>','<td>'+esc(r.dco||'-')+'</td>','<td>'+esc(r.dwn||'없음')+'</td>','<td>'+esc(r.dts||'없음')+'</td>','<td>'+(r.rs?r.rs+'회':'-')+'</td>','<td>'+esc(r.as||r.asn||'조건 미충족')+'</td>',(v=>'<td class="avc '+(AVC[v]||'')+'"><select data-asv="'+esc(r.id)+'"'+(AVo?'':' disabled title="⚙ 연결 설정에 처리할 일 키를 넣으면 쓸 수 있습니다"')+'>'+['','확정','보류','불가'].map(x=>'<option value="'+x+'"'+(x===v?' selected':'')+'>'+(x||'—')+'</option>').join('')+'</select>'+(S.AV[avKey(r)]&&S.AV[avKey(r)].by?'<small class="mute"> '+esc(S.AV[avKey(r)].by)+'</small>':'')+'</td>')((S.AV[avKey(r)]||{}).v||''),'<td class="spc">'+(S.SP[r.odi]?'<span class="spt" title="'+esc(S.SP[r.odi])+'">'+esc(S.SP[r.odi].split('\n')[0].slice(0,24))+'</span> ':'')+'<button class="lnk" data-spo="'+esc(r.id)+'"'+(r.odi?'':' disabled')+'>'+(S.SP[r.odi]?'의견':'보기·쓰기')+'</button></td>','<td><input type="checkbox" data-ack="'+esc(r.id)+'"'+(S.ack.has(r.id)?' checked':'')+'></td>'];return '<tr>'+O.map(i=>C[i]).join('')+'</tr>'}).join('')+'</tbody></table></div>'};
  const lkTab=L=>{let pv='',pg='';const dday=d=>d?Math.round((new Date(td+'T00:00:00')-new Date(d+'T00:00:00'))/864e5):null;
   return '<div class="tw"><table class="dtt lkt"><thead><tr class="h1"><th rowspan="2">구분</th><th rowspan="2">차량번호</th><th rowspan="2">약속일</th><th colspan="4" class="bz">기준 주문 (처리됨)</th><th rowspan="2" class="ar"></th><th colspan="4" class="mz">누락 주문 (처리 필요)</th><th rowspan="2">경과</th><th rowspan="2">센터</th>'+tailH.replace(/<th>/g,'<th rowspan="2">')+'</tr><tr class="h2"><th class="bz">유형</th><th class="bz">운송장</th><th class="bz">상태</th><th class="bz">처리일</th><th class="mz">유형</th><th class="mz">운송장</th><th class="mz">상태</th><th class="mz">배정 기사</th></tr></thead><tbody>'+
   L.map(r=>{const z=S.LK[r.id]||{k:'-',p:null,since:''},q=z.p,v=nrc(r.rc)+'|'+r.ap,g=v+'|'+(q?q.wb:''),nv=v!==pv,ng=g!==pg,dd=dday(z.since);pv=v;pg=g;
@@ -577,27 +921,27 @@ function paneHTML(){const td=today(),nrc=x=>String(x).replace(/[\s-]/g,'').toUpp
     (LKm?'<div class="fbar pf"><span>기준 주문 상태</span>'+chip('s','','전체',null)+SC2.map(([v,n])=>chip('s',v,v,n)).join('')+'</div><div class="fbar pf"><span>센터</span>'+chip('c','','전체',null)+CC.map(([v,n])=>chip('c',v,v,n)).join('')+'</div><div class="fbar pf"><span>기준 주문 기사</span>'+chip('a','','전체',null)+DC.slice(0,15).map(([v,n])=>chip('a',v,v,n)).join('')+(DC.length>15?'<span class="mute">외 '+f(DC.length-15)+'명</span>':'')+'</div>':'')):'';if(e)S.dd.l=e.l;S.cp=[...new Set(L.map(r=>r.wb).filter(Boolean))];
   const BO=!LKm&&!!S.byOrd;let LV=L,NC=null;if(BO){const G=new Map();for(const r of L){const k=r.on?'o:'+r.on:'w:'+r.id;let g=G.get(k);if(!g)G.set(k,g=[]);g.push(r)}NC=new Map();LV=[];for(const g of G.values()){const gs=g.slice().sort((a,b)=>(!a.wb)-(!b.wb)||String(a.wb).localeCompare(String(b.wb),'ko',{numeric:true}));NC.set(gs[0].id,gs.map(x=>x.wb||'미발번'));LV.push(gs[0])}LV=psort(LV)}
   S.ddL=LV;S.ddNC=NC;S.ddLK=LKm;h+='<section id="ddl"><h2>'+esc(S.dd.l)+(S.ddM?' · '+esc(S.ddM):'')+' <small>'+(BO?'주문 '+f(LV.length)+'건 · ':'')+'운송장 '+f(L.length)+'건'+(fon?' (필터 전 '+(BQ?'주문 '+f(uc(L1)):f(L1.length))+'건)':'')+(!BQ&&!fon&&!KXo&&!S.ddM&&e&&e.c!==L.length?' (주문 '+f(e.c)+'건)':'')+(KXo?' · 택배 '+f(KXn)+'건 빼고 봄':'')+(LV.length>MAX?' 중 '+(!LKm&&S.ps?'정렬 순':'약속일 빠른 순')+' '+MAX+'건 표시':'')+(!LKm&&S.ps?' · '+PSH[S.ps.i]+(S.ps.d>0?' 오름차순':' 내림차순'):'')+' · '+(S.last?[S.last.getHours(),S.last.getMinutes(),S.last.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')+' 기준':'')+'</small>'+(L.length&&!LKm?'<span class="seg bo" title="주문으로 보기: 같은 주문번호는 운송장번호가 가장 앞선 것 한 줄로, 옆 숫자 = 이 목록 안 같은 주문의 운송장 수"><button data-act="bo0" class="'+(BO?'':'on')+'">운송장으로 보기</button><button data-act="bo1" class="'+(BO?'on':'')+'">주문으로 보기</button></span>':'')+(BO&&L.length?(S.cpo=[...new Set(LV.map(r=>r.on).filter(Boolean))],'<button class="lnk" data-act="cpo">주문번호 복사 '+f(S.cpo.length)+'</button>'):'')+(L.length?'<button class="lnk" data-act="cp">운송장번호 복사 '+f(S.cp.length)+'</button><button class="lnk" data-act="xl" title="이 목록 전체를 엑셀(.xlsx)로 받기">엑셀 받기</button>':'')+'<button class="lnk" data-act="ddx">닫기</button></h2>'+
-  (LKm?'':cpBar(L))+FB+(MK.length>1?'<div class="fbar mf"><span>작업유형</span>'+['',...MK].map(k=>'<button data-mf="'+esc(k)+'" class="'+(k?'':'all ')+((S.ddM||'')===k?'on':'')+'">'+esc(k||'전체')+' '+f(k?MC[k]:uc(L0))+'</button>').join('')+'</div>':'')+
+  (LKm?'':cpBar(L))+FB+(ASM()?asBar():'')+(MK.length>1?'<div class="fbar mf"><span>작업유형</span>'+['',...MK].map(k=>'<button data-mf="'+esc(k)+'" class="'+(k?'':'all ')+((S.ddM||'')===k?'on':'')+'">'+esc(k||'전체')+' '+f(k?MC[k]:uc(L0))+'</button>').join('')+'</div>':'')+
   (L.length?(LKm?lkTab(L.slice(0,MAX)):stdTab(LV.slice(0,MAX))):'<p class="note">'+(fon?'조건에 맞는 건이 없습니다. <button data-pfk="*" data-pfv="" class="clr">필터 해제</button>':'지금은 해당 건이 없습니다.')+'</p>')+'</section>'}
  return h}
 /* v77 루티 검색칸은 한 번에 50개까지(루티 화면 제한) → 50개씩 묶음. 운송장 묶음은 같은 주문이 갈라지지 않게 자름. [루티에서 열기] = 주문번호 50개까지를 조건으로 담은 루티 주문 화면 주소(orderNumberKeyword 반복, 2026-12-22 실화면 확인) */
 const RT50=50;function cpChunks(L){const G=new Map();for(const r of L){const k=r.on||'w:'+r.id;if(!G.has(k))G.set(k,new Set());if(r.wb)G.get(k).add(r.wb)}
  const W=[];let c=[];for(const g of G.values()){let a=[...g];if(c.length&&c.length+a.length>RT50){W.push(c);c=[]}while(a.length>RT50){W.push(a.slice(0,RT50));a=a.slice(RT50)}c=c.concat(a)}if(c.length)W.push(c);
  const on=[...new Set(L.map(r=>r.on).filter(Boolean))],O=[];for(let i=0;i<on.length;i+=RT50){const o=on.slice(i,i+RT50),z=new Set(o);O.push({o:o,n:L.filter(r=>z.has(r.on)).length})}return {W:W,O:O}}
-const rtUrl=o=>'https://admin.flowfix.co.kr/order?'+(ASM()?'driverUnassignedOnly=true&':'')+'orderNumberSearchType=orderNumber'+o.map(x=>'&orderNumberKeyword='+encodeURIComponent(x)).join('');
+const rtUrl=o=>ADM+'/order?'+(ASM()?'driverUnassignedOnly=true&':'')+'orderNumberSearchType=orderNumber'+o.map(x=>'&orderNumberKeyword='+encodeURIComponent(x)).join('');
 function cpBar(L){const C=S.cpc=cpChunks(L);if(!L.length)return '';const MX=20,more=n=>n>MX?'<span class="mute">외 '+f(n-MX)+'묶음 — 센터 등으로 줄이세요</span>':'';
  return '<div class="fbar pf cpb"><span>루티에서 열기</span>'+C.O.slice(0,MX).map((x,i)=>'<a class="rto" target="_blank" rel="noopener" href="'+esc(rtUrl(x.o))+'" title="이 주문들만 걸러진 루티 주문 화면을 새 탭으로 엽니다(주문번호 최대 50개씩)">'+(C.O.length>1?(i+1)+' · ':'')+'주문 '+x.o.length+' · 운송장 '+x.n+' ↗</a>').join('')+more(C.O.length)+
  '</div><div class="fbar pf cpb"><span>운송장번호 50개씩 복사</span>'+C.W.slice(0,MX).map((x,i)=>'<button data-cpw="'+i+'" title="같은 주문은 한 묶음에 넣어 50개 이하로 자릅니다">'+(i+1)+' · '+x.length+'개</button>').join('')+more(C.W.length)+'</div>'}
 function drawPane(){const o=document.querySelector('#pane'),oK=o?o.dataset.k:'',oS=o?((o.querySelector('.pb')||{}).scrollTop||0):0,oX=o?((o.querySelector('.pb')||{}).scrollLeft||0):0;if(o)o.remove();document.querySelectorAll('#app .num.on').forEach(b=>b.classList.remove('on'));const ph=paneHTML();if(ph)$('#app').insertAdjacentHTML('beforeend',ph);pane();{const t=document.querySelector('#pane .lkt tr.h1 th.bz'),pn=document.querySelector('#pane');if(t&&pn)pn.style.setProperty('--h1h',(t.getBoundingClientRect().height-8)+'px');if(pn&&S.dd){pn.dataset.k=S.dd.k;const c1=pn.querySelector('.lkt tbody td');if(c1)pn.style.setProperty('--c1w',c1.getBoundingClientRect().width+'px');if(oK===S.dd.k){const pb=pn.querySelector('.pb');if(pb){pb.scrollTop=oS;pb.scrollLeft=oX}}}}}
 const GL={pre:'예정',t0:'오늘',t1:'1~2일',t3:'3일+',past:'오늘 이전',n1:'내일',n2:'D+2 이상'};const XLURL='https://hanunpark.github.io/zonescan/xlsx-style.min.js';
 async function xl(btn){const L=S.ddL||[],LK=S.ddLK,lab=(S.dd?S.dd.l:'목록')+(S.ddM?' · '+S.ddM:'')+(S.pf?(S.pf.c?' · '+S.pf.c:'')+(S.pf.a?' · 기사 '+S.pf.a:'')+(S.pf.g?' · 경과 '+GL[S.pf.g]:'')+(S.pf.s?' · 기준 '+S.pf.s:'')+(S.pf.q?' · 검색 '+S.pf.q:''):'');if(!L.length||btn.disabled)return;const o=btn.textContent;btn.disabled=true;btn.textContent='만드는 중…';
- const td=today(),dd=d=>d?Math.round((new Date(td+'T00:00:00')-new Date(d+'T00:00:00'))/864e5):'',st=r=>{const t=wsl(r.w)||'-';return (!r.x&&!r.e&&!r.g&&!r.a&&!/미배정/.test(t))?t+' · 미배정':t},
+ const td=today(),dd=d=>d?Math.round((new Date(td+'T00:00:00')-new Date(d+'T00:00:00'))/864e5):'',st=wsTxt,
   ag=r=>r.x?'취소':!r.a?'미배정':!r.s?'일정미확정':'일정확정',mm=r=>r.rq&&r.rq!==r.ap?'불일치':'';
  let H,R;
  if(LK){H=['누락 구분','차량번호','약속일','기준 유형','기준 운송장','기준 상태','기준 처리일','누락 유형','누락 운송장','누락 상태','배정 기사','경과(일)','센터','주소','주문번호','판매처','품목','지정일','지정일 불일치','주문상태','배정·일정','기사배정일','출고일','완료일','완료 기사','접수일','주문일'];
   R=L.map(r=>{const z=S.LK[r.id]||{k:'',p:null,since:''},q=z.p;return [z.k,r.rc||'',r.ap||'',q?q.m:'',q?q.wb||'미발번':'',q?st(q):'',z.since||'',r.m,r.wb||'미발번',st(r),r.mdn||r.d||'',dd(z.since),r.c,r.ra||'',r.on||'',r.v,r.p,r.rq||'',mm(r),OS[r.o]||r.o||'',ag(r),r.ad||'',r.od||'',r.wd||'',r.cd||'',r.dt||'',r.ord||'']})}
  else{H=['운송장번호','주문번호','판매처','센터','수취인','주소','품목','작업유형','약속일','지정일','지정일 불일치','주문상태','운송장상태','배정·일정','배정 기사','기사배정일','출고일','완료일','완료 기사','접수일','주문일'];
-  R=L.map(r=>[r.wb||'미발번',r.on||'',r.v,r.c,r.rc||'',r.ra||'',r.p,r.m,r.ap||'',r.rq||'',mm(r),OS[r.o]||r.o||'',st(r),ag(r),r.mdn||r.d||'',r.ad||'',r.od||'',r.wd||'',r.cd||'',r.dt||'',r.ord||'']);if(KXC(L)){H=H.concat(['택배사','택배 송장번호','배송조회']);R=R.map((x,i)=>x.concat([L[i].dco||'',L[i].dwn||'',L[i].dts||'']))}if(ASM()){H=H.concat(['사고건','재약속 횟수','배정 조건']);R=R.map((x,i)=>x.concat([L[i].ap&&L[i].ap<td?'사고건':'',L[i].rs||'',L[i].as||L[i].asn||'조건 미충족']))}if(S.ddNC){H.splice(1,0,'같은 주문 운송장 수');R=R.map((x,i)=>{const n=S.ddNC.get(L[i].id);x.splice(1,0,n?n.length:1);return x})}}
+  R=L.map(r=>[r.wb||'미발번',r.on||'',r.v,r.c,r.rc||'',r.ra||'',r.p,r.m,r.ap||'',r.rq||'',mm(r),OS[r.o]||r.o||'',st(r),ag(r),r.mdn||r.d||'',r.ad||'',r.od||'',r.wd||'',r.cd||'',r.dt||'',r.ord||'']);if(KXC(L)){H=H.concat(['택배사','택배 송장번호','배송조회']);R=R.map((x,i)=>x.concat([L[i].dco||'',L[i].dwn||'',L[i].dts||'']))}if(ASM()){H=H.concat(['사고건','재약속 횟수','배정 조건','배정','담당의견']);R=R.map((x,i)=>x.concat([L[i].ap&&L[i].ap<td?'사고건':'',L[i].rs||'',L[i].as||L[i].asn||'조건 미충족',(S.AV[avKey(L[i])]||{}).v||'',S.SP[L[i].odi]||'']))}if(ASM()){/* v82 기사배정 목록 엑셀 = 화면 컬럼 순서 */const W=['운송장번호','주문번호','판매처','센터','수취인','주소','품목','작업유형','약속일','지정일','지정일 불일치','주문상태','운송장상태','배정 기사','기사배정일','택배사','배송조회','사고건','재약속 횟수','배정 조건','배정','담당의견','접수일','주문일'].map(n=>H.indexOf(n)).filter(k=>k>=0);H=W.map(k=>H[k]==='배송조회'?'택배상태':H[k]);R=R.map(x=>W.map(k=>x[k]))}if(S.ddNC){H.splice(1,0,'같은 주문 운송장 수');R=R.map((x,i)=>{const n=S.ddNC.get(L[i].id);x.splice(1,0,n?n.length:1);return x})}}
  const t=S.last||new Date(),p=n=>String(n).padStart(2,'0'),stamp=t.getFullYear()+p(t.getMonth()+1)+p(t.getDate())+'_'+p(t.getHours())+p(t.getMinutes()),
   base=lab.replace(/\[택배\]\s*/,'택배_').replace(/\s*·\s*/g,'_').replace(/[^0-9A-Za-z가-힣_]+/g,'')+'_'+stamp,
   save=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
@@ -636,7 +980,11 @@ function pane(){const sec=$('#ddl');document.body.classList.toggle('pnon',!!sec)
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.pf){if(!S.pf)S.pf={q:'',c:'',a:'',g:'',s:''};S.pf[t.dataset.pf]=t.value;drawPane()}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='pfq'){clearTimeout(S.pfT);S.pfT=setTimeout(()=>{if(!S.pf)S.pf={q:'',c:'',a:'',g:'',s:''};S.pf.q=t.value;const ps=t.selectionStart;drawPane();const n=$('#pfq');if(n){n.focus();try{n.setSelectionRange(ps,ps)}catch(x){}}},250)}});
 document.addEventListener('keydown',e=>{const tg=e.target&&e.target.tagName;if(e.key==='Escape'&&/^(INPUT|SELECT|TEXTAREA)$/.test(tg||'')){if(e.target.id==='pfq'&&e.target.value){e.target.value='';if(S.pf){S.pf.q='';drawPane();const n=$('#pfq');if(n)n.focus()}}return}if(e.key==='Escape'&&S.dd){S.dd=null;S.ddBack=[];drawPane()}});
-function tick(){if(S.dead)return;const el=$('#stamp'),pb=$('#pb');if(!el)return;
+/* v82 대표: 14시 기준 익일 배정대상 마감 — 14시가 되면(그날 아직 확인 안 했으면) 팝업, [확인]을 눌러야 닫힘. PC마다 하루 한 번 */
+function close14(){if(document.querySelector('#c14m'))return;const n=new Date(),td=today();if(n.getHours()<14)return;let k='';try{k=localStorage.getItem('rcDashC14')||''}catch(e){}if(k===td)return;
+ const m=document.createElement('div');m.id='c14m';m.innerHTML='<div class="c14b" role="alertdialog" aria-modal="true"><h3>익일 배정리스트 마감 시작</h3><p>14시가 되었습니다. 내일('+esc(addD(td,1))+') 기사배정 대상 목록을 마감합니다.</p><button type="button" id="c14ok">확인</button></div>';document.body.appendChild(m);
+ m.querySelector('#c14ok').onclick=()=>{try{localStorage.setItem('rcDashC14',td)}catch(e){}m.remove()};m.querySelector('#c14ok').focus()}
+function tick(){if(S.dead)return;close14();const el=$('#stamp'),pb=$('#pb');if(!el)return;
  if(S.busy){const cur=LP.plan.find(k=>LP.st[k].s==='now')||LP.plan.find(k=>LP.st[k].s==='wt')||'',x=LP.st[cur]||{},pc=lpPct();
   el.className='busy';el.innerHTML='<button class="stopx" data-stop="1" title="불러오기 중단">중단</button><span class="ldsp"></span>불러오는 중'+(cur?'<span class="ldx"> · '+esc(cur)+(x.t>1?' '+Math.min(x.d+1,x.t)+'/'+x.t:'')+'</span>':'')+' · '+pc+'%';el.title=cur;
   if(pb){pb.hidden=false;pb.firstChild.style.width=Math.max(pc,3)+'%'}
@@ -671,6 +1019,10 @@ $('#app').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.dataset.ass){S.asSel=b.dataset.ass==='1';draw()}
  else if(b.dataset.act==='asr'){if(S.busy||S.asBusy)return;S.asBusy=true;draw();asLoad().catch(()=>{}).then(()=>{S.asBusy=false;draw()})}
  else if(b.dataset.act==='xl')xl(b);
+ else if(b.dataset.act==='asd')asDrv(b);
+ else if(b.dataset.act==='asg')asgModal();
+ else if(b.dataset.spo!==undefined){const r=(S.ddL||[]).find(x=>x.id===b.dataset.spo);if(r)spModal(r)}
+ else if(b.dataset.asb!==undefined){const L=(S.ddL||[]).filter(r=>S.ack.has(r.id));if(!L.length)return;const v=b.dataset.asb;b.disabled=true;avSet(L,v).then(n=>{S.ack.clear();drawPane()},x=>{b.disabled=false;alert('배정 값 저장 실패: '+x.message)})}
  else if(b.dataset.act==='bo0'||b.dataset.act==='bo1'){S.byOrd=b.dataset.act==='bo1';try{localStorage.setItem(LK('rcDashByOrd'),S.byOrd?'1':'0')}catch(x){}drawPane()}
  else if(b.dataset.act==='ddx'){S.dd=null;S.ddBack=[];S.ddM='';S.pf=null;drawPane()}
  else if(b.dataset.act==='cpo'){const L=S.cpo||[],t=L.join('\n'),ok=()=>{b.textContent='복사됨 ('+L.length+'건)'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>{});else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
@@ -713,7 +1065,7 @@ window.__rcKill=()=>{S.dead=true;clearInterval(IV);try{if(bc)bc.close()}catch(e)
 }
 
 if(window.TC_APP_BOOT){window.TC_APP_BOOT(dash);return}
-if(location.host!=='admin.flowfix.co.kr'){alert('FlowFix 관리자 화면(admin.flowfix.co.kr)에 로그인한 탭에서 눌러주세요.');return}
+if(location.host!=='admin.flowfix.co.kr'&&location.host!=='admin-staging.flowfix.co.kr'){alert('FlowFix 관리자 화면(admin.flowfix.co.kr)에 로그인한 탭에서 눌러주세요.');return}
 var w=window.__RC_SAME_TAB?window:(window.__RC_W&&!window.__RC_W.closed?window.__RC_W:window.open('','redcapDash'));window.__RC_W=null;
 if(!w){alert('팝업이 차단되었습니다. 주소창 오른쪽의 팝업 차단 아이콘에서 허용한 뒤 다시 눌러주세요.');return}
 var ic=(document.querySelector('link[rel~="icon"]')||{}).href||(location.origin+'/favicon.ico');
