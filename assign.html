@@ -9,7 +9,7 @@ main{max-width:560px;margin:0 auto;padding:64px 16px}.card{background:var(--card
 h1{font-size:20px;margin:0 0 8px}p{margin:0 0 10px}.mu{color:var(--mute);font-size:13px}
 button{font:inherit;font-weight:700;border:0;border-radius:8px;height:40px;padding:0 18px;cursor:pointer;background:#4b5fe0;color:#fff}
 </style></head>
-<body><main><div class="card" id="c"><h1>기사배정 목록</h1><p>자료를 받는 중…</p></div><p class="mu" style="text-align:center;margin-top:14px">조회 전용 · v108 · 2026-12-28</p></main>
+<body><main><div class="card" id="c"><h1>기사배정 목록</h1><p>자료를 받는 중…</p></div><p class="mu" style="text-align:center;margin-top:14px">v109 · 2026-12-28</p></main>
 <script>
 /* 외부용 기사배정 목록 공통(조회 화면 assign.html · 수집 확장 share/ext 가 같은 코드를 씀) — v105 (2026-12-28)
    열쇠 K(32바이트 난수, 43자)는 주소의 # 뒤에만 있음(# 뒤는 서버로 가지 않음). 서버에는 K 에서 만든 확인값(auth)과 암호문만 감 → 서버·깃허브에서는 자료를 풀 수 없음 */
@@ -46,30 +46,65 @@ const area=v=>{const t=String(v||'').trim().split(/\s+/).filter(Boolean);if(!t.l
     if (r.specialRequirements) o.specialRequirements = noTel(r.specialRequirements);
     return o;
   }
-  return { okKey, newKey, auth, seal, open, pick };
+  return { okKey, newKey, auth, seal, open, pick, noTel };
 })();
 
 /* 외부용 기사배정 목록 (v105, 2026-12-28 대표 결정: 열쇠가 든 전용 즐겨찾기 주소, 시안 1)
-   주소 #k=열쇠 → 서버에서 암호문을 받아 이 브라우저에서 풀고, 최신 rt/dash.js 를 조회 전용(TC_APP.view)으로 띄움. 루티에는 접속하지 않음. 자료를 이 PC에 저장하지 않음 */
+   v109(대표 결정 '루티 배정까지 모두'): 작업용 주소 #w=작업용 열쇠 — 처음 연 PC만 등록되어(asDev, 입력 없음) 입력·배정을 할 수 있음(TC_APP.work). 루티 작업은 암호문으로 서버에 맡기고 게시 PC가 대신 보냄(TC_APP.op). 다른 PC에서 열면 보기만
+   조회용 주소 #k=열쇠 → 서버에서 암호문을 받아 이 브라우저에서 풀고, 최신 rt/dash.js 를 조회 전용(TC_APP.view)으로 띄움. 루티에는 접속하지 않음. 자료를 이 PC에 저장하지 않음 */
 (() => {
   const GAS = 'https://script.google.com/macros/s/AKfycbwOkeYUOFzo-iuQMAnMZ_brfoLaprkyoPGllP8T2GWXBNEzTquHM6DZtapbnmNXgJf_8w/exec', SRC = 'rt/dash.js', C = document.getElementById('c'), API = 'https://api-prod.flowfix.co.kr/api/v1/admin/orders';
-  const K = (String(location.hash).match(/[#&]k=([^&]+)/) || [])[1] || '';
+  const hk = n => (String(location.hash).match(new RegExp('[#&]' + n + '=([^&]+)')) || [])[1] || '', W = hk('w');
+  let K = hk('k'), DV = '', off = 0, edit = false;
   const show = (t, m, again) => { C.innerHTML = '<h1></h1><p></p>' + (again ? '<button>다시 시도</button>' : ''); C.querySelector('h1').textContent = t; C.querySelector('p').textContent = m; if (again) C.querySelector('button').onclick = () => location.reload(); };
   window.addEventListener('hashchange', () => location.reload());
-  let D = null, first = true;
+  let D = null, first = true, edit0 = false;
   async function pull() {
-    let r, j;
-    try { r = await fetch(GAS, { method: 'POST', body: JSON.stringify({ a: 'xget', h: await SH.auth(K) }), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' }); j = await r.json(); }
-    catch (e) { throw new Error('자료 서버(script.google.com)에 연결하지 못했습니다'); }
-    if (!j.ok) { const e = new Error(j.err || '응답 오류'); e.code = j.code || ''; throw e; }
-    let o; try { o = await SH.open(K, j.data); } catch (e) { throw new Error('자료를 풀지 못했습니다'); }
-    D = { ...o, asg: j.asg || {} };
+    let j;
+    j = await srv(W ? { a: 'xget', ...await who() } : { a: 'xget', h: await SH.auth(K) });
+    let o; try { if (W) K = (await SH.open(W, j.wk)).k; o = await SH.open(K, j.data); } catch (e) { throw new Error('자료를 풀지 못했습니다'); }
+    D = { ...o, asg: j.asg || {} }; if (W) { off = j.now - Date.now(); edit = !!j.edit; chip(j.pc); }
+    IX = new Map(D.items.map((x, i) => [x.key, i])); RG = RG.filter(g => g.at > D.at); RG.forEach(cut); for (const [k, x] of FR) if (x.at <= D.at) FR.delete(k); else lay(x.it);
   }
+  async function srv(o) {
+    let j; try { j = await (await fetch(GAS, { method: 'POST', body: JSON.stringify(o), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' })).json(); }
+    catch (e) { const x = new Error('자료 서버(script.google.com)에 연결하지 못했습니다'); x.net = true; throw x; }
+    if (!j.ok) { const e = new Error(j.err || '응답 오류'); e.code = j.code || ''; throw e; }
+    return j;
+  }
+  /* 이 PC 표시: 이 브라우저에만 둔 난수. 서버에는 확인값만 감. 저장이 막힌 브라우저면 보기만 됨 */
+  const who = async () => { if (!DV) try { DV = localStorage.getItem('asDev') || ''; if (!SH.okKey(DV)) { localStorage.setItem('asDev', SH.newKey()); DV = localStorage.getItem('asDev') || ''; } } catch (e) { DV = ''; } return { w: await SH.auth(W), d: DV ? await SH.auth(DV) : '' }; };
+  /* 게시 PC가 방금 루티에서 다시 읽어 준 주문을 게시 자료 위에 겹침 — 배정한 뒤 다음 게시(10분) 전에 새로고침해도 옛 값으로 돌아가지 않게. q 는 확장 sw.js 의 세 조회와 같은 뜻 */
+  /* 다시 읽은 약속일 구간에 더는 없는 주문(다른 날로 옮김)은 뺌 */
+  let RG = [], IX = new Map(); const cut = g => { for (const x of D.items) { const d = String(x.orderAppointedDate || '').slice(0, 10); if (d >= g.from && d <= g.to && !g.ks.has(x.key)) x.q = 0; } }, FR = new Map(), lay = it => { const q = (it.assignedToDriver === 'UNASSIGNED' ? 1 : 0) | (/^(INBOUND_COMPLETED|RECEIPT_CONFIRMED)$/.test(it.waybillStatus) ? 2 : 0) | 4, i = IX.get(it.key); if (i === undefined) { IX.set(it.key, D.items.length); D.items.push({ ...it, q }); } else D.items[i] = { ...it, q }; };
+  /* 게시 PC 상태 표시(머리글 '작업용' 옆) */
+  let pcv; const chip = v => { if (v !== undefined) pcv = v; const e = document.getElementById('wkp'); if (!e || pcv === undefined) return; const on = pcv >= 0 && pcv < 100e3; e.textContent = '작업용' + (/-stg\.html$/.test(location.pathname) ? ' · 시험판' : '') + (on ? ' · 게시 PC 연결됨' : ' · ⚠ 게시 PC 꺼짐'); e.classList.toggle('off', !on); e.title = on ? '루티에는 게시 PC가 대신 보냅니다' : '게시 PC의 크롬이 응답하지 않습니다. 켜질 때까지 담당의견·기사배정·배차 취소를 보낼 수 없습니다(배정계획·우선순위는 저장됨)'; };
+  /* 루티 작업 맡기기: 작업용 열쇠로 잠가 서버에 넣고 결과를 기다림. 같은 번호는 한 번만 실행됨. 결과를 모르면(끊김) 다시 보내지 않고 알림 */
+  const WR = { spw: 1, asg: 1, cxl: 1 }, say = x => { const e = new Error(x); return e; };
+  async function op(name, a) {
+    const id = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''), me = await who(), p = await SH.seal(W, { id, op: name, a, ts: Date.now() + off }), end = Date.now() + 4 * 60e3;
+    let r = null, bad = 0, sent = false;
+    while (Date.now() < end) {
+      try { r = await srv(sent ? { a: 'wres', ...me, id, wait: 20 } : { a: 'wjob', ...me, id, p, wait: 20 }); sent = true; bad = 0; }
+      catch (e) { if (!e.net) throw e.code === 'DEV' ? say('이 PC의 등록이 풀렸습니다. 새로고침해 주세요') : e; if (++bad > 4) break; await new Promise(z => setTimeout(z, 1500)); continue; }
+      if (r.st === 'r' || r.st === 'x' || r.st === 'u') break;
+    }
+    if (r && r.st === 'x') { chip(-1); throw say('게시 PC가 응답하지 않아 루티에 보내지 않았습니다. 게시 PC의 크롬이 켜져 있는지 확인해 주세요'); }
+    if (!r || r.st !== 'r') throw say('게시 PC의 결과를 받지 못했습니다' + (WR[name] ? '. 루티에 이미 들어갔을 수 있으니 루티를 다시 읽어 확인해 주세요' : '. 다시 시도해 주세요'));
+    let o; try { o = await SH.open(W, r.p); } catch (e) { throw say('게시 PC의 결과를 풀지 못했습니다'); }
+    if (o.id !== id) throw say('다른 작업의 결과가 왔습니다. 다시 시도해 주세요'); chip(0);
+    if (!o.ok) { const e = say(o.msg || '게시 PC에서 실패했습니다'); e.one = !!o.one; throw e; }
+    if (name === 'read') { const g = { ...a, at: o.at, ks: new Set(o.r.map(x => x.key)) }; RG = RG.filter(x => x.from < a.from || x.to > a.to).concat(g); for (const [k, x] of FR) { const d = String(x.it.orderAppointedDate || '').slice(0, 10); if (d >= g.from && d <= g.to) FR.delete(k); } cut(g); for (const it of o.r) { FR.set(it.key, { it, at: o.at }); lay(it); } }
+    return o.r;
+  }
+  /* 화면을 쓰는 동안만 1분마다 알림 → 게시 PC가 작업을 바로 받으려고 기다림 */
+  let used = Date.now(); for (const n of ['pointerdown', 'keydown', 'pointermove', 'wheel']) window.addEventListener(n, () => { used = Date.now(); }, { passive: true, capture: true });
+  const beat = async () => { if (!edit || document.hidden || Date.now() - used > 5 * 60e3) return; try { chip((await srv({ a: 'wbeat', ...await who() })).pc); } catch (e) {} };
   const R = (ok, st, b) => ({ ok, status: st, json: async () => b || {} });
   /* dash.js 가 루티에 묻는 세 가지 조회(미배정 전부 q&1 · 입고완료·접수확정 q&2 · 약속일 구간 q&4)를 게시 자료로 답함 */
   window.TC_APP = {
-    view: true, get at() { return D.at; }, get asg() { return D.asg; }, rows: () => D.items,
-    load: async () => { if (first) { first = false; return; } try { await pull(); } catch (e) { if (e.code === 'KEY') location.reload(); throw e; } },
+    view: true, get work() { return edit0; }, op, task: async o => srv({ ...o, k: undefined, ...await who() }), get at() { return D.at; }, get asg() { return D.asg; }, rows: () => D.items.filter(x => x.q),
+    load: async () => { if (first) { first = false; return; } try { await pull(); } catch (e) { if (e.code === 'KEY') location.reload(); throw e; } if (W && edit && !edit0) location.reload(); },   // 보기만 하던 PC가 나중에 등록되면(팝업 [PC 한 대 더 등록]) 작업 화면으로 다시 엶
     fetch: async u => {
       u = new URL(String(u)); if (u.origin + u.pathname !== API) return R(false, 404);
       const p = u.searchParams, a = p.get('from'), b = p.get('to');
@@ -80,14 +115,15 @@ const area=v=>{const t=String(v||'').trim().split(/\s+/).filter(Boolean);if(!t.l
       return R(true, 200, { data: { items: L, totalPages: 1, totalItems: L.length } });
     }
   };
-  window.TC_APP_BOOT = dash => { document.getElementById('as0').remove(); document.body.innerHTML = ''; dash(); };
+  window.TC_APP_BOOT = dash => { document.getElementById('as0').remove(); document.body.innerHTML = ''; dash(); chip(); if (W && !edit0) { const e = document.querySelector('.vwp'); if (e) { e.textContent = '조회 전용 · 다른 PC가 등록됨'; e.title = '작업용 주소는 처음 연 PC에서만 입력됩니다. 이 PC에서도 입력하려면 게시 PC의 확장에서 [PC 한 대 더 등록]을 누른 뒤 새로고침하세요'; } } };
   (async () => {
-    if (!SH.okKey(K)) return show('주소가 완전하지 않습니다', '전달받은 주소를 끝까지 복사해서 다시 열어 주세요.');
+    if (!SH.okKey(W || K)) return show('주소가 완전하지 않습니다', '전달받은 주소를 끝까지 복사해서 다시 열어 주세요.');
     try { await pull(); } catch (e) {
       if (e.code === 'KEY') return show('이 주소는 더 이상 쓸 수 없습니다', '주소가 바뀌었습니다. 관리자에게 새 주소를 받아 주세요.');
       if (e.code === 'WAIT') return show('아직 올라온 자료가 없습니다', '수집 PC가 자료를 올리면 볼 수 있습니다. 잠시 뒤 다시 시도해 주세요.', 1);
       return show('자료를 받지 못했습니다', e.message + '. 인터넷 연결을 확인해 주세요.', 1);
     }
+    edit0 = edit; if (edit0) setInterval(beat, 60e3);
     const s = document.createElement('script'); s.src = SRC + '?t=' + Date.now(); s.onerror = () => show('화면을 받지 못했습니다', '인터넷 연결을 확인해 주세요.', 1); document.head.appendChild(s);
   })();
 })();
