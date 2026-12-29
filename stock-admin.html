@@ -1,0 +1,126 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>거점 재고 관리자</title><style>:root{--ink:#16233a;--sub:#5d6a7e;--line:#dbe1ea;--bg:#eef1f5;--card:#fff;--go:#1a5fb4;--ok:#1c7a43;--bad:#b3261e;--warn:#8a5300;--warnbg:#fff1d6;--badbg:#fde8e6;--okbg:#e3f4e9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}button{white-space:nowrap;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600;cursor:pointer}button:disabled{opacity:.45}
+button.p{background:var(--go);border-color:var(--go);color:#fff}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8db8f0;outline-offset:1px}
+input,select{min-height:44px;padding:8px 10px;border:1px solid #b9c3d1;border-radius:8px;background:#fff;width:100%}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 10px}.r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.r>.g{flex:1;min-width:0}.s{color:var(--sub);font-size:14px}.nm{font-weight:700;overflow-wrap:anywhere}
+.t{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:5px;background:var(--bg);white-space:nowrap}.t.bad{background:var(--badbg);color:var(--bad)}.t.warn{background:var(--warnbg);color:var(--warn)}.t.ok{background:var(--okbg);color:var(--ok)}
+h2{font-size:17px;margin:20px 0 8px}.num{font-variant-numeric:tabular-nums}.bad{color:var(--bad)}.ok{color:var(--ok)}
+#toast{position:fixed;left:12px;right:12px;top:12px;z-index:30;padding:12px 14px;border-radius:8px;background:var(--ink);color:#fff;font-weight:600;opacity:0;pointer-events:none;transition:opacity .15s;max-width:520px;margin:auto}#toast.on{opacity:1}#toast.bad{background:var(--bad)}#toast.ok{background:var(--ok)}
+#dlg{position:fixed;inset:0;background:rgba(16,28,48,.55);z-index:20;display:none;align-items:flex-end;justify-content:center;padding:12px}#dlg.on{display:flex}#dlg .c{width:100%;max-width:480px;margin:0}#dlg button{width:100%;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body{font-size:15px}header{background:var(--ink);color:#fff;padding:12px 18px}header .r{max-width:1080px;margin:auto}header select{width:auto;color:var(--ink)}header button{background:transparent;color:#fff;border-color:#60708b}#base.old{color:#ffb4ad;font-weight:700}main{max-width:1080px;margin:auto;padding:16px 14px 60px}.k{display:flex;flex-wrap:wrap;gap:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}.k a{flex:1;min-width:120px;padding:12px 14px;color:inherit;text-decoration:none;border-right:1px solid var(--line)}.k b{display:block;font-size:24px}.act{margin-top:10px}.act input{flex:1;min-width:160px;width:auto}img.ph{height:120px;border-radius:6px}
+</style></head><body><div id="toast" role="status" aria-live="polite"></div><div id="dlg"></div><header><div class="r"><b style="font-size:18px">거점 재고 관리자</b><select id="cs" aria-label="거점" hidden></select><span id="base" class="g"></span><button id="re">새로고침</button></div></header><main id="m"></main>
+<script>/* 판정 — 담당자·관리자 화면과 시험이 같이 씀. 화면·저장과 무관한 순수 함수만 */
+(function (G) {
+  var H = 36e5, D = 24 * H, STALE = 3 * H, FULL = 2 * D;
+  function ymd(t) { return new Date(t + 9 * H).toISOString().slice(0, 10); }
+  function normWb(raw) { var d = String(raw == null ? '' : raw).replace(/[\s-]/g, ''); return /^\d{12}$/.test(d) ? d.slice(0, 4) + '-' + d.slice(4, 8) + '-' + d.slice(8) : null; }
+  function dg(v) { return String(v == null ? '' : v).replace(/[\s-]/g, ''); }
+  function has(a, d) { return (a || []).filter(function (w) { return dg(w) === d; })[0]; }
+  // 스캔한 번호가 무엇인지: 할당 재고 → 옛 라벨 → 입고예정 → 택배 상자 송장 → 모름. 하이픈은 무시하고 숫자로 비교
+  function scan(S, raw) {
+    var i, x, w, e, hit = null, d = dg(raw), wb = normWb(raw) || String(raw).trim(), h = String(raw).trim().split('-'), pd = h.length === 2 ? h[0] : d;
+    for (i = 0; i < S.items.length; i++) { x = S.items[i]; e = has(Object.keys(x.xwb || {}), d); w = e ? x.xwb[e] : ''; if (w ? x.wbs.indexOf(w) >= 0 : (w = has(x.wbs, d))) return { k: 'ok', key: x.key, wb: w }; if (!hit && (w = has(x.oldWbs, d) || (e && x.oldWbs.indexOf(x.xwb[e]) >= 0 ? x.xwb[e] : ''))) hit = { k: 'old', key: x.key, wb: w }; }
+    if (hit) return hit;
+    for (i = 0; i < S.inb.length; i++) { x = S.inb[i]; if (!x.mismatch) for (e = 0; e < x.lines.length; e++) if ((w = has(x.lines[e].wbs, d))) return { k: 'arrived', inbId: x.id, wb: w }; }
+    for (i = 0; i < S.inb.length; i++) { x = S.inb[i]; if (!x.mismatch && x.parcel && (dg(x.parcel) === d || dg(x.parcel) === pd)) return { k: 'box', inbId: x.id, wb: x.parcel }; }
+    return { k: 'unknown', wb: wb };
+  }
+  function units(c) { var seen = {}, n = 0; (c.scans || []).forEach(function (s) { if (s.again || !seen[s.wb]) n++; seen[s.wb] = 1; }); return n; }
+  function real(c) { return units(c) + (Number(c.seen) || 0) + (Number(c.noLabel) || 0); }
+  // 고정한 기준(base)과 센 결과의 차이. needLabel = 라벨이 없는 것 중 할당 운송장을 새로 붙여야 할 수
+  function diff(S, base, c) {
+    var d = real(c) - base.qty, sc = {}, old = 0; (c.scans || []).forEach(function (s) { if (!sc[s.wb] && s.k === 'old') old++; sc[s.wb] = 1; });
+    var un = (base.wbs || []).filter(function (w) { return !sc[w]; }).length;
+    var inc = S.inb.some(function (i) { return !i.mismatch && i.lines.some(function (l) { return l.sku && l.sku === base.sku; }); });
+    return { d: d, guess: d > 0 ? (inc ? 'in' : '') : d < 0 ? 'out' : '', needLabel: Math.min(Number(c.noLabel) || 0, un), old: old };
+  }
+  // 예정일이 지난 일수. 반납·회수는 처리 다음 날까지 봐 줌
+  function late(i, today) { if (!i.eta) return 0; var n = Math.round((Date.parse(today) - Date.parse(i.eta)) / D) - (i.type === 'ret' || i.type === 'col' ? 1 : 0); return n > 0 ? n : 0; }
+  function delivered(i) { return /^(배송완료|배달완료|도착완료)/.test(i.dlv || ''); }
+  function wbsOf(i) { return [].concat.apply([], i.lines.map(function (l) { return l.wbs; })); }
+  // 도착 보고를 지금 남은 입고예정에 맞춰 셈. 보고 = {inbId, came, n 도착 수, q 보고 때 예정 수, cov 찍거나 전량이라 확실한 운송장, eta, re 다시 보고, at}
+  // 일부만 도착했으면 나머지는 열려 있고, 그 일부가 루티에서 입고돼 목록이 줄어도 남은 물건을 도착으로 보지 않음
+  function arr(i, reps) {
+    var W = wbsOf(i), got = {}, loose = 0, last = null, ids = [];
+    (reps || []).filter(function (r) { if ((i.type === 'ret' || i.type === 'col') && r.eta && r.eta !== i.eta) return false; return r.inbId === i.id || (r.cov || []).some(function (w) { return W.indexOf(w) >= 0; }); }).sort(function (a, b) { return a.at - b.at; }).forEach(function (r) {
+      if (r.re) { got = {}; loose = 0; ids = []; } last = r; if (!r.came) return; ids.push(r.id); var c = r.cov || []; c.forEach(function (w) { if (W.indexOf(w) >= 0) got[w] = 1; });
+      loose += Math.max(0, (r.n - c.length) - Math.max(0, (r.q || i.qty) - i.qty - c.filter(function (w) { return W.indexOf(w) < 0; }).length));
+    });
+    return { n: Math.min(i.qty, Object.keys(got).length + loose), got: got, last: last, ids: ids };
+  }
+  // 세던 값을 고칠 때: 부족 ↔ 초과가 바뀌면 전에 고른 이유는 지움
+  function clean(base, a, b) { if (Math.sign(real(a) - base.qty) !== Math.sign(real(b) - base.qty)) b.reason = ''; return b; }
+  function sig(i) { return [i.qty, (i.wbs || []).slice().sort().join(','), (i.oldWbs || []).slice().sort().join(',')].join('/'); }
+  // last = {full: 마지막 전체 조사 시각, items: {key: {sig, real, name}}}, reps = 도착 보고 [{inbId, came, at}]
+  function todo(S, last, reps, now) {
+    var out = [], today = ymd(now);
+    S.inb.filter(function (i) {
+      var a = arr(i, reps); if (i.mismatch || a.n >= i.qty || (a.last && ymd(a.last.at) === today)) return false;
+      return delivered(i) || (!i.dlv && late(i, today) > 0);        // 배송조회가 '배송중'이면 아직 안 온 것이 맞으므로 묻지 않음
+    }).sort(function (a, b) { return delivered(b) - delivered(a) || late(b, today) - late(a, today); }).forEach(function (i) { out.push({ t: 'arrive', id: i.id }); });
+    if (!last.full || now - last.full > FULL) { out.push({ t: 'full' }); return out; }
+    var cur = {}; S.items.forEach(function (i) { cur[i.key] = 1; if (!last.items[i.key] || last.items[i.key].sig !== sig(i)) out.push({ t: 'changed', id: i.key }); });
+    Object.keys(last.items).forEach(function (k) { if (!cur[k] && last.items[k].real > 0 && last.items[k].sig !== 'gone') out.push({ t: 'changed', id: k, gone: true }); });
+    return out;
+  }
+  function stale(S, now) { return !S || !(now - S.stockAt <= STALE); }
+  G.J = { normWb: normWb, scan: scan, units: units, real: real, diff: diff, late: late, delivered: delivered, sig: sig, arr: arr, wbsOf: wbsOf, clean: clean, todo: todo, stale: stale, ymd: ymd };
+  if (typeof module !== 'undefined') module.exports = G.J;
+})(typeof self !== 'undefined' ? self : this);
+
+const GAS = 'https://script.google.com/macros/s/AKfycbyl5j69DoeAEVEsULio2LVcJs1ehYRlX_wZoJ0FtAT-wjICXveiaH8AxmaYeyhjWka6/exec', VER = 'v1 · 2026-12-29';
+const $ = i => document.getElementById(i), esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const z2 = n => String(n).padStart(2, '0'), hm = t => { if (!t) return '-'; const d = new Date(t), h = z2(d.getHours()) + ':' + z2(d.getMinutes()); return d.toDateString() === new Date().toDateString() ? h : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + h; };
+const ls = { get(k, d) { try { const v = localStorage.getItem('sk.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('sk.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem('sk.' + k); } catch (e) {} } };
+const TY = { direct: '직송', po: '발주', trunk: '간선', ret: '반납', col: '회수' };
+let toastT; function toast(m, c) { const e = $('toast'); e.textContent = m; e.className = 'on ' + (c || ''); clearTimeout(toastT); toastT = setTimeout(() => e.className = '', c === 'bad' ? 5000 : 3000); }
+function ask(title, body, btns) { return new Promise(ok => { $('dlg').innerHTML = `<div class="c" role="dialog" aria-modal="true"><div class="nm">${esc(title)}</div><div class="s">${esc(body)}</div>${btns.map((b, i) => `<button data-i="${i}" class="${i ? '' : 'p'}">${esc(b)}</button>`).join('')}</div>`; $('dlg').className = 'on'; $('dlg').querySelector('button').focus(); $('dlg').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('dlg').className = ''; ok(Number(b.dataset.i)); }; }); }
+async function api(q) {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 45e3); let r;
+  try { r = await fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(q), signal: ac.signal }); return JSON.parse(await r.text()); }
+  catch (e) { return { ok: false, net: true, err: '연결되지 않았습니다. 인터넷을 확인해 주세요' }; } finally { clearTimeout(to); }
+}
+async function copy(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast('✓ 복사했습니다', 'ok'); }
+const inbTags = (i, today) => { const n = J.late(i, today); return (J.delivered(i) ? '<span class="t bad">배송완료 · 미입고</span> ' : i.dlv ? `<span class="t">${esc(i.dlv)}</span> ` : '') + (n && !(i.dlv && !J.delivered(i)) ? `<span class="t warn">${n}일 지연</span> ` : ''); };
+const inbHead = (i, today) => `<div class="r"><span class="t">${TY[i.type] || ''}${i.parcel ? ' · 택배' : ''}</span>${inbTags(i, today)}<span class="s">${esc(i.st)}</span></div>${i.lines.map(l => `<div class="r"><span class="nm g">${esc(l.name)}</span><b class="num">${l.qty}개</b></div>`).join('')}<div class="s">${esc(i.ref)}${i.seller ? ' · ' + esc(i.seller) : ''}${i.eta ? ' · ' + (i.type === 'ret' || i.type === 'col' ? '처리일 ' : '예정 ') + esc(i.eta.slice(5)) : ''}${i.dlvAt ? ' · ' + esc(i.dlv) + ' ' + esc(i.dlvAt.slice(5)) : ''}${i.driver ? ' · 기사 ' + esc(i.driver) : ''}${i.parcel ? ' · 송장 ' + esc(i.parcel) : ''}</div>`;
+
+let TK = ls.get('atk', ''), X = null, cid = ls.get('acid', 0);
+const me = location.href.split(/[?#]/)[0].replace(/stock-admin\.html$/, 'stock.html'), today = () => J.ymd(Date.now());
+function gate(m) { $('cs').hidden = true; $('m').innerHTML = `<form class="c" id="lf" style="max-width:380px"><label class="nm" for="pw">관리자 비밀번호</label><input id="pw" type="password" autocomplete="current-password" style="margin:8px 0"><button class="p">들어가기</button><div class="bad">${esc(m || '')}</div></form>`; $('lf').onsubmit = async e => { e.preventDefault(); const r = await api({ a: 'login', pw: $('pw').value }); if (!r.ok) return gate(r.err); TK = r.tk; ls.set('atk', TK); load(); }; }
+async function load(q) { if (!TK) return gate(); const r = await api({ a: 'admin', tk: TK, center: cid || undefined }); if (!r.ok) { if (r.err === 'LOGIN') { ls.del('atk'); TK = ''; return gate(); } return toast(r.err, 'bad'); } X = r; cid = r.center; ls.set('acid', cid); draw(); if (!q) toast('✓ 새로 불러왔습니다', 'ok'); }
+function calc() {
+  const S = X.snap || { items: [], inb: [], fail: [], stockAt: 0 }, cl = X.closes, inb = {}; S.inb.forEach(i => inb[i.id] = i); const o = { in: [], no: [], late: [], diff: [], lab: [], stray: [], mis: S.inb.filter(i => i.mismatch), old: 0 }, seen = {};
+  S.inb.forEach(i => { if (i.mismatch) return; const v = J.arr(i, X.reps), r = v.last; if (v.n) o.in.push({ i, r, v }); if (r && !r.came && J.ymd(r.at) === today()) { seen[i.id] = 1; if (!cl[r.id]) o.no.push({ i, r }); } });
+  J.todo(S, X.last, X.reps, Date.now()).forEach(t => { if (t.t === 'arrive' && !seen[t.id]) o.late.push(inb[t.id]); });
+  const cur = {}; S.items.forEach(i => cur[i.key] = i);
+  Object.keys(X.last.items).forEach(k => { const l = X.last.items[k], d = J.diff(S, l.base, l.count), now = cur[k], re = (now ? J.sig(now) : 'gone') !== l.sig && S.stockAt > l.doneAt; o.old += re ? 0 : d.old; if (d.d && !cl[l.rid] && !(re && now && now.qty === l.real) && !(re && !now && !l.real)) o.diff.push({ k, l, d, re, now }); if (d.needLabel && !re && !cl[l.rid + ':L']) o.lab.push({ k, l, n: d.needLabel, wbs: l.base.wbs.filter(w => !l.count.scans.some(s => s.wb === w)) }); });
+  const w = {}; X.strays.forEach(s => { if (cl[s.id] || J.scan(S, s.wb).k !== 'unknown') return; if (w[s.wb]) { w[s.wb].id += ',' + s.id; return; } o.stray.push(w[s.wb] = { ...s }); }); return o;
+}
+const wbsOf = (i, v) => { const g = Object.keys(v.got); return g.length ? g : J.wbsOf(i); }, cp = (t, n) => t ? `<button data-a="copy" data-v="${esc(t)}">${n || '운송장 복사'}</button>` : '', pics = id => (X.pics[id] || []).map(f => `<button data-a="pic" data-v="${esc(f)}">사진 보기</button>`).join('');
+const fin = (id, ph) => `<form class="r act" data-close="${esc(id)}"><input aria-label="처리 메모" placeholder="${ph}"><button>처리됨</button></form>`;
+const GS = { in: '추정: 입고처리 누락', out: '추정: 출고처리 누락' };
+function draw() {
+  const S = X.snap, o = calc(), old = J.stale(S, Date.now()); $('cs').hidden = false; $('cs').innerHTML = X.centers.map(c => `<option value="${c.id}" ${c.id === cid ? 'selected' : ''}>${esc(c.name)}</option>`).join(''); $('base').className = 'g ' + (old ? 'old' : ''); $('base').textContent = S ? `루티 기준 ${hm(S.stockAt)}${old ? ' — 3시간 넘게 갱신 안 됨. 수집 PC를 확인해 주세요' : ''}` : '수집 자료 없음';
+  const sec = (id, t, n, d, h) => `<h2 id="${id}">${t} <span class="num">${n}</span></h2>${d ? `<div class="s" style="margin-bottom:8px">${d}</div>` : ''}${n ? h : '<div class="c s">없습니다</div>'}`;
+  $('m').innerHTML = (S && S.fail.length ? `<div class="c"><span class="t warn">일부 조회 실패</span> ${S.fail.map(f => f === 'stock' ? '재고' : TY[f]).join(', ')}는 이전 값입니다.</div>` : '') +
+    `<div class="k">${[['in', '입고처리할 건', o.in.length], ['late', '도착 확인 전', o.late.length + o.no.length], ['diff', '수량 차이', o.diff.length], ['lab', '운송장 출력', o.lab.length], ['stray', '확인할 운송장', o.stray.length]].map(x => `<a href="#${x[0]}"><b class="num ${x[2] ? 'bad' : 'ok'}">${x[2]}</b>${x[1]}</a>`).join('')}</div>
+    <div class="c r" style="margin-top:12px"><span class="g">마지막 전체 조사 <b>${X.last.full ? hm(X.last.full) : '없음'}</b>${X.ses ? ` · ${esc(X.ses.who)} 조사 중 ${X.ses.c}/${X.ses.n}` : ''}${o.old ? ` · 옛 라벨 ${o.old}개` : ''}</span><button class="p" data-a="msg">카톡 전달문 복사</button></div>` +
+    sec('in', '루티에서 입고처리할 건', o.in.length, '담당자가 도착을 확인했습니다. 루티에서 처리하면 다음 수집 때 사라집니다.', o.in.map(({ i, r, v }) => `<div class="c">${inbHead(i, today())}<div class="ok" style="margin-top:6px"><b>도착 ${v.n}개</b>${v.n !== i.qty ? ` <span class="bad">나머지 ${i.qty - v.n}개는 아직 안 옴</span>` : ''} · ${esc(r.who)} ${hm(r.at)}</div><div class="r act">${cp(wbsOf(i, v).join('\n'))}${v.ids.map(pics).join('')}</div></div>`).join('')) +
+    sec('late', '도착 확인 전 · 안 왔음', o.late.length + o.no.length, '', o.late.map(i => `<div class="c">${inbHead(i, today())}</div>`).join('') + o.no.map(({ i, r }) => `<div class="c">${inbHead(i, today())}<div class="bad"><b>안 왔음</b> · ${esc(r.who)} ${hm(r.at)}</div>${fin(r.id, '메모(선택)')}</div>`).join('')) +
+    sec('diff', '수량 차이', o.diff.length, '', o.diff.map(({ l, d, re, now }) => `<div class="c"><div class="r"><span class="nm g">${esc(l.name)}</span><span class="num">루티 ${l.base.qty} → 실물 <b class="bad">${l.real} (${d.d > 0 ? '+' : ''}${d.d})</b></span></div><div class="s">${esc(l.base.zoneName)} · ${esc(l.base.sku)} · ${esc(l.count.reason || '이유 없음')}${l.count.place ? ' · 위치 ' + esc(l.count.place) : ''} · ${esc(l.who)} ${hm(l.t)}</div><div class="r" style="margin-top:6px">${GS[d.guess] ? `<span class="t warn">${GS[d.guess]}</span>` : '<span class="t">원인 모름</span>'}${re ? `<span class="t bad">조사 뒤 루티가 ${now ? now.qty + '개로' : '0개로'} 바뀜 · 재확인</span>` : ''}${pics(l.rid)}</div>${fin(l.rid, '예: 루티 출고처리함')}</div>`).join('')) +
+    sec('lab', '운송장 출력 필요', o.lab.length, '주문에 할당된 재고인데 라벨이 없습니다.', o.lab.map(x => `<div class="c"><div class="r"><span class="nm g">${esc(x.l.name)}</span><b>${x.n}장</b></div><div class="s num">${x.wbs.map(esc).join(', ')}${x.wbs.length > x.n ? ' 중 ' + x.n + '장' : ''}</div><div class="r act">${cp(x.wbs.join('\n'))}</div>${fin(x.l.rid + ':L', '메모(선택)')}</div>`).join('')) +
+    sec('stray', '확인할 운송장', o.stray.length, '실물은 있는데 이 거점 재고·입고예정에 없습니다. 이미 출고됐거나 다른 거점 물건일 수 있습니다.', o.stray.map(s => `<div class="c"><div class="r"><b class="num g">${esc(s.wb)}</b><span class="s">${esc(s.who)} ${hm(s.t)}</span>${cp(s.wb)}</div>${fin(s.id, '예: 출고취소 확인')}</div>`).join('')) +
+    sec('mis', '거점 불일치 · 확인 필요', o.mis.length, '발주 입고지와 주문 거점이 다르거나 작업유형을 알 수 없습니다. 담당자에게는 보이지 않습니다.', o.mis.map(i => `<div class="c">${inbHead(i, today())}<div class="s">${i.unk ? '루티에서 주문을 찾지 못해 작업유형을 모릅니다. 거점으로 오는 물건인지 확인해 주세요' : `입고지 ${esc(i.place)} · 주문 거점 ${esc(i.center)}`}</div></div>`).join('')) +
+    `<h2>담당자</h2><div class="c">${X.people.map(p => `<div class="r" style="margin-bottom:8px"><span class="g nm">${esc(p.name)}${p.on ? '' : ' <span class="t">꺼짐</span>'}</span>${p.on ? cp(me + '#t=' + p.token, '링크 복사') : ''}<button data-a="onoff" data-v="${esc(p.token)}" data-on="${p.on ? '' : 1}">${p.on ? '링크 끄기' : '다시 켜기'}</button></div>`).join('')}<form class="r" id="pf"><input class="g" aria-label="담당자 이름" placeholder="담당자 이름"><button>담당자 추가</button></form><div class="s" style="margin-top:6px">링크를 가진 사람은 이 거점 화면을 열 수 있습니다. 담당자가 바뀌면 이전 링크를 꺼 주세요.</div></div>
+    <h2>거점 추가</h2><form class="c r" id="cf"><input style="width:150px" inputmode="numeric" aria-label="루티 거점 번호" placeholder="루티 거점 번호"><input class="g" style="width:auto" aria-label="거점 이름" placeholder="루티와 똑같은 거점 이름"><button>거점 추가</button></form><div class="s">${VER}</div>`;
+  $('pf').onsubmit = async e => { e.preventDefault(); done(await api({ a: 'person', tk: TK, center: cid, name: e.target[0].value }), '담당자를 추가했습니다'); }; $('cf').onsubmit = async e => { e.preventDefault(); done(await api({ a: 'center', tk: TK, id: e.target[0].value, name: e.target[1].value }), '거점을 추가했습니다'); };
+}
+async function done(r, m) { if (!r.ok) return toast(r.err, 'bad'); await load(true); toast('✓ ' + m, 'ok'); }
+function msg() { const o = calc(), c = X.centers.find(x => x.id === cid).name, L = J.todo(X.snap || { items: [], inb: [] }, X.last, X.reps, Date.now()), n = L.filter(x => x.t === 'changed').length, full = L.some(x => x.t === 'full'), a = [`[${c} 재고 확인] ${today().slice(5).replace('-', '/')}`]; if (o.late.length) { a.push(`■ 도착 확인 ${o.late.length}건`); o.late.forEach(i => a.push(`- ${i.lines.map(l => l.name + ' ' + l.qty + '개').join(', ')}${J.delivered(i) ? ' (택배 배송완료)' : ''}`)); } if (full) a.push('■ 전체 재고조사'); else if (n) a.push(`■ 수량이 바뀐 품목 ${n}개 확인`); if (a.length === 1) a.push('지금 확인할 일이 없습니다.'); else a.push('본인 링크를 열어 확인해 주세요.'); return a.join('\n'); }
+$('m').addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b) return; const d = b.dataset; if (d.a === 'copy') copy(d.v); if (d.a === 'msg') copy(msg()); if (d.a === 'onoff') done(await api({ a: 'person', tk: TK, token: d.v, on: !!d.on }), d.on ? '링크를 켰습니다' : '링크를 껐습니다'); if (d.a === 'pic') { b.disabled = true; const r = await api({ a: 'pic', tk: TK, f: d.v }); b.disabled = false; if (!r.ok) return toast(r.err, 'bad'); const i = new Image(); i.className = 'ph'; i.alt = '현장 사진'; i.src = 'data:image/jpeg;base64,' + r.b64; b.replaceWith(i); } });
+$('m').addEventListener('submit', async e => { const id = e.target.dataset.close; if (!id) return; e.preventDefault(); done(await api({ a: 'close', tk: TK, id, note: e.target[0].value }), '처리됨으로 표시했습니다'); });
+$('cs').onchange = e => { cid = Number(e.target.value); load(true); }; $('re').onclick = () => load(); load(true);
+</script></body></html>
