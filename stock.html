@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>거점 재고 확인</title><style>:root{--ink:#16233a;--sub:#5d6a7e;--line:#dbe1ea;--bg:#eef1f5;--card:#fff;--go:#1a5fb4;--ok:#1c7a43;--bad:#b3261e;--warn:#8a5300;--warnbg:#fff1d6;--badbg:#fde8e6;--okbg:#e3f4e9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}body{word-break:keep-all;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}button{white-space:nowrap;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600;cursor:pointer}button:disabled{opacity:.45}
 button.p{background:var(--go);border-color:var(--go);color:#fff}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8db8f0;outline-offset:1px}
 input,select{min-height:44px;padding:8px 10px;border:1px solid #b9c3d1;border-radius:8px;background:#fff;width:100%}
@@ -15,9 +15,16 @@ nav{display:flex;background:#fff;border-bottom:1px solid var(--line)}nav button{
 main{padding:14px 12px 210px;max-width:640px;margin:auto}#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}#bar>div{max-width:616px;margin:auto}
 #cam{display:none;position:relative;margin-bottom:8px;height:170px;background:#000;border-radius:8px;overflow:hidden}#cam.on{display:block}#cam video{width:100%;height:100%;object-fit:cover}#cam:after{content:"";position:absolute;inset:28% 10%;border:2px solid #fff;border-radius:6px}
 .st{display:flex;align-items:center;gap:8px;margin-top:8px}.st label{flex:1}.st button{width:48px;padding:0;font-size:22px}.st output{min-width:34px;text-align:center;font-weight:700;font-size:18px}.big{font-size:22px;font-weight:800}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button[aria-pressed=true]{background:var(--ink);color:#fff}.done{border-left:5px solid var(--ok)}.diff{border-left:5px solid var(--bad)}#q{font-size:13px;color:#ffd58a}
+.pg{height:8px;border-radius:4px;background:#d5dce6;overflow:hidden;margin:8px 0 12px}.pg i{display:block;height:100%;background:var(--ok)}
+.seg{display:flex;border:1px solid #b9c3d1;border-radius:8px;overflow:hidden;background:#fff;margin-bottom:10px}.seg button{flex:1;border:0;border-radius:0;border-right:1px solid var(--line)}.seg button:last-child{border:0}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tb{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}.th,.rw{display:grid;grid-template-columns:minmax(0,1fr) 44px 74px;align-items:center;padding:0 12px}.th{height:34px;font-size:13px;color:var(--sub);background:#f6f8fb}.th span+span,.rw .num{text-align:right}
+.zn{padding:5px 12px;font-size:14px;font-weight:700;background:#e4e9f0}.zn span{font-weight:400;font-size:13px;color:var(--sub)}.zn .q{float:right}.nmx small{display:block;font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis}.li{border-top:1px solid var(--line)}.rw{width:100%;min-height:52px;border:0;border-radius:0;background:none;text-align:left;font-weight:400}.rw .nmx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw .nmx b{font-size:18px;font-variant-numeric:tabular-nums}.rw .num{font-size:18px;font-weight:700}.li.ok .rw{background:#f1faf4}.li.no .rw{background:#fdf1f0}.li.op .rw{background:#e6effb}
+#det{padding:10px 12px 14px;border-top:1px solid var(--line);background:#fbfcfe}.oh{display:flex;gap:8px;align-items:flex-start;margin-top:8px}.oh .g{flex:1;min-width:0}.un{display:flex;width:100%;align-items:center;gap:10px;min-height:46px;padding:6px 10px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left;font-weight:400}.un i{flex:none;width:24px;height:24px;border:2px solid #8793a6;border-radius:5px;font-style:normal;text-align:center;line-height:20px;font-weight:800;color:#fff}.un[aria-checked=true] i{background:var(--ok);border-color:var(--ok)}.un .g{flex:1;min-width:0}
+.qt{display:flex;align-items:center;gap:8px;margin-top:12px}.qt b{flex:1}.qt button{width:52px;padding:0;font-size:22px}.qt input{width:76px;text-align:center;font-size:22px;font-weight:800;padding:4px}.lb{display:flex;gap:8px;margin-top:8px}.lb button{flex:1;padding:6px;white-space:normal}.lb button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff}
+#gap{background:var(--badbg);border-radius:8px;padding:12px;margin-top:12px}.ol{margin-top:8px}.nx{width:100%;min-height:54px;font-size:17px;margin-top:12px}#rev .big{display:block}
 </style></head><body><div id="toast" role="status" aria-live="polite"></div><div id="dlg"></div>
 <header><div class="r"><div class="g"><b id="cn">거점 재고 확인</b><div id="base"></div><div id="q"></div></div><button id="re">새로고침</button></div></header>
-<nav role="tablist"><button role="tab" data-t="todo"></button><button role="tab" data-t="stock"></button><button role="tab" data-t="inb"></button></nav><main id="m"><p class="s">불러오는 중…</p></main>
+<nav role="tablist"><button role="tab" data-t="stock"></button><button role="tab" data-t="inb"></button><button role="tab" data-t="todo"></button></nav><main id="m"><p class="s">불러오는 중…</p></main>
 <div id="bar" hidden><div><div id="cam"><video playsinline muted></video></div><div class="s" id="camt"></div><div class="r"><button id="camb" class="p">카메라 스캔</button><form id="wf" class="g r" style="flex-wrap:nowrap"><input id="wb" aria-label="운송장번호 직접 입력" inputmode="numeric" autocomplete="off" placeholder="운송장번호 입력"><button>확인</button></form></div></div></div>
 <script>/* 판정 — 담당자·관리자 화면과 시험이 같이 씀. 화면·저장과 무관한 순수 함수만 */
 (function (G) {
@@ -60,6 +67,17 @@ main{padding:14px 12px 210px;max-width:640px;margin:auto}#bar{position:fixed;lef
   }
   // 세던 값을 고칠 때: 부족 ↔ 초과가 바뀌면 전에 고른 이유는 지움
   function clean(base, a, b) { if (Math.sign(real(a) - base.qty) !== Math.sign(real(b) - base.qty)) b.reason = ''; return b; }
+  // 주문별로 묶어 어느 운송장이 빠졌는지. B 품목별 기준, get(key) 센 값(없으면 미조사), inb 입고예정
+  // st: ok 확인 · none 누락 · maybe 누락 후보(수량만 넣어 어느 것인지 모름) · unread 수량은 맞고 번호만 미확인 · todo 미조사 · inb 입고예정
+  function orders(B, get, inb) {
+    var O = {}, L = []; function g(no, who) { if (!O[no]) L.push(O[no] = { no: no, who: '', n: 0, ok: 0, miss: 0, units: [] }); if (who && !O[no].who) O[no].who = who; return O[no]; }
+    Object.keys(B).forEach(function (k) {
+      var b = B[k], c = get(k), sc = {}, loose = c ? (Number(c.seen) || 0) + (Number(c.noLabel) || 0) : 0, less = c && real(c) < b.qty; ((c && c.scans) || []).forEach(function (s) { sc[s.wb] = 1; });
+      (b.u || []).forEach(function (u) { if (!u.o || !u.w) return; var o = g(u.o, u.p), st = sc[u.w] ? 'ok' : !c ? 'todo' : !less ? 'unread' : loose ? 'maybe' : 'none'; o.n++; if (st === 'ok') o.ok++; if (st === 'none' || st === 'maybe') o.miss++; o.units.push({ w: u.w, key: k, name: b.name, st: st }); });
+    });
+    (inb || []).forEach(function (i) { if (i.mismatch || !i.order || !O[i.order]) return; i.lines.forEach(function (l) { for (var q = 0; q < l.qty; q++) { O[i.order].n++; O[i.order].units.push({ w: l.wbs[q] || '', key: '', name: l.name, st: 'inb' }); } }); });
+    return L;
+  }
   function sig(i) { return [i.qty, (i.wbs || []).slice().sort().join(','), (i.oldWbs || []).slice().sort().join(',')].join('/'); }
   // last = {full: 마지막 전체 조사 시각, items: {key: {sig, real, name}}}, reps = 도착 보고 [{inbId, came, at}]
   function todo(S, last, reps, now) {
@@ -74,11 +92,11 @@ main{padding:14px 12px 210px;max-width:640px;margin:auto}#bar{position:fixed;lef
     return out;
   }
   function stale(S, now) { return !S || !(now - S.stockAt <= STALE); }
-  G.J = { normWb: normWb, scan: scan, units: units, real: real, diff: diff, late: late, delivered: delivered, sig: sig, arr: arr, wbsOf: wbsOf, clean: clean, todo: todo, stale: stale, ymd: ymd };
+  G.J = { normWb: normWb, scan: scan, units: units, real: real, diff: diff, late: late, delivered: delivered, sig: sig, arr: arr, orders: orders, wbsOf: wbsOf, clean: clean, todo: todo, stale: stale, ymd: ymd };
   if (typeof module !== 'undefined') module.exports = G.J;
 })(typeof self !== 'undefined' ? self : this);
 
-const GAS = 'https://script.google.com/macros/s/AKfycbyl5j69DoeAEVEsULio2LVcJs1ehYRlX_wZoJ0FtAT-wjICXveiaH8AxmaYeyhjWka6/exec', VER = 'v1 · 2026-12-29';
+const GAS = 'https://script.google.com/macros/s/AKfycbyl5j69DoeAEVEsULio2LVcJs1ehYRlX_wZoJ0FtAT-wjICXveiaH8AxmaYeyhjWka6/exec', VER = 'v3 · 2026-12-29';
 const $ = i => document.getElementById(i), esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const z2 = n => String(n).padStart(2, '0'), hm = t => { if (!t) return '-'; const d = new Date(t), h = z2(d.getHours()) + ':' + z2(d.getMinutes()); return d.toDateString() === new Date().toDateString() ? h : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + h; };
 const ls = { get(k, d) { try { const v = localStorage.getItem('sk.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('sk.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem('sk.' + k); } catch (e) {} } };
@@ -92,10 +110,15 @@ async function api(q) {
 }
 async function copy(t) { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast('✓ 복사했습니다', 'ok'); }
 const inbTags = (i, today) => { const n = J.late(i, today); return (J.delivered(i) ? '<span class="t bad">배송완료 · 미입고</span> ' : i.dlv ? `<span class="t">${esc(i.dlv)}</span> ` : '') + (n && !(i.dlv && !J.delivered(i)) ? `<span class="t warn">${n}일 지연</span> ` : ''); };
-const inbHead = (i, today) => `<div class="r"><span class="t">${TY[i.type] || ''}${i.parcel ? ' · 택배' : ''}</span>${inbTags(i, today)}<span class="s">${esc(i.st)}</span></div>${i.lines.map(l => `<div class="r"><span class="nm g">${esc(l.name)}</span><b class="num">${l.qty}개</b></div>`).join('')}<div class="s">${esc(i.ref)}${i.seller ? ' · ' + esc(i.seller) : ''}${i.eta ? ' · ' + (i.type === 'ret' || i.type === 'col' ? '처리일 ' : '예정 ') + esc(i.eta.slice(5)) : ''}${i.dlvAt ? ' · ' + esc(i.dlv) + ' ' + esc(i.dlvAt.slice(5)) : ''}${i.driver ? ' · 기사 ' + esc(i.driver) : ''}${i.parcel ? ' · 송장 ' + esc(i.parcel) : ''}</div>`;
+const inbHead = (i, today) => `<div class="r"><span class="t">${TY[i.type] || ''}${i.parcel ? ' · 택배' : ''}</span>${inbTags(i, today)}<span class="s">${esc(i.st)}</span></div>${i.lines.map(l => `<div class="r"><span class="nm g">${esc(l.name)}</span><b class="num">${l.qty}개</b></div>`).join('')}<div>${i.who ? '<b>' + esc(i.who) + '</b> · ' : ''}${esc(i.order || '')}</div><div class="s">${esc(i.ref)}${i.seller ? ' · ' + esc(i.seller) : ''}${i.eta ? ' · ' + (i.type === 'ret' || i.type === 'col' ? '처리일 ' : '예정 ') + esc(i.eta.slice(5)) : ''}${i.dlvAt ? ' · ' + esc(i.dlv) + ' ' + esc(i.dlvAt.slice(5)) : ''}${i.driver ? ' · 기사 ' + esc(i.driver) : ''}${i.parcel ? ' · 송장 ' + esc(i.parcel) : ''}</div>`;
+// 타이어는 규격으로 찾으므로 규격을 크게, 나머지 이름은 작게. 규격이 없는 품목은 이름 그대로
+const SPEC = /\b\d{3}\/?\d{0,3}\s?Z?R\s?\d{2}C?\b/i;
+function nameOf(n) { const t = String(n || '').replace(/^\s*\[[^\]]*\]\s*/, '').trim(), m = t.match(SPEC); return m ? { big: m[0].toUpperCase(), sub: (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim() } : { big: t, sub: '' }; }
+// 주문별 확인 상태 한 줄: 수취인 · 주문번호 — 4개 중 3개 확인 · 누락 …
+const ordLine = o => { const by = t => o.units.filter(u => u.st === t), nn = by('none'), mb = by('maybe'), td = by('todo'), ib = by('inb'), w = a => a.map(u => esc(u.w || u.name)).join(', '); return `<div class="ol"><b>${esc(o.who || '수취인 없음')}</b> · ${esc(o.no)}<br>${o.n}개 중 ${o.ok}개 확인${nn.length ? ` · <b class="bad">누락 ${w(nn)}</b>` : ''}${mb.length ? ` · <span class="bad">확인 안 된 운송장 ${w(mb)}</span>` : ''}${td.length ? ` · 미조사 ${td.length}개(${[...new Set(td.map(u => esc(nameOf(u.name).big)))].join(', ')})` : ''}${ib.length ? ` · 입고예정 ${ib.length}개` : ''}</div>`; };
 
 let TK = (location.hash.match(/t=([A-Za-z0-9]+)/) || [])[1]; if (TK) ls.set('tk', TK); else TK = ls.get('tk', '');
-const Q = ls.get('q', []), F = {}; let H = ls.get('home', null), tab = 'todo', D = ls.get('draft', {}), AD = ls.get('arr2', {}), openK = '', sending = false, lastPop = 0, ver = 0;
+const Q = ls.get('q', []), F = {}; let H = ls.get('home', null), tab = 'stock', D = ls.get('draft', {}), AD = ls.get('arr2', {}), openK = '', sending = false, lastPop = 0, ver = 0, seg = 'all', rev = false, find = '';
 const today = () => J.ymd(Date.now()), nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9), blank = () => ({ scans: [], seen: 0, noLabel: 0, reason: '', place: '' });
 const inbOf = id => H.snap && H.snap.inb.find(i => i.id === id), keep = () => { ls.set('draft', D); ls.set('arr2', AD); };
 function saved(k) { let r = null; (H.recs || []).forEach(x => { if (x.key === k && (!r || x.t >= r.t)) r = x; }); Q.forEach(o => (o.recs || []).forEach(x => { if (o.sid === (H.ses || {}).sid && x.key === k && (!r || x.t >= r.t)) r = x; })); return r; }
@@ -103,8 +126,14 @@ const asRep = r => ({ ...r, at: r.t });
 function reps() { const a = (H.reps || []).slice(); Q.forEach(o => { if (o.a === 'arrive') a.push(...o.recs.map(asRep)); }); return a; }
 // 도착 초안 {wbs: 찍은 운송장, m: 직접 더한 수, re: 다시 보고}
 const rest = i => i.qty - ((AD[i.id] || {}).re ? 0 : J.arr(i, reps()).n), an = i => { const a = AD[i.id]; return a && (a.wbs.length || a.m != null) ? a.wbs.length + (a.m || 0) : rest(i); }, dr = id => AD[id] || (AD[id] = { wbs: [], m: null });
-const cnt = k => D[k] || (saved(k) || {}).count || blank();
-function edit(k, f) { const o = cnt(k), c = JSON.parse(JSON.stringify(o)); f(c); D[k] = J.clean(H.ses.base[k], o, c); ver++; keep(); }
+const cnt = k => D[k] ? out(D[k]) : (saved(k) || {}).count || blank();
+/* 조사 중인 값(초안): n 직접 넣은 실물 수(안 넣었으면 null = 확인한 운송장 수), lab 라벨 all·part·none, noLabel 일부일 때 라벨 없는 수, chk 루티와 다른 것을 알고 있음
+   저장할 때는 서버 형식(scans·seen·noLabel)으로 바꿈 */
+const draft = k => D[k] || (() => { const v = saved(k); if (!v) return { scans: [], n: null, lab: null, noLabel: 0, reason: '', place: placeOf(k) }; const c = JSON.parse(JSON.stringify(v.count)), n = J.real(c), u = J.units(c); return { scans: c.scans || [], n, lab: n === u || !c.noLabel ? 'all' : c.noLabel >= n - u ? 'none' : 'part', noLabel: c.noLabel || 0, reason: c.reason || '', place: c.place || '', chk: !!c.reason }; })();
+const placeOf = k => ((H.last.items[k] || {}).count || {}).place || '';
+function out(c) { const u = J.units(c), n = Math.max(c.n == null ? u : c.n, u), m = n - u, L = c.lab === 'none' ? m : c.lab === 'part' ? Math.min(Math.max(1, c.noLabel), m) : 0; return { scans: c.scans, seen: m - L, noLabel: L, reason: c.reason, place: c.place }; }
+const total = c => J.real(out(c)), needLab = c => total(c) > J.units(c) && !c.lab, ready = (k, c) => (c.n != null || J.units(c) > 0) && !needLab(c) && (total(c) === H.ses.base[k].qty || !!c.reason);
+function edit(k, f) { const a = JSON.parse(JSON.stringify(draft(k))), t = total(a); f(a); if (total(a) !== t) { a.reason = ''; a.chk = false; } D[k] = a; ver++; keep(); }
 
 /* 보낼 것 — 폰에 먼저 저장하고 순서대로 보냄. 같은 id 는 서버가 한 번만 저장 */
 function push(o) { ver++; Q.push(o); if (!ls.set('q', Q)) toast('폰 저장 공간이 부족합니다. 화면을 닫지 말고 연결을 확인해 주세요', 'bad'); return flush(); }
@@ -125,34 +154,58 @@ function gate(a, b) { $('m').innerHTML = `<div class="c"><div class="nm">${esc(a
 function draw() {
   const S = H.snap, old = J.stale(S, Date.now()); $('cn').textContent = H.center; $('base').className = old ? 'old' : ''; $('base').textContent = S ? `루티 기준 ${hm(S.stockAt)}${old ? ' — 3시간 넘게 갱신 안 됨' : ''} · ${H.me}` : '루티 자료가 아직 없습니다'; qn();
   const td = S ? J.todo(S, H.last, reps(), Date.now()) : [], n = { todo: td.length, stock: H.ses ? `${Object.keys(H.ses.base).filter(k => saved(k)).length}/${Object.keys(H.ses.base).length}` : S ? S.items.reduce((a, i) => a + i.qty, 0) : 0, inb: S ? S.inb.filter(i => !i.mismatch).length : 0 };
-  document.querySelectorAll('nav button').forEach(b => { b.setAttribute('aria-selected', b.dataset.t === tab); b.textContent = { todo: '할 일', stock: '재고', inb: '입고예정' }[b.dataset.t] + ' ' + n[b.dataset.t]; });
+  document.querySelectorAll('nav button').forEach(b => { b.setAttribute('aria-selected', b.dataset.t === tab); b.textContent = { todo: '할 일', stock: '재고조사', inb: '입고예정' }[b.dataset.t] + ' ' + n[b.dataset.t]; });
   $('bar').hidden = !S || tab === 'todo'; if ($('bar').hidden) camOff();
   $('m').innerHTML = !S ? '<div class="c">사무실 PC에서 루티 자료를 보내면 여기에 나타납니다.</div>' : (S.fail.length ? `<div class="c"><span class="t warn">일부 조회 실패</span> <span class="s">${S.fail.map(f => f === 'stock' ? '재고' : TY[f]).join(', ')}는 이전에 받은 값입니다.</span></div>` : '') + (tab === 'todo' ? vTodo(td, old) : tab === 'stock' ? vStock(old) : vInb());
 }
-const startBtns = old => `<button class="p" data-a="full" ${old ? 'disabled' : ''}>전체 조사 시작</button>`;
+const startBtns = old => `<button class="p" data-a="full" ${old ? 'disabled' : ''}>재고조사 시작</button>`;
 function vTodo(td, old) {
-  let h = ''; if (H.ses) h += `<div class="c diff"><div class="nm">진행 중인 조사가 있습니다</div><button class="p" data-a="go">이어서 세기</button></div>`;
+  let h = ''; if (H.ses) h += `<div class="c diff"><div class="nm">진행 중인 조사가 있습니다</div><button class="p" data-a="go">이어서 조사</button></div>`;
   const ar = td.filter(x => x.t === 'arrive'), ch = td.filter(x => x.t === 'changed'), fu = td.some(x => x.t === 'full');
   if (ar.length) h += `<h2>도착했는지 확인 ${ar.length}</h2>` + ar.map(x => cInb(inbOf(x.id))).join('');
-  if (!H.ses && ch.length) h += `<h2>수량이 바뀐 품목 ${ch.length}</h2><div class="c">${ch.map(x => { const i = H.snap.items.find(y => y.key === x.id); return `<div class="r"><span class="nm g">${esc(i ? i.name : H.last.items[x.id].name)}</span><span class="num">${i ? '루티 ' + i.qty : '루티에서 빠짐'}</span></div>`; }).join('')}<button class="p" data-a="chg" style="margin-top:10px" ${old ? 'disabled' : ''}>바뀐 품목만 세기</button></div>`;
+  if (!H.ses && ch.length) h += `<h2>수량이 바뀐 품목 ${ch.length}</h2><div class="c">${ch.map(x => { const i = H.snap.items.find(y => y.key === x.id); return `<div class="r"><span class="nm g">${esc(i ? i.name : H.last.items[x.id].name)}</span><span class="num">${i ? '루티 ' + i.qty : '루티에서 빠짐'}</span></div>`; }).join('')}<button class="p" data-a="chg" style="margin-top:10px" ${old ? 'disabled' : ''}>바뀐 품목만 조사</button></div>`;
   if (!H.ses && fu) h += `<h2>전체 조사</h2><div class="c"><div class="s">${H.last.full ? '마지막 전체 조사 ' + hm(H.last.full) + ' · 2일이 지났습니다' : '아직 전체 조사를 한 적이 없습니다'}</div>${startBtns(old)}</div>`;
   return h || '<div class="c"><div class="nm ok">지금 할 일이 없습니다</div><div class="s">입고나 출고가 생기면 여기에 나타납니다.</div></div>';
 }
+// 물건별 정보: 운송장·주문·수취인·입고일. 예전 수집 확장이 보낸 자료에는 없으므로 운송장만으로 만듦
+const unitsOf = (k, b) => b.u && b.u.length ? b.u : [...(b.wbs || []).map(w => ({ w })), ...((H.snap.items.find(i => i.key === k) || {}).oldWbs || []).map(w => ({ w, f: 1 }))];
+const cntOf = k => D[k] || saved(k) ? cnt(k) : null, ordersNow = () => J.orders(H.ses.base, cntOf, H.snap.inb);
+// 보관위치(루티 존)와 거래선(판매처)은 서로 다른 기준. '금호타이어'처럼 존 이름이 거래선과 같을 수 있어 항상 이름표를 붙임
+const zoneOf = b => { const z = b.zoneName || b.zone || '미지정'; return /존$/.test(z) ? z : z + ' 존'; }, sellOf = b => b.seller || '미지정', GR = { zone: ['보관위치', zoneOf], seller: ['거래선', sellOf] };
 function vStock(old) {
-  const S = H.snap;
-  if (!H.ses) return `<div class="c">${startBtns(old)}<div class="s" style="margin-top:6px">조사를 시작하기 전에도 아래에서 운송장을 찍어 어떤 물건인지 볼 수 있습니다.</div></div>` + S.items.map(i => { const l = H.last.items[i.key]; return `<div class="c"><div class="r"><span class="nm g">${esc(i.name)}</span><b class="big num">${i.qty}</b></div><div class="s">${esc(i.zoneName)} · ${esc(i.seller)} · 할당 ${i.alloc} · 미할당 ${i.free}${i.bad ? ` · 불용 ${i.bad}` : ''}</div>${l ? `<div class="s">마지막 확인 ${hm(l.t)} · 실물 ${l.real}${l.count.place ? ' · ' + esc(l.count.place) : ''}</div>` : ''}</div>`; }).join('');
-  const B = H.ses.base, ks = Object.keys(B), left = ks.filter(k => !saved(k) || D[k]).length; let zn = '';
-  return ks.map(k => { const b = B[k], h = b.zoneName !== zn ? `<h2>${esc(zn = b.zoneName)}</h2>` : ''; return h + cItem(k, b); }).join('') + `<div class="c"><button class="p" data-a="done">조사 완료</button><div class="s">${left ? `저장하지 않은 품목 ${left}개` : '모두 저장했습니다'}</div></div>`;
+  const S = H.snap, on = !!H.ses, B = on ? H.ses.base : Object.fromEntries(S.items.map(i => [i.key, i])), ks = Object.keys(B), isDone = k => on && saved(k) && !D[k], gap = k => isDone(k) && J.real(cnt(k)) !== B[k].qty, L = { all: ks, left: ks.filter(k => !isDone(k)), done: ks.filter(isDone), gap: ks.filter(gap) };
+  if (on && rev) return vReview(B, L);
+  const d = v => String(v).replace(/[^0-9a-z가-힣]/gi, '').toLowerCase(), show = L[on ? seg : 'all'].filter(k => !find || d(B[k].name + B[k].sku + B[k].seller + zoneOf(B[k]) + unitsOf(k, B[k]).map(u => u.w + (u.p || '') + (u.o || '')).join('')).includes(d(find))), sum = ks.reduce((a, k) => a + B[k].qty, 0); let zn = null;
+  const gb = ls.get('group', 'zone') === 'seller' ? 'seller' : 'zone', ob = gb === 'zone' ? 'seller' : 'zone', gOf = k => GR[gb][1](B[k]), ord = {}; show.forEach(k => { const g = gOf(k); (ord[g] = ord[g] || []).push(k); });
+  return `<div class="r" style="margin-bottom:8px"><div class="g"><b>조사 대상 ${ks.length}품목 · ${sum}개</b><div class="s">${on ? `조사완료 ${L.done.length} · 남은 품목 ${L.left.length}` : '마지막 전체 조사 ' + (H.last.full ? hm(H.last.full) : '없음')}</div></div>${on ? '<button data-a="review">결과 확인·완료</button>' : startBtns(old)}</div>
+  ${on ? `<div class="pg"><i style="width:${L.done.length / ks.length * 100}%"></i></div><div class="seg">${[['all', '전체'], ['left', '미조사'], ['gap', '차이']].map(x => `<button data-a="seg" data-v="${x[0]}" aria-pressed="${seg === x[0]}">${x[1]} ${L[x[0]].length}</button>`).join('')}</div>` : ''}
+  ${ks.length > 8 ? `<input id="find" type="search" aria-label="찾기" placeholder="규격·수취인·운송장으로 찾기" value="${esc(find)}" style="margin-bottom:10px">` : ''}
+  <div class="r" style="margin-bottom:8px"><span class="s">묶어 보기</span><div class="seg g" style="margin:0">${['zone', 'seller'].map(v => `<button data-a="group" data-v="${v}" aria-pressed="${gb === v}">${GR[v][0]}별</button>`).join('')}</div></div>
+  <div class="tb"><div class="th"><span>규격 · 품명</span><span>전산</span><span>실물</span></div>` + Object.values(ord).flat().map(k => {
+    const b = B[k], n = nameOf(b.name), ok = isDone(k), c = on && cntOf(k), v = c && J.real(c), x = v - b.qty, g = gOf(k), h = g !== zn ? `<div class="zn"><span>${GR[gb][0]}</span> ${esc(zn = g)}<span class="q">${ord[g].length}품목 · ${ord[g].reduce((a, y) => a + B[y].qty, 0)}개</span></div>` : '';
+    return h + `<div class="li ${openK === k ? 'op' : ok ? (x ? 'no' : 'ok') : ''}" data-item="${esc(k)}"><button class="rw" data-a="open" data-k="${esc(k)}" aria-expanded="${openK === k}"><span class="nmx"><b>${esc(n.big)}</b> <span class="s">${esc(n.sub)}</span><small>${GR[ob][0]} ${esc(GR[ob][1](b))}</small></span><span class="num">${b.qty}</span><span class="num">${c ? `${v}${ok ? (x ? ` <span class="bad">${x > 0 ? '+' : ''}${x}</span>` : ' <span class="ok">✓</span>') : '…'}` : '<span class="s">-</span>'}</span></button>${openK === k ? vDet(k, b, on) : ''}</div>`; }).join('') + (show.length ? '' : `<div class="s" style="padding:14px 12px">${find ? '찾는 품목이 없습니다' : '해당하는 품목이 없습니다'}</div>`) + `</div><p class="s" style="margin:10px 2px">${on ? '운송장을 스캔하면 품목을 자동으로 찾아 확인합니다. 라벨을 눈으로 확인했으면 운송장 줄을 누르세요.' : '품목을 누르면 운송장·수취인을 볼 수 있습니다.'}</p>`;
 }
-function cItem(k, b) {
-  const c = cnt(k), sv = saved(k), dirty = !!D[k], r = J.real(c), x = J.diff(H.snap, b, c), op = openK === k, u = J.units(c);
-  const step = (f, t) => `<div class="st"><label>${t}</label><button data-a="dec" data-k="${esc(k)}" data-f="${f}" aria-label="${t} 빼기">−</button><output>${c[f] || 0}</output><button data-a="inc" data-k="${esc(k)}" data-f="${f}" aria-label="${t} 더하기">+</button></div>`;
-  return `<div class="c ${sv && !dirty ? (x.d ? 'diff' : 'done') : ''}" data-item="${esc(k)}"><div class="r" data-a="open" data-k="${esc(k)}"><div class="g"><div class="nm">${esc(b.name)}</div><div class="s">${esc(b.seller)} · 할당 ${b.alloc || 0}</div></div><div class="num" style="text-align:right">루티 <b class="big">${b.qty}</b>${sv || dirty ? `<br>실물 <b class="${x.d ? 'bad' : 'ok'}">${r}</b>${dirty ? ' <span class="t warn">저장 전</span>' : ' ✓'}` : ''}</div></div>` + (op ? `
-  <div class="r" style="margin-top:8px"><button data-a="allL" data-k="${esc(k)}">맞음 · 라벨 있음</button><button data-a="allN" data-k="${esc(k)}">맞음 · 라벨 없음</button></div>
-  <div class="st"><label>스캔한 라벨</label><output>${u}</output>${u ? `<button data-a="undo" data-k="${esc(k)}" style="width:auto;font-size:15px;padding:0 10px">마지막 취소</button>` : ''}</div>${step('seen', '라벨 있음(눈으로 확인)')}${step('noLabel', '라벨 없음')}
-  <div class="r" style="margin-top:8px"><b class="g">실물 ${r}개 ${x.d ? `<span class="bad">(${x.d > 0 ? '+' : ''}${x.d})</span>` : '<span class="ok">맞음</span>'}</b>${x.old ? '<span class="t warn">옛 라벨 ' + x.old + '</span>' : ''}${x.needLabel ? '<span class="t warn">운송장 출력 필요 ' + x.needLabel + '</span>' : ''}</div>
-  ${x.d ? `<div class="s" style="margin-top:8px">왜 다른가요? (필수)</div><div class="chips">${(x.d < 0 ? ['없음', '파손', '규격 다름', '기타'] : ['더 있음', '규격 다름', '기타']).map(t => `<button data-a="why" data-k="${esc(k)}" data-v="${t}" aria-pressed="${c.reason === t}">${t}</button>`).join('')}</div>` : ''}
-  <input data-place="${esc(k)}" aria-label="실제 위치" placeholder="실제 위치(선택) 예: 입구 왼쪽 2단" value="${esc(c.place)}" style="margin-top:8px"><div class="r" style="margin-top:8px"><button class="p g" data-a="save" data-k="${esc(k)}">저장</button>${sv && !dirty ? `<button data-a="pic" data-id="${esc(sv.id)}">사진</button>` : ''}</div>` : '') + '</div>';
+/* 펼친 품목: 주문별 운송장 확인 → 실물 수량 → (남으면) 라벨 → (다르면) 누락 운송장·이유 */
+function vDet(k, b, on) {
+  const U = unitsOf(k, b), c = on ? draft(k) : { scans: [], n: null }, sc = {}, K = `data-k="${esc(k)}"`; c.scans.forEach(x => sc[x.wb] = x); const G = {}, seq = []; U.filter(u => u.w).forEach(u => { const g = u.f ? '~' : u.o || '!'; if (!G[g]) { G[g] = []; seq.push(g); } G[g].push(u); });
+  const none = U.filter(u => !u.w).length, all = on ? ordersNow() : J.orders(Object.fromEntries(H.snap.items.map(i => [i.key, i])), () => null, H.snap.inb), un = J.units(c), t = on ? total(c) : 0, m = t - un, has = c.n != null || un > 0, o0 = on ? out(c) : null, x = on ? J.diff(H.snap, b, o0) : null, sv = on && saved(k);
+  let h = `<div id="det"><div class="s">${esc(b.name)}<br>거래선 <b>${esc(sellOf(b))}</b> · 보관위치 <b>${esc(zoneOf(b))}</b>${on && placeOf(k) ? ' · 지난 위치 <b>' + esc(placeOf(k)) + '</b>' : ''}</div>`;
+  h += seq.map(g => { const a = G[g], ok = a.filter(u => sc[u.w]).length, o = all.find(y => y.no === g), ot = o ? o.units.filter(u => u.key !== k) : [], od = o && o.units.filter(u => u.key !== k && u.st === 'ok').length;
+    return `<div class="oh"><div class="g">${g === '~' ? '<b>주문 미할당 재고</b><div class="s">최근에 붙었던 운송장입니다</div>' : `<b>${esc(a[0].p || '수취인 정보 없음')}</b>${g === '!' ? '' : `<div class="s">주문 ${esc(g)}</div>`}`}</div>${on ? `<b class="num">${ok} / ${a.length}</b>${ok < a.length && a.length > 1 ? `<button data-a="tickall" ${K} data-g="${esc(g)}">모두 확인</button>` : ''}` : `<b class="num">${a.length}개</b>`}</div>` +
+      a.map(u => { const y = sc[u.w], bd = `<i>${y ? '✓' : ''}</i><span class="g"><b class="num">${esc(u.w)}</b></span><span class="s">${y ? (y.e ? '눈으로 확인' : '스캔') : u.d ? '입고 ' + esc(u.d.slice(5)) : ''}</span>`; return on ? `<button class="un" role="checkbox" aria-checked="${!!y}" data-a="tick" ${K} data-w="${esc(u.w)}">${bd}</button>` : `<div class="un">${bd.replace(/^<i><\/i>/, '')}</div>`; }).join('') +
+      (ot.length ? `<div class="s" style="padding:6px 10px;border-top:1px solid var(--line)">같은 주문의 다른 물건: ${ot.map(u => `${esc(nameOf(u.name).big)} ${{ ok: '확인', inb: '입고예정', todo: '미조사' }[u.st] || '<b class="bad">확인 안 됨</b>'}`).join(', ')}</div>` : ''); }).join('');
+  if (none) h += `<div class="s" style="margin-top:8px">운송장 기록이 없는 재고 ${none}개 — 아래 실물 수량에 포함해 주세요</div>`;
+  if (!on) return h + '</div>';
+  h += `<div class="qt"><b>실물 수량</b><button data-a="dec" ${K} aria-label="하나 빼기">−</button><input data-n ${K} type="number" inputmode="numeric" min="0" max="9999" aria-label="실물 수량" placeholder="-" value="${has ? t : ''}"><button data-a="inc" ${K} aria-label="하나 더하기">+</button></div>`;
+  if (m > 0) h += `<div style="margin-top:12px"><b>${un ? `운송장을 확인하지 않은 ${m}개에 ` : ''}라벨이 붙어 있나요?</b></div><div class="lb">${[['all', '있음'], ...(m > 1 ? [['part', '일부 없음']] : []), ['none', '없음']].map(v => `<button data-a="lab" ${K} data-v="${v[0]}" aria-pressed="${c.lab === v[0]}">${v[1]}</button>`).join('')}</div>${c.lab === 'part' ? `<div class="st"><label>라벨 없는 개수</label><button data-a="nl-" ${K} aria-label="라벨 없는 수 빼기">−</button><output>${o0.noLabel}</output><button data-a="nl+" ${K} aria-label="라벨 없는 수 더하기">+</button></div>` : ''}`;
+  if (c.chk && x.d) { const ms = J.orders({ [k]: b }, () => o0, []).filter(o => o.miss); h += `<div id="gap" role="alert"><b>전산 ${b.qty}개 · 실물 ${t}개 — ${Math.abs(x.d)}개 ${x.d < 0 ? '부족' : '많음'}</b>${ms.map(ordLine).join('')}${ms.length && m ? '<div class="s" style="margin-top:6px">있는 물건의 운송장을 스캔하거나 눌러 주시면 누락된 것이 정확히 나옵니다.</div>' : ''}<div style="margin-top:10px"><b>이유</b></div><div class="chips">${(x.d < 0 ? ['없음', '파손', '규격 다름', '기타'] : ['더 있음', '규격 다름', '기타']).map(v => `<button data-a="why" ${K} data-v="${v}" aria-pressed="${c.reason === v}">${v}</button>`).join('')}</div></div>`; }
+  return h + `<details style="margin-top:8px"><summary style="min-height:44px;padding:10px 0">위치·사진 남기기</summary><input data-place="${esc(k)}" aria-label="실제 위치" placeholder="예: 입구 왼쪽 2단" value="${esc(c.place)}">${sv && !D[k] ? `<button data-a="pic" data-id="${esc(sv.id)}" style="margin-top:8px">사진 찍기</button>` : '<div class="s" style="margin-top:6px">사진은 저장한 뒤에 찍을 수 있습니다</div>'}</details><button class="p nx" data-a="save" ${K}>${has ? `실물 ${t}개로 저장` : '저장'}</button></div>`;
+}
+function vReview(B, L) {
+  const lb = L.done.map(k => [k, J.diff(H.snap, B[k], cnt(k)).needLabel]).filter(x => x[1]), ms = ordersNow().filter(o => o.miss), row = (k, t) => `<div class="li"><button class="rw" style="grid-template-columns:minmax(0,1fr) auto" data-a="open" data-k="${esc(k)}"><span class="nmx"><b>${esc(nameOf(B[k].name).big)}</b> <span class="s">${esc(nameOf(B[k].name).sub)}</span></span><span>${t}</span></button></div>`;
+  return `<div id="rev"><div class="r"><button data-a="list">← 목록</button><b class="g" style="text-align:right">${L.left.length ? '중간 결과' : '조사 결과'}</b></div><div class="c r" style="margin-top:10px;text-align:center">${[['일치', L.done.length - L.gap.length, 'ok'], ['차이', L.gap.length, L.gap.length ? 'bad' : ''], ['미조사', L.left.length, L.left.length ? 'bad' : '']].map(x => `<div class="g">${x[0]} <b class="big num ${x[2]}">${x[1]}</b></div>`).join('')}</div>
+  ${L.gap.length ? '<h2>수량 차이</h2><div class="tb">' + L.gap.map(k => row(k, `${B[k].qty} → <b class="bad">${J.real(cnt(k))}</b> <span class="s">${esc(cnt(k).reason)}</span>`)).join('') + '</div>' : ''}${ms.length ? `<h2>누락이 있는 주문 ${ms.length}</h2><div class="c">${ms.map(ordLine).join('')}</div>` : ''}${lb.length ? `<h2>운송장 출력 필요</h2><div class="tb">${lb.map(x => row(x[0], x[1] + '장')).join('')}</div>` : ''}
+  <p class="s">완료하면 관리자에게 전달됩니다.</p>${L.left.length ? `<button class="p nx" data-a="list">남은 ${L.left.length}품목 조사</button><button class="nx" data-a="done" style="margin-top:8px">여기까지만 완료</button>` : '<button class="p nx" data-a="done">재고조사 완료</button>'}</div>`;
 }
 function vInb() { const L = H.snap.inb.filter(i => !i.mismatch).sort((a, b) => J.delivered(b) - J.delivered(a) || (a.eta || '9').localeCompare(b.eta || '9')); return L.length ? L.map(cInb).join('') : '<div class="c">입고예정이 없습니다.</div>'; }
 function cInb(i) {
@@ -161,21 +214,30 @@ function cInb(i) {
     : `${part}<div class="st"><label>도착한 개수${a && a.wbs.length ? ` <span class="t ok">스캔 ${a.wbs.length}</span>` : ''}</label><button data-a="an-" data-id="${esc(i.id)}" aria-label="빼기">−</button><output>${n}</output><button data-a="an+" data-id="${esc(i.id)}" aria-label="더하기">+</button></div><div class="r" style="margin-top:8px"><button class="p g" data-a="came" data-id="${esc(i.id)}">도착함</button><button class="g" data-a="nope" data-id="${esc(i.id)}">안 왔음</button></div>`) + '</div>';
 }
 const said = async (p, m) => { draw(); const ok = await p; draw(); if (ok) toast('✓ 저장했습니다 · ' + m, 'ok'); else if (Q.length) toast('폰에 저장했습니다 · 연결되면 보냅니다'); };
+function put(k) { const c = out(draft(k)); if (J.real(c) === H.ses.base[k].qty) c.reason = ''; delete D[k]; keep(); return push({ a: 'save', sid: H.ses.sid, recs: [rec(k, c)] }); }
+const fin = () => Object.keys(H.ses.base).every(k => saved(k) && !D[k]);
+// 눈으로 확인: 운송장 줄을 누르면 확인/취소. 직접 넣은 수량이 확인한 수와 같거나 적었으면 확인한 수를 따라감
+function mark(k, ws, on) { edit(k, c => { const u = J.units(c), free = c.n == null || c.n <= u; ws.forEach(w => { const has = c.scans.some(s => s.wb === w); if (has && !on) c.scans = c.scans.filter(s => s.wb !== w); else if (!has) c.scans.push({ wb: w, k: unitsOf(k, H.ses.base[k]).some(x => x.w === w && x.f) ? 'old' : 'ok', e: 1 }); }); if (free || c.n <= J.units(c)) c.n = c.scans.length ? null : c.n && !free ? c.n : null; }); }
 function rec(key, count) { return { id: H.ses.sid + '-' + nid(), key, t: Date.now(), count }; }
-async function begin(q) { const r = await api({ a: 'start', tk: TK, ...q }); if (!r.ok) return toast(r.err, 'bad'); ver++; H.ses = r.ses; H.recs = r.recs || []; D = {}; keep(); ls.set('home', H); tab = 'stock'; openK = Object.keys(r.ses.base)[0]; draw(); scrollTo(0, 0); }
+async function begin(q) { const r = await api({ a: 'start', tk: TK, ...q }); if (!r.ok) return toast(r.err, 'bad'); ver++; H.ses = r.ses; H.recs = r.recs || []; D = {}; keep(); ls.set('home', H); tab = 'stock'; openK = ''; rev = false; seg = 'all'; find = ''; draw(); scrollTo(0, 0); }
 
 const A = {
-  full: () => begin({ full: true }), chg: () => begin({ keys: J.todo(H.snap, H.last, reps(), Date.now()).filter(x => x.t === 'changed').map(x => x.id) }), go: () => { tab = 'stock'; draw(); },
-  open: d => { openK = openK === d.k ? '' : d.k; draw(); },
-  inc: d => { edit(d.k, c => c[d.f] = (c[d.f] || 0) + 1); draw(); }, dec: d => { edit(d.k, c => { c[d.f] = Math.max(0, (c[d.f] || 0) - 1); if (d.f === 'seen') c.auto = 0; }); draw(); },
-  allL: d => { edit(d.k, c => { c.noLabel = 0; c.seen = c.auto = Math.max(0, H.ses.base[d.k].qty - J.units(c)); c.reason = ''; }); A.save(d); }, allN: d => { edit(d.k, c => { c.seen = c.auto = 0; c.noLabel = Math.max(0, H.ses.base[d.k].qty - J.units(c)); c.reason = ''; }); A.save(d); },
-  undo: d => { edit(d.k, c => { const s = c.scans.pop(); if (s && s.x) { c.seen++; c.auto = (c.auto || 0) + 1; } }); draw(); }, why: d => { edit(d.k, c => c.reason = d.v); draw(); },
-  save: d => { const c = JSON.parse(JSON.stringify(cnt(d.k))), b = H.ses.base[d.k], x = J.diff(H.snap, b, c); if (x.d && !c.reason) return toast('수량이 다릅니다. 이유를 골라 주세요', 'bad'), draw(); if (!x.d) c.reason = ''; delete D[d.k]; keep(); const ks = Object.keys(H.ses.base), p = push({ a: 'save', sid: H.ses.sid, recs: [rec(d.k, c)] }); openK = ks.slice(ks.indexOf(d.k) + 1).concat(ks).find(k => !saved(k)) || ''; return said(p, b.name); },
+  full: () => begin({ full: true }), chg: () => begin({ keys: J.todo(H.snap, H.last, reps(), Date.now()).filter(x => x.t === 'changed').map(x => x.id) }), go: () => { tab = 'stock'; openK = ''; rev = false; draw(); },
+  open: d => { openK = openK === d.k && !rev ? '' : d.k; if (rev) seg = 'all'; rev = false; draw(); const e = openK && document.querySelector(`[data-item="${CSS.escape(openK)}"]`); if (e) e.scrollIntoView({ block: 'nearest' }); }, list: () => { openK = ''; rev = false; draw(); scrollTo(0, 0); }, review: () => { openK = ''; rev = true; draw(); scrollTo(0, 0); }, group: d => { ls.set('group', d.v); draw(); }, seg: d => { seg = d.v; openK = ''; draw(); },
+  tick: d => { mark(d.k, [d.w]); draw(); }, tickall: d => { const g = d.g; mark(d.k, unitsOf(d.k, H.ses.base[d.k]).filter(u => u.w && (u.f ? '~' : u.o || '!') === g).map(u => u.w), true); draw(); },
+  inc: d => { edit(d.k, c => c.n = c.n == null && !J.units(c) ? 1 : total(c) + 1); draw(); }, dec: d => { edit(d.k, c => c.n = Math.max(J.units(c), total(c) - 1)); draw(); },
+  lab: d => { edit(d.k, c => { c.lab = d.v; if (d.v === 'part' && !c.noLabel) c.noLabel = 1; }); draw(); }, 'nl+': d => { edit(d.k, c => c.noLabel = Math.min(total(c) - J.units(c), out(c).noLabel + 1)); draw(); }, 'nl-': d => { edit(d.k, c => c.noLabel = Math.max(1, out(c).noLabel - 1)); draw(); },
+  why: d => { edit(d.k, c => c.reason = d.v); draw(); },
+  save: d => {
+    const c = draft(d.k), b = H.ses.base[d.k]; if (c.n == null && !J.units(c)) return toast('운송장을 확인하거나 실물 수량을 넣어 주세요', 'bad'); if (needLab(c)) return toast('운송장 라벨이 붙어 있는지 골라 주세요', 'bad');
+    if (total(c) !== b.qty && !c.reason) { const first = !c.chk; edit(d.k, x => x.chk = true); draw(); const g = $('gap'); if (g) g.scrollIntoView({ block: 'center' }); if (first) beep(0); else toast('이유를 골라 주세요', 'bad'); return; }
+    const p = put(d.k); openK = ''; rev = fin(); if (rev) scrollTo(0, 0); return said(p, nameOf(b.name).big + ' ' + total(c) + '개');
+  },
   done: async () => {
-    const ks = Object.keys(H.ses.base), dirty = ks.filter(k => D[k]); if (dirty.length) { openK = dirty[0]; draw(); return toast('저장 전 품목이 ' + dirty.length + '개 있습니다. 먼저 저장해 주세요', 'bad'); }
+    const ks = Object.keys(H.ses.base), dirty = ks.filter(k => D[k]); dirty.filter(k => ready(k, D[k])).forEach(put); dirty.splice(0, 99999, ...ks.filter(k => D[k])); if (dirty.length) { openK = dirty[0]; draw(); return toast('저장하지 않은 품목이 ' + dirty.length + '개 있습니다. 먼저 저장해 주세요', 'bad'); }
     const ar = Object.keys(AD).filter(k => AD[k].wbs.length && inbOf(k)); if (ar.length) { tab = 'inb'; draw(); return toast('스캔한 입고예정 물건의 [도착함]을 눌러 주세요', 'bad'); }
-    const left = ks.filter(k => !saved(k)).length; let partial = false; if (left) { if (await ask(`아직 세지 않은 품목이 ${left}개 있습니다`, '여기까지만 완료하면 전체 조사로 인정되지 않습니다.', ['이어서 세기', '여기까지만 완료']) === 0) return; partial = true; }
-    if (!await flush() && Q.length) return toast('보내지 못한 기록이 있습니다. 연결된 뒤 완료해 주세요', 'bad'); const r = await api({ a: 'done', tk: TK, sid: H.ses.sid, partial }); if (!r.ok) return toast(r.err, 'bad'); ver++; H.ses = null; D = {}; keep(); tab = 'todo'; camOff(); await load(true); toast('✓ 조사를 완료했습니다', 'ok'); scrollTo(0, 0);
+    const left = ks.filter(k => !saved(k)).length; let partial = false; if (left) { if (await ask(`아직 조사하지 않은 품목이 ${left}개 있습니다`, '여기까지만 완료하면 전체 조사로 인정되지 않습니다.', ['이어서 조사', '여기까지만 완료']) === 0) return; partial = true; }
+    if (!await flush() && Q.length) return toast('보내지 못한 기록이 있습니다. 연결된 뒤 완료해 주세요', 'bad'); const r = await api({ a: 'done', tk: TK, sid: H.ses.sid, partial }); if (!r.ok) return toast(r.err, 'bad'); ver++; H.ses = null; D = {}; openK = ''; rev = false; keep(); camOff(); await load(true); toast('✓ 조사를 완료했습니다', 'ok'); scrollTo(0, 0);
   },
   'an+': d => { const n = an(inbOf(d.id)), a = dr(d.id); a.m = n + 1 - a.wbs.length; keep(); draw(); }, 'an-': d => { const n = an(inbOf(d.id)), a = dr(d.id); a.m = Math.max(a.wbs.length ? 0 : 1, n - 1 - a.wbs.length); keep(); draw(); }, re: d => { AD[d.id] = { wbs: [], m: null, re: 1 }; keep(); draw(); },
   came: d => rep(d.id, true), nope: d => rep(d.id, false), pic: d => { F.id = d.id; $('file').click(); }
@@ -195,8 +257,13 @@ async function scanned(raw) {
   if (r.k === 'unknown') { beep(0); if (B && (H.recs || []).concat(...Q.map(o => o.sid === H.ses.sid ? o.recs || [] : [])).some(x => x.key === '?' && x.count.wb === wb)) return toast(wb + ' — 관리자 확인 목록에 이미 올린 번호입니다'); if (B) push({ a: 'save', sid: H.ses.sid, recs: [rec('?', { wb, k: 'unknown' })] }).then(qn); return toast(wb + ' — 이 거점 목록에 없습니다' + (B ? '. 관리자 확인 목록에 올렸습니다' : ''), 'bad'); }
   if (!B) { beep(1); const i = H.snap.items.find(x => x.key === key); return toast(`${i.name} · ${r.k === 'old' ? '옛 라벨(미할당 재고)' : '정상'} · ${i.zoneName}`, 'ok'); }
   if (!B[key]) return beep(1), toast('이번 조사 대상이 아닌 품목입니다: ' + H.snap.items.find(x => x.key === key).name);
-  let again = false; if (cnt(key).scans.some(s => s.wb === r.wb)) { beep(0); if (await ask('이미 찍은 운송장입니다', wb + ' · ' + B[key].name, ['다시 찍힘 · 세지 않음', '실물이 또 있음 · 더 셈']) === 0) return; again = true; }
-  edit(key, c => { const s = { wb: r.wb, k: r.k }; if (again) s.again = true; if (c.auto > 0 && c.seen > 0) { c.auto--; c.seen--; s.x = 1; } c.scans.push(s); }); openK = key; beep(1); tab = 'stock'; draw(); toast(`${B[key].name} · ${J.units(cnt(key))}개째${r.k === 'old' ? ' · 옛 라벨' : ''}`, 'ok'); const e = document.querySelector(`[data-item="${CSS.escape(key)}"]`); if (e) e.scrollIntoView({ block: 'center' });
+  if (openK && openK !== key && D[openK] && ready(openK, D[openK])) put(openK).then(qn);          // 답을 마친 품목은 다른 물건을 찍을 때 자동 저장
+  const was = draft(key).scans.find(s => s.wb === r.wb); let again = false;
+  if (was && !was.e) { beep(0); if (openK !== key) { openK = key; rev = false; tab = 'stock'; draw(); } if (await ask('이미 찍은 운송장입니다', wb + ' · ' + nameOf(B[key].name).big, ['다시 찍힘 · 세지 않음', '같은 번호가 붙은 물건이 또 있음']) === 0) return; again = true; }
+  edit(key, c => { const e = !again && c.scans.find(s => s.wb === r.wb); if (e) { delete e.e; return; } const s = { wb: r.wb, k: r.k }; if (again) s.again = true; c.scans.push(s); }); openK = key; rev = false; tab = 'stock'; if (seg === 'gap') seg = 'all'; beep(1); draw();
+  const c = draft(key), nm = nameOf(B[key].name).big + ' · ', n = J.units(c), tail = r.k === 'old' ? ' · 옛 라벨' : '', el = document.querySelector(`[data-item="${CSS.escape(key)}"]`); if (el) el.scrollIntoView({ block: 'nearest' });
+  if (n === B[key].qty && total(c) === n) { const p = put(key); rev = fin(); draw(); toast(`${nm}${n}개 확인${tail} · 수량 일치, 자동 저장`, 'ok'); return p.then(() => draw()); }
+  toast(`${nm}${n}개 확인${tail}`, 'ok');
 }
 let ac; function beep(ok) { try { ac = ac || new (window.AudioContext || webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = ok ? 1300 : 300; g.gain.value = .12; o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + (ok ? .09 : .3)); } catch (e) {} if (navigator.vibrate) navigator.vibrate(ok ? 40 : [80, 60, 80]); }
 let st = null, camOn = false, lr = '', lt = 0, cd = '', cn = 0, zr = null; const V = document.querySelector('video');
@@ -216,8 +283,9 @@ async function photo(f) {
 }
 const fi = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', id: 'file', hidden: true }); fi.setAttribute('capture', 'environment'); fi.onchange = () => { if (fi.files[0]) photo(fi.files[0]); fi.value = ''; }; document.body.append(fi);
 $('m').onclick = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b.dataset); };
-$('m').onchange = e => { const k = e.target.dataset.place; if (k) edit(k, c => c.place = e.target.value.trim()); };
-document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b && H) { tab = b.dataset.t; draw(); scrollTo(0, 0); } };
+$('m').onchange = e => { if ('n' in e.target.dataset) { const v = e.target.value.trim(), q = e.target.dataset.k; edit(q, c => c.n = v === '' ? null : Math.min(9999, Math.max(J.units(c), Math.floor(Number(v)) || 0))); return draw(); } const k = e.target.dataset.place; if (k) edit(k, c => c.place = e.target.value.trim()); };
+$('m').oninput = e => { if (e.target.id !== 'find') return; find = e.target.value; const p = e.target.selectionStart; draw(); const f = $('find'); f.focus(); f.setSelectionRange(p, p); };
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b && H) { if (b.dataset.t === 'stock') { openK = ''; rev = false; } tab = b.dataset.t; draw(); scrollTo(0, 0); } };
 $('re').onclick = () => load(); $('camb').onclick = camStart; $('wf').onsubmit = e => { e.preventDefault(); const v = $('wb').value; $('wb').value = ''; if (v.trim()) scanned(v); };
 addEventListener('online', async () => { if (Q.length && await flush()) { draw(); toast('✓ 밀린 기록을 보냈습니다', 'ok'); } }); setInterval(() => { if (Q.length) flush().then(() => H && draw()); }, 30e3);
 document.addEventListener('visibilitychange', () => { if (document.hidden) camOff(); else if (H && Date.now() - lastPop > 3e5) { lastPop = Date.now(); load(true); } });
