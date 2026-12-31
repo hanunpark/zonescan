@@ -1,10 +1,10 @@
-/* 컴퓨존 진도 대시보드 v38 · 2026-12-31 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
+/* 컴퓨존 진도 대시보드 v39 · 2026-12-31 — 루티 관리자 화면에서 로더 북마크로 불러 씀 */
 (function(){function czdash(){
 // v21(대표 2026-12-15): 루티 권한 없는 외부인용 — PUB = 수집 PC에서 불러온 뒤 서버로 게시, VIEW = 외부 화면(서버 자료만 보여 줌). 같은 코드 하나로 그림
 const VIEW=window.__CZ_VIEW||null,PUB=window.__CZ_PUB||null;
 const RUN=Date.now()+Math.random();window.__czRun=RUN;if(window.__czT)clearInterval(window.__czT);const alive=()=>window.__czRun===RUN;
 // 컴퓨존 전용 진도 대시보드 — 접수일 기준, 준수기한 수도권(강서직영FDC) D+2 · 지방 D+3 (일요일·공휴일 제외 영업일)
-const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v38",VDATE="2026-12-31";
+const API='https://api-prod.flowfix.co.kr/api/v1/admin/orders',SUP='https://api-prod.flowfix.co.kr/api/v1/suppliers',CK='flowfix-admin-access-token',VER="v39",VDATE="2026-12-31";
 const MAXD=60,MAIN='강서직영FDC',SECOND='S-2-중앙';
 // v14(대표 2026-12-11): 기한 일수를 화면에서 고름(이 PC에 기억). 기본 수도권 D+2 · 지방 D+3
 let LIM_MAIN=2,LIM_LOCAL=3;const LIMS={m:[1,2,3],l:[2,3,4]};
@@ -130,7 +130,8 @@ async function load(auto){if(!alive())return;if(VIEW)return viewLoad(auto);if(S.
   try{parts=[await rangeP]}catch(e){if(e.message==='LOGIN')throw e;try{await new Promise(z=>setTimeout(z,1500));parts=[await pull(q1,run,'기간 접수분')]}catch(e2){if(e2.message==='LOGIN')throw e2;ranged=false;parts=[await pull(base,run,'전체')]}}
   if(ranged){parts.push(...await Promise.all(oldP));parts.push(await cxP);parts.push(...await Promise.all(cxQ))}
   if(cached&&!parts.some(a=>a.length)){LS('seller',null)}
-  const M=new Map();for(const a of parts)for(const it of a){const x=slim(it);if(!x.id)x.id=(x.on||'?')+'#'+M.size;M.set(x.id,x)}
+  if(PUB){TRK.m.clear();TRK.f=''}
+  const M=new Map();for(const a of parts)for(const it of a){const x=slim(it);if(!x.id)x.id=(x.on||'?')+'#'+M.size;M.set(x.id,x);if(PUB)trkKeep(x.id,it)}
   {const rd=LS('rdp')||{},lim=addD(today(),-MAXD);for(const x of M.values()){if(x.rdw)rd[x.id]=x.rd||today();if(rd[x.id]&&!x.x)x.rdp=1}for(const k in rd)if(rd[k]<lim)delete rd[k];LS('rdp',rd)}
   // v35(대표 2026-12-28): 재출고 짝은 주문번호로 찾음 — 새 배송 주문 = 원주문번호-R1(루티가 자동으로 붙임, 실데이터 60일 전부). 운송장번호(외부) 꼬리표는 사람이 적어 R·-R·-1·없음으로 제각각이라 보조로만 씀
   // x.lk(반납 주문의 새 주문): 'dn' 배송 끝 · 'go' 진행 중 · 'rt' 다시 반납 · 'cx' 새 주문 취소 · '' 안 보임
@@ -158,6 +159,15 @@ const ENC={b64:u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCo
   const gz=new Uint8Array(await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(kind)},key,gz));
   return JSON.stringify({v:1,kind,salt:e.salt,it:e.it,kid:K.kid,at:new Date().toISOString(),iv:ENC.b64(iv),ct:ENC.b64(ct)})}};
+// v39(대표 2026-12-31 승인): 고객 배송조회(카카오톡·조회 화면) 서버로 게시 — 운송장번호(외부)·전화 뒤 4자리로 찾게 함. 전화는 외부 공유 자료(snap)와 S.rows 에 넣지 않고 여기만 따로 둠. 실패해도 원래 게시에는 영향 없음
+const TRK={url:'https://crqzfqtqotawvepcbtas.supabase.co/functions/v1/cz-track/put',m:new Map(),f:''};
+function trkKeep(id,r){let v='';for(const k of ['recipientPhone','recipientPhoneNumber','recipientPhoneNumber1','recipientPhone1','recipientMobile','recipientTel','recipientContact'])if(r[k]){v=r[k];break}
+ if(!v&&r.recipient)v=r.recipient.phoneNumber1||r.recipient.phoneNumber||r.recipient.phone||'';const m=/(\d{4})\D*$/.exec(String(v||''));
+ if(!m&&!TRK.f)TRK.f=Object.keys(r).filter(k=>/phone|mobile|tel|contact/i.test(k)).join();// 항목 이름만(값 없음) — 전화 항목을 못 찾았을 때 원인 확인용
+ TRK.m.set(id,{t:m?m[1]:'',ap:d10(r.appointedDate)})}
+async function trkPost(){try{const rows=[];let no=0;for(const x of S.rows){if(!/^\d{10}/.test(x.ext||''))continue;const k=TRK.m.get(x.id);if(!k||!k.t){no++;continue}rows.push({ext:x.ext,tel:k.t,on:x.on,o:x.cx?'CANCELLED':x.o,w:x.w||x.ws,rd:x.rd,od:x.od,wd:x.wd,ap:k.ap,metro:x.metro,rv:x.rv,re:!!x.nd,done:x.done})}
+ if(!rows.length)return {ok:false,err:'보낼 건 없음',no,f:TRK.f};
+ const r=await fetch(TRK.url,{method:'POST',headers:{'content-type':'application/json','x-key':PUB.key},body:JSON.stringify({at:S.last.toISOString(),hol:[...S.hol],lim:{m:LIM_MAIN,l:LIM_LOCAL},rows}),signal:AbortSignal.timeout(20000)});const j=await r.json();return {ok:!!j.ok,n:j.n||0,err:j.err||'',no,f:no?TRK.f:''}}catch(e){return {ok:false,err:e.message}}}
 async function pubPost(){const R={at:new Date().toISOString()};
  try{if(S.err||!S.last)throw new Error(S.err||'불러오기 전');
   const strip=x=>{const y=Object.assign({},x);delete y.rc;delete y.lim;return y},rows=S.rows.map(strip),rtv=(S.rtv||[]).map(strip);
@@ -170,6 +180,7 @@ async function pubPost(){const R={at:new Date().toISOString()};
   const r=await fetch(PUB.gas,{method:'POST',body:JSON.stringify({a:'put',k:PUB.key,snap:Object.assign({},snap,{acc})})});const j=await r.json();Object.assign(R,j,{n:rows.length});delete R.enc;
   if(j.ok&&j.enc){try{const es=await ENC.seal(j.enc,'snap',snap),et=await ENC.seal(j.enc,'tasks',j.enc.tasks||[]);const r2=await fetch(PUB.gas,{method:'POST',body:JSON.stringify({a:'putenc',k:PUB.key,snap:es,tasks:et})});const j2=await r2.json();R.same=j2.ok?j2.gh:('실패: '+(j2.err||''))}catch(e){R.same='실패: '+e.message}}}
  catch(e){R.ok=false;R.err=e.message;R.login=!R.zero&&/로그인/.test(e.message)}
+ if(!S.err&&S.last&&!R.zero)R.trk=await trkPost();
  window.__CZ_PUB_RES=R}
 // v21: 외부 화면 — 서버에 게시된 자료로 그림(루티 접속 없음). 기한 일수·공휴일도 게시한 PC 기준
 // v29(대표 2026-12-18): 외부 화면 접수일 구간 — 게시된 60일치에서 사내 화면과 같은 규칙(load)으로 고름: 기간 안 + 기간 이전 미완료·조치 필요 취소
